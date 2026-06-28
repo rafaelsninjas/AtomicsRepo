@@ -1,0 +1,67 @@
+{
+  "ID": "T1614.001",
+  "Title": "System Location Discovery: System Language Discovery",
+  "Description": "Adversaries query system settings, environment variables, registry keys, or APIs to determine the configured language and locale of a system, which can be used to tailor or restrict follow-on actions to specific regions.",
+  "atomic_tests": [
+    {
+      "title": "Discover System Language by Registry Query",
+      "auto_generated_guid": "631d4cf1-42c9-4209-8fe9-6bd4de9421be",
+      "description": "Queries the Windows registry to identify the configured system language.",
+      "command": "reg query HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Nls\\Language\n"
+    },
+    {
+      "title": "Discover System Language with chcp",
+      "auto_generated_guid": "d91473ca-944e-477a-b484-0e80217cd789",
+      "description": "Runs the chcp command to identify the system's active code page, which correlates to system language.",
+      "command": "chcp\n"
+    },
+    {
+      "title": "Discover System Language with locale",
+      "auto_generated_guid": "837d609b-845e-4519-90ce-edc3b4b0e138",
+      "description": "Runs the locale command to display environment variables indicating the system's language and territory.",
+      "command": "locale\n"
+    },
+    {
+      "title": "Discover System Language with localectl",
+      "auto_generated_guid": "07ce871a-b3c3-44a3-97fa-a20118fdc7c9",
+      "description": "Runs localectl status to display the system locale, including the LANG environment variable.",
+      "command": "localectl status\n"
+    },
+    {
+      "title": "Discover System Language by locale file",
+      "auto_generated_guid": "5d7057c9-2c8a-4026-91dd-13b5584daa69",
+      "description": "Reads the system's locale configuration file to extract the LANG environment variable.",
+      "command": "[ -f /etc/locale.conf ] && cat /etc/locale.conf || cat /etc/default/locale\n"
+    },
+    {
+      "title": "Discover System Language by Environment Variable Query",
+      "auto_generated_guid": "cb8f7cdc-36c4-4ed0-befc-7ad7d24dfd7a",
+      "description": "Checks environment variables for the LANG setting using env, printenv, and set to identify the system locale.",
+      "command": "env | grep LANG\nprintenv LANG\nset | grep LANG\n"
+    },
+    {
+      "title": "Discover System Language with dism.exe",
+      "auto_generated_guid": "69f625ba-938f-4900-bdff-82ada3df5d9c",
+      "description": "Uses the DISM utility to display international settings and language information for the installed Windows image.",
+      "command": "dism.exe /online /Get-Intl\n"
+    },
+    {
+      "title": "Discover System Language by Windows API Query",
+      "auto_generated_guid": "e39b99e9-ce7f-4b24-9c88-0fbad069e6c6",
+      "description": "Executes a custom binary that calls Windows API functions to output the system's keyboard layout and UI language settings.",
+      "command": "PathToAtomicsFolder\\..\\ExternalPayloads\\LanguageKeyboardLayout.exe\n"
+    },
+    {
+      "title": "Discover System Language with WMIC",
+      "auto_generated_guid": "4758003d-db14-4959-9c0f-9e87558ac69e",
+      "description": "Uses WMIC to query the operating system's locale, OS language, and multilingual user interface languages.",
+      "command": "wmic /node:#{target_host} os get Locale,OSLanguage,MUILanguages /format:#{format_style}\n"
+    },
+    {
+      "title": "Discover System Language with Powershell",
+      "auto_generated_guid": "1f23bfe8-36d4-49ce-903a-19a1e8c6631b",
+      "description": "Uses PowerShell cmdlets to collect and display the system's UI language, user languages, locale, culture, and time zone settings.",
+      "command": "$info = @{\n  UILanguage     = Get-WinUILanguageOverride\n  UserLanguages  = (Get-WinUserLanguageList).LanguageTag -join ', '\n  SystemLocale   = Get-WinSystemLocale\n  CurrentCulture = [System.Globalization.CultureInfo]::CurrentCulture.Name\n  CurrentUICulture = [System.Globalization.CultureInfo]::CurrentUICulture.Name\n  TimeZone       = (Get-TimeZone).Id\n}\n$info.GetEnumerator() | ForEach-Object { \"$($_.Name): $($_.Value)\" }\n"
+    }
+  ]
+}

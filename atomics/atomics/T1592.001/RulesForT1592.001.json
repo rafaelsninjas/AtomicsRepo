@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "d430bf85-b656-40e7-b238-42db01df0183",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-CimInstance\" and ProcessCommandLine has \"Win32_PnPEntity\" and ProcessCommandLine has_any (\"PNPClass = 'Image'\", \"PNPClass = 'Camera'\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-CimInstance\" and action_process_image_command_line contains \"Win32_PnPEntity\" and (action_process_image_command_line contains \"PNPClass = 'Image'\" or action_process_image_command_line contains \"PNPClass = 'Camera'\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-CimInstance*\" CommandLine=\"*Win32_PnPEntity*\" (CommandLine=\"*PNPClass = 'Image'*\" OR CommandLine=\"*PNPClass = 'Camera'*\") | table _time, host, User, CommandLine"
+  }
+]

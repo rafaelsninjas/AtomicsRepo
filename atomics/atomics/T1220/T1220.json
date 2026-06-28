@@ -1,0 +1,31 @@
+{
+  "ID": "T1220",
+  "Title": "XSL Script Processing",
+  "Description": "This technique covers abusing XSL (Extensible Stylesheet Language) processing through utilities such as msxsl.exe and wmic.exe to execute embedded script code during XSL transformation, bypassing application controls.",
+  "atomic_tests": [
+    {
+      "title": "MSXSL Bypass using local files",
+      "auto_generated_guid": "ca23bfb2-023f-49c5-8802-e66997de462d",
+      "description": "Uses msxsl.exe to perform an XSL transformation against local XML and XSL files, executing embedded script code.",
+      "command": "\"#{msxsl_exe}\" \"#{xmlfile}\" \"#{xslfile}\"\n"
+    },
+    {
+      "title": "MSXSL Bypass using remote files",
+      "auto_generated_guid": "a7c3ab07-52fb-49c8-ab6d-e9c6d4a0a985",
+      "description": "Uses msxsl.exe to perform an XSL transformation against a remotely hosted XML and XSL file, executing embedded script code.",
+      "command": "\"#{msxsl_exe}\" \"#{xmlfile}\" \"#{xslfile}\"\n"
+    },
+    {
+      "title": "WMIC bypass using local XSL file",
+      "auto_generated_guid": "1b237334-3e21-4a0c-8178-b8c996124988",
+      "description": "Uses wmic.exe with the /FORMAT switch to process a local XSL script file and execute its embedded code.",
+      "command": "wmic #{wmic_command} /FORMAT:\"#{local_xsl_file}\"\n"
+    },
+    {
+      "title": "WMIC bypass using remote XSL file",
+      "auto_generated_guid": "7f5be499-33be-4129-a560-66021f379b9b",
+      "description": "Uses wmic.exe with the /FORMAT switch to process a remotely hosted XSL script file and execute its embedded code.",
+      "command": "wmic #{wmic_command} /FORMAT:\"#{remote_xsl_file}\"\n"
+    }
+  ]
+}

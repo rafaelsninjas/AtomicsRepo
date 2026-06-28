@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "6afe288a-8a8b-4d33-a629-8d03ba9dad3a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"WINWORD.EXE\") | where ProcessCommandLine has \"Invoke-MalDoc\" and ProcessCommandLine has \"Extract\" and ProcessCommandLine has \"extractme.bin\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"WINWORD.EXE\") | filter action_process_image_command_line contains \"Invoke-MalDoc\" and action_process_image_command_line contains \"extractme.bin\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\WINWORD.EXE\") CommandLine=\"*Invoke-MalDoc*\" CommandLine=\"*extractme.bin*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "2ec63cc2-4975-41a6-bf09-dffdfb610778",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" | where ProcessCommandLine matches regex @\"(?i)net(\\.exe)?\\s+user\\s+\\$\\s+\\S+\\s+/add\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"user $\" and action_process_image_command_line contains \"/add\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*user $*\" CommandLine=\"*/add*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5bb20389-39a5-4e99-9264-aeb92a55a85c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-LocalUser\" and ProcessCommandLine has \"Administrator \" and ProcessCommandLine has \"-NoPassword\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-LocalUser\" and action_process_image_command_line contains \"NoPassword\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*New-LocalUser*\" CommandLine=\"*NoPassword*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "333c7de0-6fbe-42aa-ac2b-c7e40b18246a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sc.exe\" | where ProcessCommandLine has \"sdset\" or (ProcessCommandLine has \"create\" and ProcessCommandLine has \"binPath=\") | where ProcessCommandLine has_any (\"DCLCWPDTSD\", \"AtomicService\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"sc.exe\" | filter (action_process_image_command_line contains \"sdset\" and action_process_image_command_line contains \"DCLCWPDTSD\") or (action_process_image_command_line contains \"create\" and action_process_image_command_line contains \"binPath=\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\sc.exe\" (CommandLine=\"*sdset*DCLCWPDTSD*\" OR (CommandLine=\"*create*\" AND CommandLine=\"*binPath=*\")) | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "2748ab4a-1e0b-4cf2-a2b0-8ef765bec7be",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"nircmd.exe\" or ProcessCommandLine has \"nircmd\" | where ProcessCommandLine has_all (\"win\", \"hide\") and ProcessCommandLine has \"Shell_TrayWnd\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_name = \"nircmd.exe\" or action_process_image_command_line contains \"nircmd\" | filter action_process_image_command_line contains \"Shell_TrayWnd\" and action_process_image_command_line contains \"hide\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\nircmd.exe\" OR CommandLine=\"*nircmd*\") CommandLine=\"*Shell_TrayWnd*\" CommandLine=\"*hide*\" | table _time, host, User, CommandLine"
+  }
+]

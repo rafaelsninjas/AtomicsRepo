@@ -1,0 +1,13 @@
+{
+  "ID": "T1592.001",
+  "Title": "Gather Victim Host Information: Hardware",
+  "Description": "Adversaries collect information about a victim host's hardware, such as connected peripheral devices, to inform follow-on targeting or capability decisions.",
+  "atomic_tests": [
+    {
+      "title": "Enumerate PlugNPlay Camera",
+      "auto_generated_guid": "d430bf85-b656-40e7-b238-42db01df0183",
+      "description": "Enumerates Plug and Play camera/imaging devices attached to the host using a PowerShell CIM query.",
+      "command": "Get-CimInstance -Query \"SELECT * FROM Win32_PnPEntity WHERE (PNPClass = 'Image' OR PNPClass = 'Camera')\"\n"
+    }
+  ]
+}

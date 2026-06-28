@@ -1,0 +1,38 @@
+[
+  {
+    "GUID": "ed366cde-7d12-49df-a833-671904770b9f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sc.exe\" | where ProcessCommandLine has \"config\" and ProcessCommandLine has \"Fax\" and ProcessCommandLine has \"binPath\" and ProcessCommandLine has \"powershell.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"sc.exe\" | filter action_process_image_command_line contains \"config\" and action_process_image_command_line contains \"Fax\" and action_process_image_command_line contains \"binPath\" and action_process_image_command_line contains \"powershell.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\sc.exe\" CommandLine=\"*config*\" CommandLine=\"*Fax*\" CommandLine=\"*binPath*\" CommandLine=\"*powershell.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "981e2942-e433-44e9-afc1-8c957a1496b6",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sc.exe\" | where ProcessCommandLine has \"create\" and ProcessCommandLine has \"AtomicTestService_CMD\" and ProcessCommandLine has \"AtomicService.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"sc.exe\" | filter action_process_image_command_line contains \"create\" and action_process_image_command_line contains \"AtomicTestService_CMD\" and action_process_image_command_line contains \"AtomicService.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\sc.exe\" CommandLine=\"*create*\" CommandLine=\"*AtomicTestService_CMD*\" CommandLine=\"*AtomicService.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "491a4af6-a521-4b74-b23b-f7b3f1ee9e77",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-Service\" and ProcessCommandLine has \"AtomicTestService_PowerShell\" and ProcessCommandLine has \"AtomicService.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-Service\" and action_process_image_command_line contains \"AtomicTestService_PowerShell\" and action_process_image_command_line contains \"AtomicService.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*New-Service*\" CommandLine=\"*AtomicTestService_PowerShell*\" CommandLine=\"*AtomicService.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ef0581fd-528e-4662-87bc-4c2affb86940",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sc.exe\" | where ProcessCommandLine has \"create W64Time\" and ProcessCommandLine has \"svchost.exe -k TimeService\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceRegistryEvents | where RegistryKey has @\"CurrentControlSet\\Services\\W64Time\\Parameters\" and RegistryValueName == \"ServiceDll\" and RegistryValueData has \"w64time.dll\" | project Timestamp, DeviceName, AccountName=InitiatingProcessAccountName, ProcessCommandLine=RegistryValueData, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.PROCESS, ENUM.REGISTRY) | filter (action_process_image_name = \"sc.exe\" and action_process_image_command_line contains \"create W64Time\" and action_process_image_command_line contains \"TimeService\") or (action_registry_data contains \"w64time.dll\") | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" ((EventCode=1 Image=\"*\\\\sc.exe\" CommandLine=\"*create W64Time*\" CommandLine=\"*TimeService*\") OR (EventCode=13 TargetObject=\"*W64Time\\\\Parameters\\\\ServiceDll*\" Details=\"*w64time.dll*\")) | table _time, host, User, CommandLine, TargetObject, Details"
+  },
+  {
+    "GUID": "fb4151a2-db33-4f8c-b7f8-78ea8790f961",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sc.exe\" | where ProcessCommandLine has \"create\" and ProcessCommandLine has \"AtomicTestService_CMD\" and ProcessCommandLine has_any (\"\\\\\\\\localhost\", \"AtomicService.exe\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"sc.exe\" | filter action_process_image_command_line contains \"create\" and action_process_image_command_line contains \"AtomicTestService_CMD\" and action_process_image_command_line contains \"AtomicService.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\sc.exe\" CommandLine=\"*create*\" CommandLine=\"*AtomicTestService_CMD*\" CommandLine=\"*AtomicService.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "1f896ce4-8070-4959-8a25-2658856a70c9",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Set-ServiceBinaryPath\" and ProcessCommandLine has \"fax\" and ProcessCommandLine has \"notepad.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-ServiceBinaryPath\" and action_process_image_command_line contains \"fax\" and action_process_image_command_line contains \"notepad.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Set-ServiceBinaryPath*\" CommandLine=\"*fax*\" CommandLine=\"*notepad.exe*\" | table _time, host, User, CommandLine"
+  }
+]

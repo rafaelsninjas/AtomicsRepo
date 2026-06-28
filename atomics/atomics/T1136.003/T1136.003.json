@@ -1,0 +1,25 @@
+{
+  "ID": "T1136.003",
+  "Title": "Create Account: Cloud Account",
+  "Description": "Adversaries create new accounts in cloud environments such as AWS and Azure AD to maintain persistent, undetected access without disrupting the activity of legitimate compromised accounts.",
+  "atomic_tests": [
+    {
+      "title": "AWS - Create a new IAM user",
+      "auto_generated_guid": "8d1c2368-b503-40c9-9057-8e42f21c58ad",
+      "description": "Creates a new IAM user in AWS using the AWS CLI.",
+      "command": "aws iam create-user --user-name #{username}\n"
+    },
+    {
+      "title": "Azure AD - Create a new user",
+      "auto_generated_guid": "e62d23ef-3153-4837-8625-fa4a3829134d",
+      "description": "Creates a new user in Azure AD via the AzureAD PowerShell module.",
+      "command": "Connect-AzureAD\n$userprincipalname = \"#{userprincipalname}\"\n$username = \"#{username}\"      \n$password = \"#{password}\"\n$PasswordProfile = New-Object -TypeName Microsoft.Open.AzureAD.Model.PasswordProfile\n$PasswordProfile.Password = $password\nNew-AzureADUser -DisplayName $username -PasswordProfile $PasswordProfile -UserPrincipalName $userprincipalname -AccountEnabled $true -MailNickName $username"
+    },
+    {
+      "title": "Azure AD - Create a new user via Azure CLI",
+      "auto_generated_guid": "228c7498-be31-48e9-83b7-9cb906504ec8",
+      "description": "Creates a new user in Azure AD using the Azure CLI.",
+      "command": "az login\n$userprincipalname = \"#{userprincipalname}\"\n$username = \"#{username}\"      \n$password = \"#{password}\"\naz ad user create --display-name $username --password $password --user-principal-name $userprincipalname\naz ad user list --filter \"displayname eq 'atomicredteam'\""
+    }
+  ]
+}

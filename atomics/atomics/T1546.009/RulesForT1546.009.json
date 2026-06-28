@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "a5ad6104-5bab-4c43-b295-b4c44c7c6b05",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"System\\CurrentControlSet\\Control\\Session Manager\\AppCertDlls\" and RegistryValueName =~ \"AtomicTest\" | where RegistryValueData has @\"C:\\Users\\Public\\AtomicTest.dll\" | project Timestamp, DeviceName, InitiatingProcessAccountName, InitiatingProcessCommandLine, RegistryKey, RegistryValueData",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Session Manager\\\\AppCertDlls\" and action_registry_value_name = \"AtomicTest\" | filter action_registry_data contains \"AtomicTest.dll\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*Session Manager\\\\AppCertDlls*\" TargetObject=\"*AtomicTest*\" Details=\"*AtomicTest.dll*\" | table _time, host, User, TargetObject, Details"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "56b9589c-9170-4682-8c3d-33b86ecb5119",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"iex(new-object net.webclient).downloadstring\" and ProcessCommandLine has \"WinPwn.ps1\" or ProcessCommandLine has_all (\"mimiload\", \"-consoleoutput\", \"-noninteractive\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter (action_process_image_command_line contains \"new-object net.webclient\" and action_process_image_command_line contains \"WinPwn.ps1\") or (action_process_image_command_line contains \"mimiload\" and action_process_image_command_line contains \"-consoleoutput\" and action_process_image_command_line contains \"-noninteractive\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") ((CommandLine=\"*new-object net.webclient*\" CommandLine=\"*WinPwn.ps1*\") OR (CommandLine=\"*mimiload*\" CommandLine=\"*-consoleoutput*\" CommandLine=\"*-noninteractive*\")) | table _time, host, User, CommandLine"
+  }
+]

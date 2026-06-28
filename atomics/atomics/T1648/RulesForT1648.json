@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "87a4a141-c2bb-49d1-a604-8679082d8b91",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"LambdaAttack.ps1\" or ProcessCommandLine has \"Set-AWSAuthentication\" or ProcessCommandLine has_all (\"Invoke-Terraform\", \"T1648-1\") or ProcessCommandLine has \"Invoke-LambdaAttack\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"LambdaAttack.ps1\" or action_process_image_command_line contains \"Set-AWSAuthentication\" or (action_process_image_command_line contains \"Invoke-Terraform\" and action_process_image_command_line contains \"T1648-1\") or action_process_image_command_line contains \"Invoke-LambdaAttack\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") (CommandLine=\"*LambdaAttack.ps1*\" OR CommandLine=\"*Set-AWSAuthentication*\" OR (CommandLine=\"*Invoke-Terraform*\" CommandLine=\"*T1648-1*\") OR CommandLine=\"*Invoke-LambdaAttack*\") | table _time, host, User, CommandLine"
+  }
+]

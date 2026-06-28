@@ -1,0 +1,13 @@
+{
+  "ID": "T1546.010",
+  "Title": "Event Triggered Execution: AppInit DLLs",
+  "Description": "This technique establishes persistence by registering a malicious DLL via the AppInit_DLLs registry mechanism so it is loaded into every user-mode process that uses user32.dll.",
+  "atomic_tests": [
+    {
+      "title": "Install AppInit Shim",
+      "auto_generated_guid": "a58d9386-3080-4242-ab5f-454c16503d18",
+      "description": "Imports a registry file that configures AppInit_DLLs to load an attacker DLL into every user-mode process.",
+      "command": "reg.exe import \"#{registry_file}\"\n"
+    }
+  ]
+}

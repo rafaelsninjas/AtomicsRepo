@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "1cdf2fb0-51b6-4fd8-96af-77020d5f1bf0",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"curl.exe\" | where ProcessCommandLine has \"-k\" and ProcessCommandLine has \"-F\" and ProcessCommandLine has \"file=@\" and ProcessCommandLine has \"file.io\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"curl.exe\" | filter action_process_image_command_line contains \"-F\" and action_process_image_command_line contains \"file=@\" and action_process_image_command_line contains \"file.io\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_process_image_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\Curl.exe\" CommandLine=\"*-k*\" CommandLine=\"*-F*\" CommandLine=\"*file=@*\" CommandLine=\"*file.io*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "4a4f31e2-46ea-4c26-ad89-f09ad1d5fe01",
+    "Defender": "DeviceProcessEvents | where FileName == \"curl\" | where ProcessCommandLine has \"-F\" and ProcessCommandLine has \"file=@\" and ProcessCommandLine has \"maxDownloads=1\" and ProcessCommandLine has \"autoDelete=true\" and ProcessCommandLine has \"file.io\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"curl\" | filter action_process_image_command_line contains \"file=@\" and action_process_image_command_line contains \"maxDownloads=1\" and action_process_image_command_line contains \"autoDelete=true\" and action_process_image_command_line contains \"file.io\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=linux_secure OR sourcetype=osx_secure OR sourcetype=\"linux:audit\") CommandLine=\"*curl*\" CommandLine=\"*file=@*\" CommandLine=\"*maxDownloads=1*\" CommandLine=\"*autoDelete=true*\" CommandLine=\"*file.io*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "7ccdfcfa-6707-46bc-b812-007ab6ff951c",
+    "Defender": "DeviceProcessEvents | where FileName == \"wget\" | where ProcessCommandLine has \"--post-file=\" and ProcessCommandLine has \"--no-check-certificate\" and ProcessCommandLine has \"--delete-after\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wget\" | filter action_process_image_command_line contains \"--post-file=\" and action_process_image_command_line contains \"--no-check-certificate\" and action_process_image_command_line contains \"--delete-after\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:audit\" CommandLine=\"*wget*\" CommandLine=\"*--post-file=*\" CommandLine=\"*--timeout=5*\" CommandLine=\"*--no-check-certificate*\" CommandLine=\"*--delete-after*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "8bec51da-7a6d-4346-b941-51eca448c4b0",
+    "Defender": "DeviceProcessEvents | where FileName == \"wget\" | where ProcessCommandLine has \"--post-data=\" and ProcessCommandLine has \"msg=AtomicTestT1048.002\" and ProcessCommandLine has \"--no-check-certificate\" and ProcessCommandLine has \"--delete-after\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wget\" | filter action_process_image_command_line contains \"--post-data=\" and action_process_image_command_line contains \"msg=AtomicTestT1048.002\" and action_process_image_command_line contains \"--no-check-certificate\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:audit\" CommandLine=\"*wget*\" CommandLine=\"*--post-data=*\" CommandLine=\"*msg=AtomicTestT1048.002*\" CommandLine=\"*--no-check-certificate*\" CommandLine=\"*--delete-after*\" | table _time, host, user, CommandLine"
+  }
+]

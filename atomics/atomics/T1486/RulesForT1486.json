@@ -1,0 +1,62 @@
+[
+  {
+    "GUID": "7b8ce084-3922-4618-8d22-95f996173765",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"gpg\" | where ProcessCommandLine has_all (\"--batch\", \"--yes\", \"--passphrase-fd\", \"--cipher-algo\", \"-c\") and ProcessCommandLine has \"AES-256\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"gpg\" | filter action_process_image_command_line contains \"--batch\" and action_process_image_command_line contains \"--passphrase-fd\" and action_process_image_command_line contains \"--cipher-algo\" and action_process_image_command_line contains \"-c\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*gpg*\" CommandLine=\"*--batch*\" CommandLine=\"*--passphrase-fd*\" CommandLine=\"*--cipher-algo*\" CommandLine=\"*-c*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "53e6735a-4727-44cc-b35b-237682a151ad",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"7z\" | where ProcessCommandLine has \"a -p\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"7z\" | filter action_process_image_command_line contains \" a -p\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*7z a -p*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "08cbf59f-85da-4369-a5f4-049cffd7709f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ccencrypt\" | where ProcessCommandLine has_all (\"-T\", \"-K\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"ccencrypt\" | filter action_process_image_command_line contains \"-T\" and action_process_image_command_line contains \"-K\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*ccencrypt*\" CommandLine=\"*-T*\" CommandLine=\"*-K*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "142752dc-ca71-443b-9359-cf6f497315f1",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"openssl\" | where ProcessCommandLine has_any (\"genrsa\", \"rsautl -encrypt\") and ProcessCommandLine has_any (\"-pubin\", \"-out\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"openssl\" | filter action_process_image_command_line contains \"genrsa\" or (action_process_image_command_line contains \"rsautl -encrypt\" and action_process_image_command_line contains \"-pubin\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*openssl*\" (CommandLine=\"*genrsa*\" OR (CommandLine=\"*rsautl -encrypt*\" CommandLine=\"*-pubin*\")) | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "649349c7-9abf-493b-a7a2-b1aa4d141528",
+    "Defender": "DeviceFileEvents | where FileName =~ \"YOUR_FILES.txt\" and FolderPath has \"\\\\Desktop\\\\\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name = \"YOUR_FILES.txt\" | fields agent_hostname, actor_effective_username, action_file_path, causality_actor_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*\\\\Desktop\\\\YOUR_FILES.txt\" | table _time, host, User, TargetFilename, Image"
+  },
+  {
+    "GUID": "645f0f5a-ef09-48d8-b9bc-f0e24c642d72",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"7z\" | where ProcessCommandLine has \"-p\" and ProcessCommandLine has \"-mhe=on\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"7z\" and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_command_line contains \"-p\" and action_process_image_command_line contains \"-mhe=on\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery:results\" OR sourcetype=\"macos_secure\" CommandLine=\"*7z a -p*\" CommandLine=\"*-mhe=on*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "1a01f6b8-b1e8-418e-bbe3-78a6f822759e",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"openssl\" | where ProcessCommandLine has \"enc\" and ProcessCommandLine has \"-pbkdf2\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"openssl\" and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_command_line contains \"enc\" and action_process_image_command_line contains \"-pbkdf2\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery:results\" OR sourcetype=\"macos_secure\" CommandLine=\"*openssl enc*\" CommandLine=\"*-pbkdf2*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "4541e2c2-33c8-44b1-be79-9161440f1718",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"gpg.exe\" | where ProcessCommandLine has_all (\"--passphrase\", \"--batch\", \"--yes\", \"-c\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"gpg.exe\" | filter action_process_image_command_line contains \"--passphrase\" and action_process_image_command_line contains \"--batch\" and action_process_image_command_line contains \"-c\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\gpg.exe\" CommandLine=\"*--passphrase*\" CommandLine=\"*--batch*\" CommandLine=\"*-c*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "44b68e11-9da2-4d45-a0d9-893dabd60f30",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"dcrypt.exe\" or FolderPath has \"\\\\dcrypt\\\\\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"dcrypt.exe\" or action_process_image_path contains \"\\\\dcrypt\\\\\") | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\dcrypt.exe\" OR Image=\"*\\\\dcrypt\\\\*\") | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "ab3f793f-2dcc-4da5-9c71-34988307263f",
+    "Defender": "DeviceFileEvents | where FileName endswith \".akira\" or FileName =~ \"akira_readme.txt\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine\n// Also: DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") | where ProcessCommandLine has \"WriteAllBytes\" and ProcessCommandLine has \".akira\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and (action_file_name contains \".akira\" or action_file_name = \"akira_readme.txt\") | fields agent_hostname, actor_effective_username, action_file_path, action_file_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 (TargetFilename=\"*.akira\" OR TargetFilename=\"*akira_readme.txt\")) OR (EventCode=1 CommandLine=\"*WriteAllBytes*\" CommandLine=\"*.akira*\") | table _time, host, User, TargetFilename, Image, CommandLine"
+  }
+]

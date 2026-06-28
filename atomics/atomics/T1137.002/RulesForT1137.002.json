@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "c3e35b58-fe1c-480b-b540-7600fb612563",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Software\\Microsoft\\Office test\\Special\\Perf\" | where ActionType in (\"RegistryValueSet\", \"RegistryKeyCreated\") | project Timestamp, DeviceName, AccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Office test\\\\Special\\\\Perf\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value, actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Office test\\\\Special\\\\Perf*\" | table _time, host, User, TargetObject, Details, Image"
+  }
+]

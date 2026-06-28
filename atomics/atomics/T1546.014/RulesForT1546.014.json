@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "23c9c127-322b-4c75-95ca-eff464906114",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/etc/emond.d/rules\" or FolderPath has \"/private/var/db/emondClients\" | where FileName has_any (\"T1546.014_emond.plist\", \"T1546.014\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, FolderPath, ActionType",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path contains \"/etc/emond.d/rules\" or action_file_path contains \"/private/var/db/emondClients\" | filter action_file_name contains \"T1546.014\" | fields agent_hostname, actor_effective_username, action_file_path, event_sub_type",
+    "Splunk": "index=* sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure*\" (file_path=\"/etc/emond.d/rules/T1546.014_emond.plist\" OR file_path=\"/private/var/db/emondClients/T1546.014\") | table _time, host, user, file_path, action"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "0268e63c-e244-42db-bef7-72a9e59fc1fc",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-PowerShellIcmp.ps1\" or ProcessCommandLine has \"Invoke-PowerShellIcmp\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName\n| union (DeviceNetworkEvents | where RemoteIPType == \"Public\" | where InitiatingProcessFileName in~ (\"powershell.exe\", \"pwsh.exe\") | project Timestamp, DeviceName, InitiatingProcessFileName, RemoteIP, RemoteUrl)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-PowerShellIcmp\" or action_process_image_command_line contains \"nishang\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") (CommandLine=\"*Invoke-PowerShellIcmp*\" OR CommandLine=\"*nishang*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "bcf0d1c1-3f6a-4847-b1c9-7ed4ea321f37",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ncat.exe\" or ProcessCommandLine has \"ncat.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"ncat.exe\" or action_process_image_command_line contains \"ncat.exe\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\ncat.exe\" OR CommandLine=\"*ncat.exe*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "3e0e0e7f-6aa2-4a61-b61d-526c2cc9330e",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"powercat.ps1\" or ProcessCommandLine has \"powercat -c\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"powercat\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*powercat*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "8e139e1f-1f3a-4be7-901d-afae9738c064",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"icmp-cnc\", \"icmpdoor\") | where ProcessCommandLine has \"--interface\" and ProcessCommandLine has \"--destination_ip\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"icmp-cnc\", \"icmpdoor\") | filter action_process_image_command_line contains \"--destination_ip\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" (CommandLine=\"*icmp-cnc*--destination_ip*\" OR CommandLine=\"*icmpdoor*--destination_ip*\") | table _time, host, user, CommandLine"
+  }
+]

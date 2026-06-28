@@ -1,0 +1,38 @@
+[
+  {
+    "GUID": "98d34bb4-6e75-42ad-9c41-1dae7dc6a001",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"takeown.exe\" | where ProcessCommandLine has \"/f\" and ProcessCommandLine has \"/r\" and ProcessCommandLine has \"T1222.001_takeown_folder\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"takeown.exe\" | filter action_process_image_command_line contains \"/f\" and action_process_image_command_line contains \"/r\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\takeown.exe\" CommandLine=\"*/f*\" CommandLine=\"*/r*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a8206bcc-f282-40a9-a389-05d9c0263485",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"icacls.exe\" | where ProcessCommandLine has \"/grant\" and ProcessCommandLine has \":F\" and ProcessCommandLine has \"T1222.001_cacls\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"icacls.exe\" | filter action_process_image_command_line contains \"/grant\" and action_process_image_command_line contains \":F\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\icacls.exe\" CommandLine=\"*/grant*\" CommandLine=\"*:F*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "bec1e95c-83aa-492e-ab77-60c71bbd21b0",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"attrib.exe\" | where ProcessCommandLine has \"-r\" and ProcessCommandLine has \"/s\" and ProcessCommandLine has \"T1222.001_attrib\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"attrib.exe\" | filter action_process_image_command_line contains \"-r\" and action_process_image_command_line contains \"/s\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\attrib.exe\" CommandLine=\"*-r*\" CommandLine=\"*/s*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "32b979da-7b68-42c9-9a99-0e39900fc36c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"attrib.exe\" | where ProcessCommandLine has \"+h\" and ProcessCommandLine has \"T1222.001_attrib\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"attrib.exe\" | filter action_process_image_command_line contains \"+h\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\attrib.exe\" CommandLine=\"*+h*\" CommandLine=\"*T1222.001_attrib*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ac7e6118-473d-41ec-9ac0-ef4f1d1ed2f6",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"icacls.exe\" | where ProcessCommandLine has \"/grant\" and ProcessCommandLine has \"Everyone:F\" and ProcessCommandLine has \"/T\" and ProcessCommandLine has \"/C\" and ProcessCommandLine has \"/Q\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"icacls.exe\" | filter action_process_image_command_line contains \"/grant\" and action_process_image_command_line contains \"Everyone:F\" and action_process_image_command_line contains \"/T\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\icacls.exe\" CommandLine=\"*/grant*\" CommandLine=\"*Everyone:F*\" CommandLine=\"*/T*\" CommandLine=\"*/C*\" CommandLine=\"*/Q*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a8568b10-9ab9-4140-a523-1c72e0176924",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"Windows Resource Kits\\\\Tools\\\\subinacl.exe\" or FileName =~ \"subinacl.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"subinacl.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_process_image_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\subinacl.exe\" OR CommandLine=\"*subinacl.exe*\") | table _time, host, User, Image, CommandLine"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "ID": "T1496",
+  "Title": "Resource Hijacking",
+  "Description": "Adversaries consume system compute resources, such as CPU cycles, to support unauthorized activity like cryptojacking, simulated here by generating sustained high CPU load.",
+  "atomic_tests": [
+    {
+      "title": "FreeBSD/macOS/Linux - Simulate CPU Load with Yes",
+      "auto_generated_guid": "904a5a0e-fb02-490d-9f8d-0e256eb37549",
+      "description": "Runs the yes command piped to /dev/null to generate sustained high CPU load.",
+      "command": "yes > /dev/null\n"
+    },
+    {
+      "title": "Windows - Simulate CPU Load with PowerShell",
+      "auto_generated_guid": "44315fb0-f78d-4cef-b10f-cf21c1fe2c75",
+      "description": "Spawns multiple PowerShell background jobs running busy loops to stress CPU cores for a set duration.",
+      "command": "$end = (Get-Date).AddSeconds(#{duration_seconds})\n1..#{cpu_threads} | ForEach-Object { Start-Job { param($t) while((Get-Date) -lt $t) { $i=0; while($i -lt 200000){$i++} } } -ArgumentList $end }\nGet-Job | Wait-Job | Remove-Job\n"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "ID": "T1548.003",
+  "Title": "Abuse Elevation Control Mechanism: Sudo and Sudo Caching",
+  "Description": "Adversaries abuse sudo and its credential caching behavior, including enumerating sudo privileges and modifying sudoers settings such as cache timeout and tty_tickets, to execute commands with elevated privileges or maintain elevated access without repeated authentication.",
+  "atomic_tests": [
+    {
+      "title": "Sudo usage",
+      "auto_generated_guid": "150c3a08-ee6e-48a6-aeaf-3659d24ceb4e",
+      "description": "Enumerates sudo privileges and views/edits the sudoers file using sudo.",
+      "command": "sudo -l      \nsudo cat /etc/sudoers\nsudo vim /etc/sudoers\n"
+    },
+    {
+      "title": "Sudo usage (freebsd)",
+      "auto_generated_guid": "2bf9a018-4664-438a-b435-cc6f8c6f71b1",
+      "description": "Enumerates sudo privileges and views/edits the sudoers file using sudo on FreeBSD.",
+      "command": "sudo -l      \nsudo cat /usr/local/etc/sudoers\nsudo ee /usr/local/etc/sudoers\n"
+    },
+    {
+      "title": "Unlimited sudo cache timeout",
+      "auto_generated_guid": "a7b17659-dd5e-46f7-b7d1-e6792c91d0bc",
+      "description": "Modifies /etc/sudoers to set the sudo credential cache timeout to unlimited.",
+      "command": "sudo sed -i 's/env_reset.*$/env_reset,timestamp_timeout=-1/' /etc/sudoers\nsudo visudo -c -f /etc/sudoers\n"
+    },
+    {
+      "title": "Unlimited sudo cache timeout (freebsd)",
+      "auto_generated_guid": "a83ad6e8-6f24-4d7f-8f44-75f8ab742991",
+      "description": "Modifies the sudoers file to set the sudo credential cache timeout to unlimited on FreeBSD.",
+      "command": "sudo sed -i 's/env_reset.*$/env_reset,timestamp_timeout=-1/' /usr/local/etc/sudoers\nsudo visudo -c -f /usr/local/etc/sudoers\n"
+    },
+    {
+      "title": "Disable tty_tickets for sudo caching",
+      "auto_generated_guid": "91a60b03-fb75-4d24-a42e-2eb8956e8de1",
+      "description": "Appends a Defaults entry to /etc/sudoers to disable tty_tickets for sudo credential caching.",
+      "command": "sudo sh -c \"echo Defaults \"'!'\"tty_tickets >> /etc/sudoers\"\nsudo visudo -c -f /etc/sudoers\n"
+    },
+    {
+      "title": "Disable tty_tickets for sudo caching (freebsd)",
+      "auto_generated_guid": "4df6a0fe-2bdd-4be8-8618-a6a19654a57a",
+      "description": "Appends a Defaults entry to the sudoers file to disable tty_tickets for sudo credential caching on FreeBSD.",
+      "command": "sudo sh -c \"echo Defaults \"'!'\"tty_tickets >> /usr/local/etc/sudoers\"\nsudo visudo -c -f /usr/local/etc/sudoers\n"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "31e794c4-48fd-4a76-aca4-6587c155bc11",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"kubectl\" | where ProcessCommandLine has \"get secrets\" and ProcessCommandLine has \"--all-namespaces\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"kubectl\" | filter action_process_image_command_line contains \"get secrets\" and action_process_image_command_line contains \"--all-namespaces\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"bash_history\" process_name=kubectl process=\"*get secrets*\" process=\"*--all-namespaces*\" | table _time, host, user, process"
+  },
+  {
+    "GUID": "43c3a49d-d15c-45e6-b303-f6e177e44a9a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"kubectl\" | where ProcessCommandLine has \"get secrets\" and ProcessCommandLine has \"-n \" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"kubectl\" | filter action_process_image_command_line contains \"get secrets\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"bash_history\" process_name=kubectl process=\"*get secrets*\" process=\"*-n *\" | table _time, host, user, process"
+  },
+  {
+    "GUID": "788e0019-a483-45da-bcfe-96353d46820f",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"kubectl\", \"cat\") | where ProcessCommandLine has \"serviceaccount/token\" or ProcessCommandLine has \"/run/secrets/kubernetes.io\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"kubectl\", \"cat\") | filter action_process_image_command_line contains \"serviceaccount/token\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"bash_history\" (process_name=kubectl OR process_name=cat) process=\"*serviceaccount/token*\" process=\"*kubernetes.io*\" | table _time, host, user, process"
+  }
+]

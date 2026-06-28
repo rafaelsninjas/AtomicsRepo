@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "7f843046-abf2-443f-b880-07a83cf968ec",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"plink.exe\", \"pscp.exe\") | where ProcessCommandLine has_any (\"esxi_vibinstall\", \"esxi_vibremove\", \".vib\", \"-ssh\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"plink.exe\", \"pscp.exe\") | filter action_process_image_command_line contains \".vib\" or action_process_image_command_line contains \"-ssh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\plink.exe\" OR Image=\"*\\\\pscp.exe\") (CommandLine=\"*.vib*\" OR CommandLine=\"*-ssh*\" OR CommandLine=\"*esxi_vibinstall*\") | table _time, host, User, Image, CommandLine"
+  }
+]

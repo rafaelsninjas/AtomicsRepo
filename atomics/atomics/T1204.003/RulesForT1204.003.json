@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "e9795c8d-42aa-4ed4-ad80-551ed793d006",
+    "Defender": "DeviceProcessEvents | where (FileName =~ \"powershell.exe\" and ProcessCommandLine has \"Mount-DiskImage\" and ProcessCommandLine has \".iso\") or (ProcessCommandLine has \"calc.exe.lnk\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Mount-DiskImage\" or action_process_image_command_line contains \".iso\" or action_process_image_command_line contains \"calc.exe.lnk\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" (CommandLine=\"*Mount-DiskImage*\" OR CommandLine=\"*qbot-test.iso*\" OR CommandLine=\"*calc.exe.lnk*\") | table _time, host, User, CommandLine"
+  }
+]

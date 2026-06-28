@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "f4983098-bb13-44fb-9b2c-46149961807b",
+    "Defender": "DeviceFileEvents | where FolderPath has_any (\"art-timer.service\", \"art-timer.timer\")\n| union (DeviceProcessEvents | where FileName =~ \"systemctl\" | where ProcessCommandLine has \"art-timer.timer\" and ProcessCommandLine has_any (\"start\", \"enable\", \"daemon-reload\"))",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.PROCESS) and agent_os_type = ENUM.AGENT_OS_LINUX | filter (action_file_path contains \"art-timer.service\" or action_file_path contains \"art-timer.timer\") or (action_process_image_name = \"systemctl\" and action_process_image_command_line contains \"art-timer.timer\") | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_file_path",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (CommandLine=\"*art-timer.service*\" OR CommandLine=\"*art-timer.timer*\" OR CommandLine=\"*systemctl start art-timer.timer*\" OR CommandLine=\"*systemctl enable art-timer.timer*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "3de33f5b-62e5-4e63-a2a0-6fd8808c80ec",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"systemd-run\" | where ProcessCommandLine has \"--user\" and ProcessCommandLine has \"Atomic-Red-Team\" and ProcessCommandLine has \"--on-calendar\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"systemd-run\" | filter action_process_image_command_line contains \"--user\" and action_process_image_command_line contains \"Atomic-Red-Team\" and action_process_image_command_line contains \"--on-calendar\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*systemd-run*\" CommandLine=\"*--user*\" CommandLine=\"*Atomic-Red-Team*\" CommandLine=\"*--on-calendar*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "d3eda496-1fc0-49e9-aff5-3bec5da9fa22",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"systemd-run\" | where ProcessCommandLine has \"Atomic-Red-Team\" and ProcessCommandLine has \"--on-calendar\" and not(ProcessCommandLine has \"--user\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"systemd-run\" | filter action_process_image_command_line contains \"Atomic-Red-Team\" and action_process_image_command_line contains \"--on-calendar\" and not action_process_image_command_line contains \"--user\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*systemd-run*\" CommandLine=\"*Atomic-Red-Team*\" CommandLine=\"*--on-calendar*\" NOT CommandLine=\"*--user*\" | table _time, host, user, CommandLine"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "a9b93f17-31cb-435d-a462-5e838a2a6026",
+    "Defender": "DeviceProcessEvents | where (FileName has \"AutoIt3.exe\" or FolderPath has \"AutoIt3\") | where ProcessCommandLine has \"calc.au3\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name contains \"AutoIt3.exe\" or action_process_image_path contains \"AutoIt3\") and action_process_image_command_line contains \"calc.au3\" | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\AutoIt3.exe\" OR ParentImage=\"*\\\\AutoIt3.exe\") CommandLine=\"*calc.au3*\" | table _time, host, User, Image, CommandLine"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "ID": "T1613",
+  "Title": "Container and Resource Discovery",
+  "Description": "Adversaries enumerate containers and other resources available within a container environment to understand what is running and gather information for further actions.",
+  "atomic_tests": [
+    {
+      "title": "Docker Container and Resource Discovery",
+      "auto_generated_guid": "ea2255df-d781-493b-9693-ac328f9afc3f",
+      "description": "Builds and runs a Docker container, then lists running containers, resource usage statistics, and inspects the container's configuration.",
+      "command": "docker build -t t1613 $PathtoAtomicsFolder/T1613/src/\ndocker run --name t1613_container --rm -d -t t1613\ndocker ps\ndocker stats --no-stream\ndocker inspect $(docker ps -l -q --filter ancestor=t1613)\n"
+    },
+    {
+      "title": "Podman Container and Resource Discovery",
+      "auto_generated_guid": "fc631702-3f03-4f2b-8d8a-6b3d055580a1",
+      "description": "Builds and runs a Podman container, then lists running containers, resource usage statistics, and inspects the container's configuration.",
+      "command": "podman build -t t1613 $PathtoAtomicsFolder/T1613/src/\npodman run --name t1613_container --rm -d -t t1613\npodman ps\npodman stats --no-stream\npodman inspect $(podman ps -l -q --filter ancestor=t1613)\n"
+    }
+  ]
+}

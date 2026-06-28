@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "6ed67921-1774-44ba-bac6-adb51ed60660",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" and ProcessCommandLine has \"copy\" and ProcessCommandLine matches regex @\"\\\\\\\\[^\\\\]+\\\\C\\$\\\\\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FolderPath matches regex @\"\\\\\\\\[^\\\\]+\\\\C\\$\\\\\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.PROCESS, ENUM.FILE) | filter action_process_image_command_line contains \"\\\\C$\\\\\" or action_file_path contains \"\\\\C$\\\\\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_file_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*copy*\\\\\\\\*\\\\C$\\\\*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7762e120-5879-44ff-97f8-008b401b9a98",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") and ProcessCommandLine has \"Copy-Item\" and ProcessCommandLine matches regex @\"\\\\\\\\[^\\\\]+\\\\C\\$\\\\\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Copy-Item\" and action_process_image_command_line contains \"C$\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Copy-Item*\" CommandLine=\"*C$*\" | table _time, host, User, CommandLine"
+  }
+]

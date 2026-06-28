@@ -1,0 +1,56 @@
+[
+  {
+    "GUID": "90bc2e54-6c84-47a5-9439-0a2a92b4b175",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" and ProcessCommandLine has_all (\"use\", \"IPC$\", \"/user:\") | where ProcessCommandLine has \"Spring2020\" | summarize DistinctUsers = dcount(AccountName) by DeviceName, bin(Timestamp, 10m) | where DistinctUsers > 5",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"IPC$\" and action_process_image_command_line contains \"/user:\" | comp count_distinct(actor_effective_username) as distinct_users by agent_hostname | filter distinct_users > 5",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*use*IPC$*/user:*\" | stats dc(User) as distinct_users by host | where distinct_users > 5"
+  },
+  {
+    "GUID": "263ae743-515f-4786-ac7d-41ef3a0d4b2b",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"DomainPasswordSpray\", \"Invoke-DomainPasswordSpray\") and ProcessCommandLine has \"Spring2017\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"DomainPasswordSpray\" and action_process_image_command_line contains \"Invoke-DomainPasswordSpray\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*DomainPasswordSpray*\" CommandLine=\"*Invoke-DomainPasswordSpray*\" CommandLine=\"*Spring2017*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f14d956a-5b6e-4a93-847f-0c415142f07d",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Get-ADUser\", \"LdapDirectoryIdentifier\", \"LdapConnection\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-ADUser\" and action_process_image_command_line contains \"LdapConnection\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-ADUser*\" CommandLine=\"*LdapDirectoryIdentifier*\" CommandLine=\"*LdapConnection*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a8aa2d3e-1c52-4016-bc73-0f8854cfa80a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"AzureAD\", \"Get-AzureADUser\", \"Connect-AzureAD\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-AzureADUser\" and action_process_image_command_line contains \"Connect-AzureAD\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-AzureADUser*\" CommandLine=\"*Connect-AzureAD*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5ccf4bbd-7bf6-43fc-83ac-d9e38aff1d82",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"WinPwn.ps1\", \"domainpassspray\") and ProcessCommandLine has_any (\"noninteractive\", \"emptypasswords\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"domainpassspray\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*domainpassspray*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b15bc9a5-a4f3-4879-9304-ea0011ace63a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"usersdpsLight.txt\", \"DirectoryEntry\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"usersdpsLight.txt\" and action_process_image_command_line contains \"DirectoryEntry\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*usersdpsLight.txt*\" CommandLine=\"*DirectoryEntry*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f3a10056-0160-4785-8744-d9bd7c12dc39",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"MSOLSpray\", \"Invoke-MSOLSpray\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"MSOLSpray\" and action_process_image_command_line contains \"Invoke-MSOLSpray\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*MSOLSpray*\" CommandLine=\"*Invoke-MSOLSpray*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c6f25ec3-6475-47a9-b75d-09ac593c5ecb",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"kerbrute.exe\" and ProcessCommandLine has_all (\"passwordspray\", \"--dc\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"kerbrute.exe\" | filter action_process_image_command_line contains \"passwordspray\" and action_process_image_command_line contains \"--dc\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\kerbrute.exe\" CommandLine=\"*passwordspray*--dc*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9c10d16b-20b1-403a-8e67-50ef7117ed4e",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has_all (\"GoAWSConsoleSpray\", \"go run main.go\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"GoAWSConsoleSpray\" and action_process_image_command_line contains \"go run main.go\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"*GoAWSConsoleSpray*\" CommandLine=\"*go run main.go*\" | table _time, host, user, CommandLine"
+  }
+]

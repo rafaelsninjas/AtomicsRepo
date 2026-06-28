@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "ffcdbd6a-b0e8-487d-927a-09127fe9a206",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"csc.exe\" | where ProcessCommandLine has \"/out:\" and ProcessCommandLine has \".exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"csc.exe\" | filter action_process_image_command_line contains \"/out:\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\csc.exe\" CommandLine=\"*/out:*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "453614d8-3ba6-4147-acc0-7ec4b3e1faef",
+    "Defender": "DeviceFileEvents | where FileName endswith \".cmdline\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName has_cs \"T1027.004_DynamicCompile.exe\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name contains \".cmdline\" | fields agent_hostname, actor_effective_username, action_file_path, action_file_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*.cmdline\" | table _time, host, User, TargetFilename"
+  },
+  {
+    "GUID": "d0377aa6-850a-42b2-95f0-de558d80be57",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"gcc\", \"clang\") | where ProcessCommandLine has \".c\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName == \"a.out\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"gcc\", \"clang\", \"a.out\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"osquery_result\") (process_name=\"gcc\" OR process_name=\"clang\" OR process_name=\"a.out\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "da97bb11-d6d0-4fc1-b445-e443d1346efe",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"g++\", \"clang++\") | where ProcessCommandLine has \".cc\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName == \"a.out\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"g++\", \"clang++\", \"a.out\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"osquery_result\") (process_name=\"g++\" OR process_name=\"clang++\" OR process_name=\"a.out\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "78bd3fa7-773c-449e-a978-dc1f1500bc52",
+    "Defender": "DeviceProcessEvents | where FileName == \"go\" and ProcessCommandLine has \"run\" and ProcessCommandLine has \".go\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"go\" | filter action_process_image_command_line contains \"run\" and action_process_image_command_line contains \".go\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"osquery_result\") process_name=\"go\" CommandLine=\"*run*\" CommandLine=\"*.go*\" | table _time, host, user, CommandLine"
+  }
+]

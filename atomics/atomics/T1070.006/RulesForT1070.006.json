@@ -1,0 +1,62 @@
+[
+  {
+    "GUID": "5f9113d5-ed75-47ed-ba23-ea3573d05810",
+    "Defender": "DeviceFileEvents | where ActionType == \"FileTimeStampModified\" or FolderPath has \"T1070.006-access.txt\" | where ProcessCommandLine has \"touch\" and ProcessCommandLine has \"-a\" and ProcessCommandLine has \"197001010000.00\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX or agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_command_line contains \"touch\" and action_process_image_command_line contains \"-a\" and action_process_image_command_line contains \"197001010000.00\" and action_process_image_command_line contains \"T1070.006-access.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*touch -a -t 197001010000.00*\" CommandLine=\"*T1070.006-access.txt*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "20ef1523-8758-4898-b5a2-d026cc3d2c52",
+    "Defender": "DeviceFileEvents | where FolderPath has \"T1070.006-modification.txt\" | where InitiatingProcessCommandLine has \"touch\" and InitiatingProcessCommandLine has \"-m\" and InitiatingProcessCommandLine has \"197001010000.00\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (agent_os_type = ENUM.AGENT_OS_LINUX or agent_os_type = ENUM.AGENT_OS_MAC) | filter action_process_image_command_line contains \"touch -m -t 197001010000.00\" and action_process_image_command_line contains \"T1070.006-modification.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*touch -m -t 197001010000.00*\" CommandLine=\"*T1070.006-modification.txt*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "8164a4a6-f99c-4661-ac4f-80f5e4e78d2b",
+    "Defender": "DeviceFileEvents | where FolderPath has \"T1070.006-creation.txt\" | where InitiatingProcessCommandLine has \"date 010100001971\" or InitiatingProcessCommandLine has \"stat\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (agent_os_type = ENUM.AGENT_OS_LINUX or agent_os_type = ENUM.AGENT_OS_MAC) | filter action_process_image_command_line contains \"date 010100001971\" or (action_process_image_command_line contains \"touch\" and action_process_image_command_line contains \"T1070.006-creation.txt\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"sysmon:linux\") (CommandLine=\"*date 010100001971*\" OR (CommandLine=\"*touch*\" CommandLine=\"*T1070.006-creation.txt*\")) | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "631ea661-d661-44b0-abdb-7a7f3fc08e50",
+    "Defender": "DeviceFileEvents | where FolderPath has \"T1070.006-reference.txt\" | where InitiatingProcessCommandLine has \"touch -acmr\" and InitiatingProcessCommandLine has \"/bin/sh\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (agent_os_type = ENUM.AGENT_OS_LINUX or agent_os_type = ENUM.AGENT_OS_MAC) | filter action_process_image_command_line contains \"touch -acmr\" and action_process_image_command_line contains \"/bin/sh\" and action_process_image_command_line contains \"T1070.006-reference.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*touch -acmr*\" CommandLine=\"*/bin/sh*\" CommandLine=\"*T1070.006-reference.txt*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "b3b2c408-2ff0-4a33-b89b-1cb46a9e6a9c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-ChildItem\" and ProcessCommandLine has \"CreationTime\" and ProcessCommandLine has \"01/01/1970\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-ChildItem\" and action_process_image_command_line contains \"CreationTime\" and action_process_image_command_line contains \"01/01/1970\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-ChildItem*\" CommandLine=\"*.CreationTime*\" CommandLine=\"*01/01/1970*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f8f6634d-93e1-4238-8510-f8a90a20dcf2",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-ChildItem\" and ProcessCommandLine has \"LastWriteTime\" and ProcessCommandLine has \"01/01/1970\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-ChildItem\" and action_process_image_command_line contains \"LastWriteTime\" and action_process_image_command_line contains \"01/01/1970\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-ChildItem*\" CommandLine=\"*.LastWriteTime*\" CommandLine=\"*01/01/1970*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "da627f63-b9bd-4431-b6f8-c5b44d061a62",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-ChildItem\" and ProcessCommandLine has \"LastAccessTime\" and ProcessCommandLine has \"01/01/1970\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-ChildItem\" and action_process_image_command_line contains \"LastAccessTime\" and action_process_image_command_line contains \"01/01/1970\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-ChildItem*\" CommandLine=\"*.LastAccessTime*\" CommandLine=\"*01/01/1970*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "d7512c33-3a75-4806-9893-69abc3ccdd43",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"timestomp.ps1\" or (ProcessCommandLine has \"timestomp\" and ProcessCommandLine has \"-dest\" and ProcessCommandLine has \"kxwn.lock\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"timestomp.ps1\" or (action_process_image_command_line contains \"-dest\" and action_process_image_command_line contains \"kxwn.lock\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") (CommandLine=\"*timestomp.ps1*\" OR (CommandLine=\"*-dest*\" CommandLine=\"*kxwn.lock*\")) | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "87fffff4-d371-4057-a539-e3b24c37e564",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"SetFile\" and ProcessCommandLine has \"-m\" and ProcessCommandLine has \"01/01/1970\" and ProcessCommandLine has \"T1070.006-modified.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_command_line contains \"SetFile\" and action_process_image_command_line contains \"-m\" and action_process_image_command_line contains \"01/01/1970\" and action_process_image_command_line contains \"T1070.006-modified.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery:results\" CommandLine=\"*SetFile -m 01/01/1970*\" CommandLine=\"*T1070.006-modified.txt*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "7bcf83bf-f5ef-425c-9d9a-71618ad9ed12",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Set-Date\" and ProcessCommandLine has \"AddDays\" and ProcessCommandLine has \"slipDays.bak\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-Date\" and action_process_image_command_line contains \"AddDays\" and action_process_image_command_line contains \"slipDays.bak\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Set-Date*\" CommandLine=\"*AddDays*\" CommandLine=\"*slipDays.bak*\" | table _time, host, User, CommandLine"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "99747561-ed8d-47f2-9c91-1e5fde1ed6e0",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"net.exe\", \"reg.exe\") | where (ProcessCommandLine has \"net user\" and ProcessCommandLine has \"/active:yes\") or (ProcessCommandLine has \"net localgroup\" and ProcessCommandLine has_any (\"Administrators\", \"Remote Desktop Users\") and ProcessCommandLine has \"/add\") or (ProcessCommandLine has \"Terminal Server\" and ProcessCommandLine has \"fDenyTSConnections\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"net.exe\", \"reg.exe\") | filter (action_process_image_command_line contains \"net user\" and action_process_image_command_line contains \"/active:yes\") or (action_process_image_command_line contains \"net localgroup\" and (action_process_image_command_line contains \"Administrators\" or action_process_image_command_line contains \"Remote Desktop Users\") and action_process_image_command_line contains \"/add\") or (action_process_image_command_line contains \"Terminal Server\" and action_process_image_command_line contains \"fDenyTSConnections\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\net.exe\" OR Image=\"*\\\\reg.exe\") (CommandLine=\"*net user*\\\\active:yes*\" OR (CommandLine=\"*net localgroup*\" AND (CommandLine=\"*Administrators*\" OR CommandLine=\"*Remote Desktop Users*\") AND CommandLine=\"*\\/add*\") OR (CommandLine=\"*Terminal Server*\" AND CommandLine=\"*fDenyTSConnections*\")) | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "aa6cb8c4-b582-4f8e-b677-37733914abda",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" | where ProcessCommandLine has \"net user\" and ProcessCommandLine has \"/active:yes\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"net user\" and action_process_image_command_line contains \"/active:yes\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*net user*\" CommandLine=\"*\\/active:yes*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0315bdff-4178-47e9-81e4-f31a6d23f7e4",
+    "Defender": "// macOS, not collected by Defender for Endpoint process tables in the same schema; placeholder using DeviceProcessEvents for cross-platform Defender for Endpoint on Mac\nDeviceProcessEvents | where FileName =~ \"sysadminctl\" | where ProcessCommandLine has \"-guestAccount\" and ProcessCommandLine has \"on\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC and action_process_image_name = \"sysadminctl\" | filter action_process_image_command_line contains \"-guestAccount\" and action_process_image_command_line contains \"on\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery_results\" OR sourcetype=\"mac:unified_log\" OR sourcetype=\"macos_secure\") (process_name=\"sysadminctl\" OR CommandLine=\"*sysadminctl*\") CommandLine=\"*-guestAccount*\" CommandLine=\"*on*\" | table _time, host, user, CommandLine"
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "GUID": "1b99ef28-f83c-4ec5-8a08-1a56263a5bb2",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"net.exe\", \"net1.exe\") | where ProcessCommandLine has \"user\" and ProcessCommandLine has_any (\"/add\", \"AtomicAdministrator\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"net.exe\", \"net1.exe\") | filter action_process_image_command_line contains \"user\" and (action_process_image_command_line contains \"/add\" or action_process_image_command_line contains \"AtomicAdministrator\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\net.exe\" OR Image=\"*\\\\net1.exe\") CommandLine=\"*user*\" (CommandLine=\"*/add*\" OR CommandLine=\"*AtomicAdministrator*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f21a1d7d-a62f-442a-8c3a-2440d43b19e5",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"net.exe\", \"net1.exe\") | where ProcessCommandLine has \"user\" and ProcessCommandLine has \"/delete\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"net.exe\", \"net1.exe\") | filter action_process_image_command_line contains \"user\" and action_process_image_command_line contains \"/delete\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\net.exe\" OR Image=\"*\\\\net1.exe\") CommandLine=\"*user*\" CommandLine=\"*/delete*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "43f71395-6c37-498e-ab17-897d814a0947",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Remove-ADGroupMember\" and ProcessCommandLine has \"Domain Admins\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Remove-ADGroupMember\" and action_process_image_command_line contains \"Domain Admins\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Remove-ADGroupMember*\" CommandLine=\"*Domain Admins*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "3c717bf3-2ecc-4d79-8ac8-0bfbf08fbce6",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"passwd\" | where ProcessCommandLine has \"passwd\" and ProcessCommandLine has \"ARTUser\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"passwd\" | filter action_process_image_command_line contains \"ARTUser\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos:unified_log\") (process_name=\"passwd\" OR CommandLine=\"*passwd*\") CommandLine=\"*ARTUser*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "4d938c43-2fe8-4d70-a5b3-5bf239aa7846",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"dscl\" | where ProcessCommandLine has \"-delete\" and ProcessCommandLine has \"/Users/ARTUser\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"dscl\" | filter action_process_image_command_line contains \"-delete\" and action_process_image_command_line contains \"/Users/ARTUser\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"macos:unified_log\" process_name=\"dscl\" CommandLine=\"*-delete*\" CommandLine=\"*/Users/ARTUser*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "d3812c4e-30ee-466a-a0aa-07e355b561d6",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sysadminctl\" | where ProcessCommandLine has \"-deleteUser\" and ProcessCommandLine has \"ARTUserAccount\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"sysadminctl\" | filter action_process_image_command_line contains \"-deleteUser\" and action_process_image_command_line contains \"ARTUserAccount\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"macos:unified_log\" process_name=\"sysadminctl\" CommandLine=\"*-deleteUser*\" CommandLine=\"*ARTUserAccount*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "4f577511-dc1c-4045-bcb8-75d2457f01f4",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Remove-AzureADUser\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Remove-AzureADUser\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Remove-AzureADUser*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c955c1c7-3145-4a22-af2d-63eea0d967f0",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"az.exe\" or ProcessCommandLine has \"az ad user delete\" | where ProcessCommandLine has \"ad user delete\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"az ad user delete\" or action_process_image_command_line contains \"ad user delete\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*az ad user delete*\" | table _time, host, User, CommandLine"
+  }
+]

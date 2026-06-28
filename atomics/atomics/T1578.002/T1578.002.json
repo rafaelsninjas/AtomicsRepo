@@ -1,0 +1,19 @@
+{
+  "ID": "T1578.002",
+  "Title": "Create Cloud Instance",
+  "Description": "Adversaries create new cloud compute instances, optionally using launch templates or injected user data scripts, to establish a foothold or run code within a victim's cloud environment.",
+  "atomic_tests": [
+    {
+      "title": "Create EC2 Instance from Launch Template",
+      "auto_generated_guid": "09186a16-e7f1-4d26-9524-6999a95a2ea5",
+      "description": "Creates an AWS launch template and then launches an EC2 instance using the AWS CLI RunInstances call.",
+      "command": "aws ec2 create-launch-template \\\n  --launch-template-name #{template_name} \\\n  --version-description #{version} \\\n  --tag-specifications 'ResourceType=launch-template,Tags=[{Key=purpose,Value=production}]' \\\n  --launch-template-data file://template.json\n\naws ec2 run-instances --image-id #{ami_id} --instance-type #{instance_type} \\\n  --region #{aws_region} --profile #{profile_name}\n"
+    },
+    {
+      "title": "Create EC2 Instance with user data",
+      "auto_generated_guid": "e0c5c285-8903-4927-a9f8-a7c37eac37e2",
+      "description": "Launches an EC2 instance with a keypair and a user data script that executes automatically at boot.",
+      "command": "printf '%s\\n' '#!/bin/bash' 'date -u > /var/tmp/userdata-ran.txt' > my_script.txt\naws ec2 run-instances \\\n  --image-id #{ami_id} \\\n  --instance-type #{instance_type} \\\n  --count 1 \\\n  --subnet-id subnet-XXXXXXXXXXXXXXX \\\n  --key-name MyKeyPair \\\n  --user-data file://my_script.txt"
+    }
+  ]
+}

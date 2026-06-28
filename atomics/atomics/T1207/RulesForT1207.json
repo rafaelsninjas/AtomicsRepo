@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "0f4c5eb0-98a0-4496-9c3d-656b4f2bc8f6",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"mimikatz.exe\", \"psexec.exe\") | where ProcessCommandLine has_any (\"lsadump::dcshadow\", \"/accepteula\") and ProcessCommandLine has_any (\"/object:\", \"/attribute:\", \"/push\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"mimikatz.exe\" or action_process_image_name = \"PsExec.exe\") | filter action_process_image_command_line contains \"lsadump::dcshadow\" or (action_process_image_command_line contains \"/accepteula\" and action_process_image_command_line contains \"mimikatz\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\mimikatz.exe\" OR Image=\"*\\\\PsExec.exe\" OR CommandLine=\"*lsadump::dcshadow*\") (CommandLine=\"*/object:*\" OR CommandLine=\"*/attribute:*\" OR CommandLine=\"*lsadump::dcshadow /push*\") | table _time, host, User, Image, CommandLine"
+  }
+]

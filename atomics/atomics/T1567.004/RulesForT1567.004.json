@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "f0057c81-24dc-4a2e-b658-5809c242180b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_all (\"Invoke-RestMethod\", \"discord.com/api/webhooks\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine\n| union (DeviceNetworkEvents | where RemoteUrl has \"discord.com/api/webhooks\" | project Timestamp, DeviceName, AccountName, RemoteUrl, InitiatingProcessFileName, InitiatingProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"discord.com/api/webhooks\" and action_process_image_command_line contains \"Invoke-RestMethod\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-RestMethod*\" CommandLine=\"*discord.com/api/webhooks*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "40c44d16-bb49-4d14-aafa-f9ba7e6e6c5b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"curl\" | where ProcessCommandLine has \"-F\" and ProcessCommandLine has \"discord.com/api/webhooks\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"curl\" | filter action_process_image_command_line contains \"discord.com/api/webhooks\" and action_process_image_command_line contains \"-F\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:audit\" OR sourcetype=\"osquery:results\") process_name=\"curl\" command_line=\"*-F*file=@*\" command_line=\"*discord.com/api/webhooks*\" | table _time, host, user, command_line"
+  },
+  {
+    "GUID": "c666acd6-6ff5-4d28-9490-195d89cd4337",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"curl\" | where ProcessCommandLine has \"hooks.slack.com/services\" and ProcessCommandLine has \"Content-type: application/json\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"curl\" | filter action_process_image_command_line contains \"hooks.slack.com/services\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:audit\" OR sourcetype=\"osquery:results\") process_name=\"curl\" command_line=\"*hooks.slack.com/services*\" command_line=\"*-X POST*\" | table _time, host, user, command_line"
+  },
+  {
+    "GUID": "35ad6590-2207-4b14-bf8f-9899470d7156",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_all (\"Invoke-RestMethod\", \"webhook.office.com\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine\n| union (DeviceNetworkEvents | where RemoteUrl has \"webhook.office.com\" | project Timestamp, DeviceName, AccountName, RemoteUrl, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"webhook.office.com\" and action_process_image_command_line contains \"Invoke-RestMethod\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-RestMethod*\" CommandLine=\"*webhook.office.com*\" | table _time, host, User, CommandLine"
+  }
+]

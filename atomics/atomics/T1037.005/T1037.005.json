@@ -1,0 +1,25 @@
+{
+  "ID": "T1037.005",
+  "Title": "Boot or Logon Initialization Scripts: Startup Items",
+  "Description": "This technique places a startup item in macOS's StartupItems directory so it executes automatically at boot.",
+  "atomic_tests": [
+    {
+      "title": "Add file to Local Library StartupItems",
+      "auto_generated_guid": "134627c3-75db-410e-bff8-7a920075f198",
+      "description": "Creates a plist file in /Library/StartupItems to register a persistence startup item.",
+      "command": "sudo touch /Library/StartupItems/EvilStartup.plist"
+    },
+    {
+      "title": "Add launch script to launch daemon",
+      "auto_generated_guid": "fc369906-90c7-4a15-86fd-d37da624dde6",
+      "description": "Copies a startup script and supporting plist files into /Library/StartupItems and starts it as a launch daemon.",
+      "command": "sudo cp #{path_startup_params} /Library/StartupItems/StartupParameters.plist\nsudo cp #{path_malicious_script} /Library/StartupItems/atomic.sh\nsudo cp #{path_malicious_plist} /tmp/T1037_005_daemon.plist\nsudo /Library/StartupItems/atomic.sh start"
+    },
+    {
+      "title": "Add launch script to launch agent",
+      "auto_generated_guid": "10cf5bec-49dd-4ebf-8077-8f47e420096f",
+      "description": "Copies a startup script and supporting plist files into /Library/StartupItems and starts it as a launch agent.",
+      "command": "sudo cp #{path_startup_params} /Library/StartupItems/StartupParameters.plist\nsudo cp #{path_malicious_script} /Library/StartupItems/atomic.sh\nsudo cp #{path_malicious_plist} /tmp/T1037_005_agent.plist\n/Library/StartupItems/atomic.sh start"
+    }
+  ]
+}

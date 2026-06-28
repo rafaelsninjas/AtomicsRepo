@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "0ee8081f-e9a7-4a2e-a23f-68473023184f",
+    "Defender": "DeviceProcessEvents | where FileName has \"mimikatz\" or ProcessCommandLine has_all (\"privilege::debug\", \"misc::skeleton\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_name contains \"mimikatz\" or (action_process_image_command_line contains \"privilege::debug\" and action_process_image_command_line contains \"misc::skeleton\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*mimikatz*\" OR CommandLine=\"*privilege::debug*misc::skeleton*\") | table _time, host, User, Image, CommandLine"
+  }
+]

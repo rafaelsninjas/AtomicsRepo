@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "615bd568-2859-41b5-9aed-61f6a88e48dd",
+    "Defender": "DeviceProcessEvents | where FileName has \"rubeus\" or ProcessCommandLine has \"rubeus\" | where ProcessCommandLine has \"asreproast\" and ProcessCommandLine has \"outfile\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (lowercase(action_process_image_name) contains \"rubeus\" or lowercase(action_process_image_command_line) contains \"rubeus\") | filter action_process_image_command_line contains \"asreproast\" and action_process_image_command_line contains \"outfile\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*rubeus*\" OR CommandLine=\"*rubeus*\") CommandLine=\"*asreproast*\" CommandLine=\"*outfile*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "d6139549-7b72-4e48-9ea1-324fc9bdf88a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"PowerView.ps1\" and ProcessCommandLine has \"Get-DomainUser\" and ProcessCommandLine has \"PreauthNotRequired\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"PowerView.ps1\" and action_process_image_command_line contains \"Get-DomainUser\" and action_process_image_command_line contains \"PreauthNotRequired\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*PowerView.ps1*\" CommandLine=\"*Get-DomainUser*\" CommandLine=\"*PreauthNotRequired*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "8c385f88-4d47-4c9a-814d-93d9deec8c71",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"PowerSharpPack\" and ProcessCommandLine has \"Invoke-Rubeus.ps1\" and ProcessCommandLine has \"asreproast\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"PowerSharpPack\" and action_process_image_command_line contains \"Invoke-Rubeus.ps1\" and action_process_image_command_line contains \"asreproast\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*PowerSharpPack*\" CommandLine=\"*Invoke-Rubeus.ps1*\" CommandLine=\"*asreproast*\" | table _time, host, User, CommandLine"
+  }
+]

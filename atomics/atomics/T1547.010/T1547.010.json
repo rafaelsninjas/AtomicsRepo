@@ -1,0 +1,13 @@
+{
+  "ID": "T1547.010",
+  "Title": "Boot or Logon Autostart Execution: Port Monitors",
+  "Description": "This technique covers registering a malicious DLL as a port monitor in the Windows registry so that it is loaded and executed with SYSTEM privileges by the print spooler service on reboot.",
+  "atomic_tests": [
+    {
+      "title": "Add Port Monitor persistence in Registry",
+      "auto_generated_guid": "d34ef297-f178-4462-871e-9ce618d44e50",
+      "description": "Adds a key-value pair under the Windows Port Monitor registry key to register a DLL for execution by spoolsv on reboot.",
+      "command": "reg add \"hklm\\system\\currentcontrolset\\control\\print\\monitors\\AtomicRedTeam\" /v \"Driver\" /d \"#{monitor_dll}\" /t REG_SZ /f\n"
+    }
+  ]
+}

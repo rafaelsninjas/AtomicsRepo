@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "1700f5d6-5a44-487b-84de-bc66f507b0a6",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Resolve-DnsName\" and ProcessCommandLine has \"-QuickTimeout\" and ProcessCommandLine has \"atomicredteam\" and ProcessCommandLine has \"nip.io\" | summarize QueryCount=count() by DeviceName, AccountName, bin(Timestamp, 5m) | where QueryCount > 100",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Resolve-DnsName\" and action_process_image_command_line contains \"-QuickTimeout\" and action_process_image_command_line contains \"atomicredteam\" | comp count() as query_count by agent_hostname, actor_effective_username | filter query_count > 100",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Resolve-DnsName*\" CommandLine=\"*-QuickTimeout*\" CommandLine=\"*atomicredteam*\" | bucket _time span=5m | stats count by host, User, _time | where count > 100"
+  },
+  {
+    "GUID": "3efc144e-1af8-46bb-8ca2-1376bb6db8b6",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"T1071-dns-beacon.ps1\" and ProcessCommandLine has_all (\"-Domain\", \"-Subdomain\", \"-QueryType\", \"-C2Interval\", \"-C2Jitter\", \"-RunTime\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"T1071-dns-beacon.ps1\" and action_process_image_command_line contains \"-C2Interval\" and action_process_image_command_line contains \"-C2Jitter\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*T1071-dns-beacon.ps1*\" CommandLine=\"*-C2Interval*\" CommandLine=\"*-C2Jitter*\" CommandLine=\"*-RunTime*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "fef31710-223a-40ee-8462-a396d6b66978",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"T1071-dns-domain-length.ps1\" and ProcessCommandLine has_all (\"-Domain\", \"-Subdomain\", \"-QueryType\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"T1071-dns-domain-length.ps1\" and action_process_image_command_line contains \"-Subdomain\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*T1071-dns-domain-length.ps1*\" CommandLine=\"*-Subdomain*\" CommandLine=\"*-QueryType*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "e7bf9802-2e78-4db9-93b5-181b7bcd37d7",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"dnscat2.ps1\" or (ProcessCommandLine has \"Start-Dnscat2\" and ProcessCommandLine has \"-DNSServer\") or ProcessCommandLine has \"lukebaggett/dnscat2-powershell\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"dnscat2.ps1\" or action_process_image_command_line contains \"Start-Dnscat2\" or action_process_image_command_line contains \"lukebaggett/dnscat2-powershell\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") (CommandLine=\"*dnscat2.ps1*\" OR CommandLine=\"*Start-Dnscat2*\" OR CommandLine=\"*lukebaggett/dnscat2-powershell*\") | table _time, host, User, CommandLine"
+  }
+]

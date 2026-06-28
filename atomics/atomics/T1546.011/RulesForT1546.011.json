@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "9ab27e22-ee62-4211-962b-d36d9a0e6a18",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sdbinst.exe\" and ProcessCommandLine has_any (\".sdb\", \"AtomicShimx86.sdb\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"sdbinst.exe\" | filter action_process_image_command_line contains \".sdb\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\sdbinst.exe\" CommandLine=\"*.sdb*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "aefd6866-d753-431f-a7a4-215ca7e3f13d",
+    "Defender": "DeviceFileEvents | where FolderPath has_any (@\"C:\\Windows\\apppatch\\Custom\\\", @\"C:\\Windows\\apppatch\\Custom\\Custom64\\\") and FolderPath has \".sdb\" and ActionType in (\"FileCreated\", \"FileModified\") | project Timestamp, DeviceName, InitiatingProcessAccountName, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path contains \"apppatch\\\\Custom\" and action_file_path contains \".sdb\" | fields agent_hostname, actor_effective_username, action_file_path, causality_actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*apppatch\\\\Custom*\" TargetFilename=\"*.sdb\" | table _time, host, Image, TargetFilename"
+  },
+  {
+    "GUID": "9b6a06f9-ab5e-4e8d-8289-1df4289db02f",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has_any (@\"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Custom\", @\"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\InstalledSDB\") and RegistryValueName has \"AtomicRedTeamT1546.011\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and (action_registry_key_name contains \"AppCompatFlags\\\\Custom\" or action_registry_key_name contains \"AppCompatFlags\\\\InstalledSDB\") and action_registry_value_name contains \"AtomicRedTeamT1546.011\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) (TargetObject=\"*AppCompatFlags\\\\Custom*\" OR TargetObject=\"*AppCompatFlags\\\\InstalledSDB*\") TargetObject=\"*AtomicRedTeamT1546.011*\" | table _time, host, User, TargetObject, Details"
+  }
+]

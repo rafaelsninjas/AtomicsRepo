@@ -1,0 +1,74 @@
+[
+  {
+    "GUID": "68e907da-2539-48f6-9fc9-257a78c05540",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"bash\" | where ProcessCommandLine has \"/dev/tcp/\" and ProcessCommandLine has \"192.168.1.1\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"bash\" | filter action_process_image_command_line contains \"/dev/tcp/\" and action_process_image_command_line contains \"192.168.1.1\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"bash_history\" OR sourcetype=\"syslog\") CommandLine=\"*for port in*\" CommandLine=\"*/dev/tcp/192.168.1.1*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "515942b0-a09f-4163-a7bb-22fefb6f185f",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"nmap\", \"telnet\", \"nc\") | where ProcessCommandLine has \"-sS\" or ProcessCommandLine has \"192.168.1.0/24\" or (ProcessCommandLine has \"-nv\" and ProcessCommandLine has \"80\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"nmap\", \"telnet\", \"nc\") | filter action_process_image_command_line contains \"-sS\" or action_process_image_command_line contains \"192.168.1.0/24\" or action_process_image_command_line contains \"-nv\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"syslog\") (CommandLine=\"*nmap -sS*192.168.1.0/24*\" OR CommandLine=\"*telnet*80*\" OR CommandLine=\"*nc -nv*80*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "d696a3cb-d7a8-4976-8eb5-5af4abf2e3df",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"nmap.exe\" | where ProcessCommandLine has \"127.0.0.1\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where ProcessCommandLine has \"nmap-7.80-setup.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"nmap.exe\" or action_process_image_command_line contains \"nmap-7.80-setup.exe\") | filter action_process_image_command_line contains \"127.0.0.1\" or action_process_image_command_line contains \"nmap-7.80-setup.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\nmap.exe\" CommandLine=\"*127.0.0.1*\") OR CommandLine=\"*nmap-7.80-setup.exe*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "6ca45b04-9f15-4424-b9d3-84a217285a5c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"python.exe\" or FileName =~ \"py.exe\" | where ProcessCommandLine has \"T1046.py\" and ProcessCommandLine has \"-i 127.0.0.1\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"python.exe\", \"py.exe\") | filter action_process_image_command_line contains \"T1046.py\" and action_process_image_command_line contains \"-i 127.0.0.1\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\python.exe\" OR Image=\"*\\\\py.exe\") CommandLine=\"*T1046.py*\" CommandLine=\"*-i 127.0.0.1*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "54574908-f1de-4356-9021-8053dd57439a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"spoolvulnscan\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceNetworkEvents | where RemoteUrl has \"raw.githubusercontent.com\" and RemoteUrl has \"WinPwn.ps1\" | project Timestamp, DeviceName, RemoteUrl, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"spoolvulnscan\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*spoolvulnscan*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "97585b04-5be2-40e9-8c31-82157b8af2d6",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"MS17-10\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceNetworkEvents | where RemoteUrl has \"raw.githubusercontent.com\" and RemoteUrl has \"WinPwn.ps1\" | project Timestamp, DeviceName, RemoteUrl, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"MS17-10\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*MS17-10*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "1cca5640-32a9-46e6-b8e0-fabbe2384a73",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"bluekeep\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceNetworkEvents | where RemoteUrl has \"raw.githubusercontent.com\" and RemoteUrl has \"WinPwn.ps1\" | project Timestamp, DeviceName, RemoteUrl, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"bluekeep\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*bluekeep*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "bb037826-cbe8-4a41-93ea-b94059d6bb98",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"fruit\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceNetworkEvents | where RemoteUrl has \"raw.githubusercontent.com\" and RemoteUrl has \"WinPwn.ps1\" | project Timestamp, DeviceName, RemoteUrl, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"fruit\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*fruit*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "06eaafdb-8982-426e-8a31-d572da633caa",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"docker\" | where ProcessCommandLine has \"t1046\" and (ProcessCommandLine has \"build\" or ProcessCommandLine has \"run\" or ProcessCommandLine has \"exec\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"docker\" | filter action_process_image_command_line contains \"t1046\" and (action_process_image_command_line contains \"build\" or action_process_image_command_line contains \"run\" or action_process_image_command_line contains \"exec\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"syslog\") CommandLine=\"*docker*\" (CommandLine=\"*t1046*\" OR CommandLine=\"*t1046_container*\" OR CommandLine=\"*/scan.sh*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "05df2a79-dba6-4088-a804-9ca0802ca8e4",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"TcpClient\" and ProcessCommandLine has \"ConnectAsync\" and (ProcessCommandLine has \"445\" or ProcessCommandLine has \"3389\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceNetworkEvents | where RemotePort in (445, 3389) and InitiatingProcessFileName =~ \"powershell.exe\" | project Timestamp, DeviceName, RemoteIP, RemotePort, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"TcpClient\" and action_process_image_command_line contains \"ConnectAsync\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*TcpClient*\" CommandLine=\"*ConnectAsync*\" | table _time, host, User, CommandLine | append [search index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=3 (DestinationPort=445 OR DestinationPort=3389) Image=\"*\\\\powershell.exe\" | table _time, host, DestinationIp, DestinationPort]"
+  },
+  {
+    "GUID": "9e55750e-4cbf-4013-9627-e9a045b541bf",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Get-Service\" and ProcessCommandLine has \"Remote Desktop Services\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-Service\" and action_process_image_command_line contains \"Remote Desktop Services\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-Service*\" CommandLine=\"*Remote Desktop Services*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0d5a2b03-3a26-45e4-96ae-89485b4d1f97",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"nmap\" | where ProcessCommandLine has \"-Pn\" and ProcessCommandLine has \"-sV\" and ProcessCommandLine has \"0-65535\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"nmap\" | filter action_process_image_command_line contains \"-Pn\" and action_process_image_command_line contains \"-sV\" and action_process_image_command_line contains \"0-65535\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"syslog\") CommandLine=\"*nmap -Pn -sV*\" CommandLine=\"*0-65535*\" | table _time, host, user, CommandLine"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "ID": "T1614",
+  "Title": "System Location Discovery",
+  "Description": "Adversaries gather information about a system's geographical location, typically by querying external IP-lookup services, in order to tailor follow-on actions to the victim's region.",
+  "atomic_tests": [
+    {
+      "title": "Get geolocation info through IP-Lookup services using curl Windows",
+      "auto_generated_guid": "fe53e878-10a3-477b-963e-4367348f5af5",
+      "description": "Uses curl on Windows to query an IP-lookup web service and retrieve geolocation information.",
+      "command": "#{curl_path} -k #{ip_lookup_url}\n"
+    },
+    {
+      "title": "Get geolocation info through IP-Lookup services using curl freebsd, linux or macos",
+      "auto_generated_guid": "552b4db3-8850-412c-abce-ab5cc8a86604",
+      "description": "Uses curl on FreeBSD, Linux, or macOS to query an IP-lookup web service and retrieve geolocation information.",
+      "command": "curl -k #{ip_lookup_url}\n"
+    }
+  ]
+}

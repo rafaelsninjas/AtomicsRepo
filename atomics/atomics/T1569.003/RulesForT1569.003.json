@@ -1,0 +1,50 @@
+[
+  {
+    "GUID": "e58c8723-5503-4533-b642-535cd20ec648",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/etc/systemd/system/\" and FileName has \"atomic-test.service\" | project Timestamp, DeviceName, AccountName, FolderPath, FileName\n| union (DeviceProcessEvents | where FileName =~ \"systemctl\" and ProcessCommandLine has_any (\"enable atomic-test\", \"start atomic-test\", \"daemon-reload\"))",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"systemctl\" | filter action_process_image_command_line contains \"atomic-test.service\" or (action_process_image_command_line contains \"enable\" and action_process_image_command_line contains \".service\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:audit\" OR sourcetype=\"osquery:results\") (process_name=\"systemctl\" command_line=\"*atomic-test.service*\") OR (file_path=\"/etc/systemd/system/atomic-test.service\") | table _time, host, user, command_line, file_path"
+  },
+  {
+    "GUID": "a1fa406e-2354-4a24-b6d6-94157e7564d4",
+    "Defender": "DeviceFileEvents | where FolderPath == \"/tmp/atomic_tmp.service\" | project Timestamp, DeviceName, AccountName, FolderPath\n| union (DeviceProcessEvents | where FileName =~ \"systemctl\" and ProcessCommandLine has \"/tmp/atomic_tmp.service\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"systemctl\" | filter action_process_image_command_line contains \"/tmp/\" and action_process_image_command_line contains \".service\" and action_process_image_command_line contains \"link\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:audit\" OR sourcetype=\"osquery:results\") process_name=\"systemctl\" command_line=\"*link*/tmp/*.service*\" | table _time, host, user, command_line"
+  },
+  {
+    "GUID": "dce49381-a26b-4d95-bdfa-c607ffe8bee5",
+    "Defender": "DeviceFileEvents | where FolderPath == \"/dev/shm/atomic_shm.service\" | project Timestamp, DeviceName, AccountName, FolderPath\n| union (DeviceProcessEvents | where FileName =~ \"systemctl\" and ProcessCommandLine has \"/dev/shm/atomic_shm.service\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"systemctl\" | filter action_process_image_command_line contains \"/dev/shm/\" and action_process_image_command_line contains \".service\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:audit\" OR sourcetype=\"osquery:results\") process_name=\"systemctl\" command_line=\"*link*/dev/shm/*.service*\" | table _time, host, user, command_line"
+  },
+  {
+    "GUID": "6123928f-6389-4914-8d25-a5d69bd657fa",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sed\" | where ProcessCommandLine has \"ExecStart=\" and ProcessCommandLine has \"atomic-modify-test.service\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine\n| union (DeviceFileEvents | where FolderPath has \"atomic-modify-test.service\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"sed\" | filter action_process_image_command_line contains \"ExecStart=\" and action_process_image_command_line contains \".service\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:audit\" OR sourcetype=\"osquery:results\") process_name=\"sed\" command_line=\"*ExecStart=*\" command_line=\"*.service*\" | table _time, host, user, command_line"
+  },
+  {
+    "GUID": "a73a886f-23c5-4e8f-b1ab-b1bbc1f5e236",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"systemd-run\" | where ProcessCommandLine has \"--unit=atomic-transient\" and ProcessCommandLine has \"--wait\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"systemd-run\" | filter action_process_image_command_line contains \"--unit=\" and action_process_image_command_line contains \"--wait\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:audit\" OR sourcetype=\"osquery:results\") process_name=\"systemd-run\" command_line=\"*--unit=atomic-transient*--wait*\" | table _time, host, user, command_line"
+  },
+  {
+    "GUID": "1e5be8d4-605a-4acb-8709-2f80b2d8ea95",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"systemctl\" | where ProcessCommandLine has \"list-units\" or ProcessCommandLine has \"list-unit-files\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"systemctl\" | filter action_process_image_command_line contains \"list-units\" or action_process_image_command_line contains \"list-unit-files\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:audit\" OR sourcetype=\"osquery:results\") process_name=\"systemctl\" (command_line=\"*list-units*\" OR command_line=\"*list-unit-files*\") | table _time, host, user, command_line"
+  },
+  {
+    "GUID": "2fc6c0ab-4f88-4eb8-ab1b-f739fc22bba7",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/etc/systemd/system/atomic-persist.service\" or FolderPath == \"/tmp/atomic_payload.sh\" | project Timestamp, DeviceName, AccountName, FolderPath\n| union (DeviceProcessEvents | where FileName =~ \"systemctl\" and ProcessCommandLine has \"atomic-persist.service\" and ProcessCommandLine has \"enable\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"systemctl\" | filter action_process_image_command_line contains \"atomic-persist.service\" and (action_process_image_command_line contains \"enable\" or action_process_image_command_line contains \"start\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:audit\" OR sourcetype=\"osquery:results\") (process_name=\"systemctl\" command_line=\"*atomic-persist.service*enable*\") OR (file_path=\"/tmp/atomic_payload.sh\") | table _time, host, user, command_line, file_path"
+  },
+  {
+    "GUID": "6fec8560-ff64-4bbf-bc79-734fea48f7ca",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/etc/systemd/system/systemd-network-helper.service\" | project Timestamp, DeviceName, AccountName, FolderPath\n| union (DeviceProcessEvents | where FileName =~ \"systemctl\" and ProcessCommandLine has \"systemd-network-helper.service\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"systemctl\" | filter action_process_image_command_line contains \"systemd-network-helper\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:audit\" OR sourcetype=\"osquery:results\") (process_name=\"systemctl\" command_line=\"*systemd-network-helper*\") OR (file_path=\"/etc/systemd/system/systemd-network-helper.service\") | table _time, host, user, command_line, file_path"
+  }
+]

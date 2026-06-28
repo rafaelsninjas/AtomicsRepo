@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "30f7d3d1-78e2-4bf0-9efa-a175b5fce2a9",
+    "Defender": "CloudAppEvents | where ActionType in (\"New-InboxRule\", \"Set-InboxRule\") | where RawEventData has_any (\"phish\", \"malware\", \"hacked\") and RawEventData has \"DeleteMessage\" | project Timestamp, AccountDisplayName, ActionType, RawEventData",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-InboxRule\" and action_process_image_command_line contains \"DeleteMessage\" and (action_process_image_command_line contains \"phish\" or action_process_image_command_line contains \"malware\" or action_process_image_command_line contains \"hacked\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"o365:management:activity\" Operation=\"New-InboxRule\" Parameters=\"*DeleteMessage*\" (Parameters=\"*phish*\" OR Parameters=\"*malware*\" OR Parameters=\"*hacked*\") | table _time, UserId, Operation, Parameters"
+  }
+]

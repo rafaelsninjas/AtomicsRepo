@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "6dc74eb1-c9d6-4c53-b3b5-6f50ae339673",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"MMC20.application\" and ProcessCommandLine has \"ExecuteShellCommand\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"calc.exe\" and InitiatingProcessFileName has_any (\"mmc.exe\", \"dllhost.exe\"))",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"MMC20.application\" and action_process_image_command_line contains \"ExecuteShellCommand\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*MMC20.application*\" CommandLine=\"*ExecuteShellCommand*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "505f24be-1c11-4694-b614-e01ae1cd2570",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Excel.Application\" and ProcessCommandLine has \"ActivateMicrosoftApp\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FileName =~ \"foxprow.exe\" and FolderPath has \"WindowsApps\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Excel.Application\" and action_process_image_command_line contains \"ActivateMicrosoftApp\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Excel.Application*\" CommandLine=\"*ActivateMicrosoftApp*\") OR (EventCode=11 TargetFilename=\"*foxprow.exe*\") | table _time, host, User, CommandLine, TargetFilename"
+  }
+]

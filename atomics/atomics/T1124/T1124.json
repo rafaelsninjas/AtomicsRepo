@@ -1,0 +1,43 @@
+{
+  "ID": "T1124",
+  "Title": "System Time Discovery",
+  "Description": "Adversaries gather the local system's date, time, and time zone information using built-in OS commands, registry queries, or scripts, often to support time-based execution, scheduling, or evasion.",
+  "atomic_tests": [
+    {
+      "title": "System Time Discovery",
+      "auto_generated_guid": "20aba24b-e61f-4b26-b4ce-4784f763ca20",
+      "description": "Displays the local system time and timezone using net time and w32tm.",
+      "command": "net time \\\\#{computer_name}\nw32tm /tz\n"
+    },
+    {
+      "title": "System Time Discovery - PowerShell",
+      "auto_generated_guid": "1d5711d6-655c-4a47-ae9c-6503c74fa877",
+      "description": "Retrieves the current system date and time using the PowerShell Get-Date cmdlet.",
+      "command": "Get-Date\n"
+    },
+    {
+      "title": "System Time Discovery in FreeBSD/macOS",
+      "auto_generated_guid": "f449c933-0891-407f-821e-7916a21a1a6f",
+      "description": "Displays the local system time and timezone using the date command.",
+      "command": "date\n"
+    },
+    {
+      "title": "System Time Discovery W32tm as a Delay",
+      "auto_generated_guid": "d5d5a6b0-0f92-42d8-985d-47aafa2dd4db",
+      "description": "Uses w32tm in stripchart mode against localhost to introduce a sampled time-based delay.",
+      "command": "W32tm /stripchart /computer:localhost /period:5 /dataonly /samples:2\n"
+    },
+    {
+      "title": "System Time with Windows time Command",
+      "auto_generated_guid": "53ead5db-7098-4111-bb3f-563be390e72e",
+      "description": "Displays the current system time using the built-in Windows time command.",
+      "command": "time\n"
+    },
+    {
+      "title": "Discover System Time Zone via Registry",
+      "auto_generated_guid": "25c5d1f1-a24b-494a-a6c5-5f50a1ae7f47",
+      "description": "Queries the TimeZoneInformation registry key with reg.exe to identify the system's configured time zone.",
+      "command": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation\" /v TimeZoneKeyName\n"
+    }
+  ]
+}

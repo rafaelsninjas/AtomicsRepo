@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "1b83cddb-eaa7-45aa-98a5-85fb0a8807ea",
+    "Defender": "DeviceProcessEvents | where InitiatingProcessFileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-AzurePasswords\" or ProcessCommandLine has \"Connect-AzureRmAccount\" | where ProcessCommandLine has_any (\"Get-AzurePasswords.ps1\", \"-subscription\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-AzurePasswords\" or action_process_image_command_line contains \"Connect-AzureRmAccount\" | filter action_process_image_command_line contains \"-subscription\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") (CommandLine=\"*Get-AzurePasswords*\" OR CommandLine=\"*Connect-AzureRmAccount*\") CommandLine=\"*-subscription*\" | table _time, host, User, CommandLine"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "578025d5-faa9-4f6d-8390-aae527d503e1",
+    "Defender": "DeviceProcessEvents | where (FileName =~ \"InjectContext.exe\" or ProcessCommandLine has \"InjectContext.exe\") or FileName =~ \"notepad.exe\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"InjectContext.exe\" or action_process_image_command_line contains \"InjectContext.exe\" or action_process_image_name = \"notepad.exe\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line, action_process_image_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" ((EventCode=1 (Image=\"*\\\\InjectContext.exe\" OR CommandLine=\"*InjectContext.exe*\" OR Image=\"*\\\\notepad.exe\")) OR (EventCode=8 TargetImage=\"*\\\\notepad.exe\") OR (EventCode=10 TargetImage=\"*\\\\notepad.exe\" CallTrace=\"*SetThreadContext*\")) | table _time, host, User, Image, TargetImage, CommandLine, CallTrace"
+  }
+]

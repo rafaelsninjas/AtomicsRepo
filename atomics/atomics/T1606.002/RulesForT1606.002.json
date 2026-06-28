@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "b16a03bc-1089-4dcc-ad98-30fe8f3a2b31",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"AADInternals\" and ProcessCommandLine has \"New-AADIntSAMLToken\" and ProcessCommandLine has \"Get-AADIntAccessTokenForAADGraph\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-AADIntSAMLToken\" or action_process_image_command_line contains \"AADInternals\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*New-AADIntSAMLToken*\" CommandLine=\"*AADInternals*\" | table _time, host, User, CommandLine"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "ID": "T1610",
+  "Title": "Deploy a container",
+  "Description": "Adversaries deploy containers built from malicious or trojanized benign images to execute payloads within a container environment.",
+  "atomic_tests": [
+    {
+      "title": "Deploy Docker container",
+      "auto_generated_guid": "59aa6f26-7620-417e-9318-589e0fb7a372",
+      "description": "Builds a Docker image and runs it as a container that executes an embedded malicious script.",
+      "command": "docker build -t t1610 $PathtoAtomicsFolder/T1610/src/\ndocker run --name t1610_container --rm -itd t1610 bash /tmp/script.sh\n"
+    }
+  ]
+}

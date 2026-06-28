@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "8f6c14d1-f13d-4616-b7fc-98cc69fe56ec",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Connect-VIServer\" and ProcessCommandLine has \"Get-VMHostService\" and ProcessCommandLine has \"TSM-SSH\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Connect-VIServer\" and action_process_image_command_line contains \"TSM-SSH\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Connect-VIServer*\" CommandLine=\"*TSM-SSH*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "280812c8-4dae-43e9-a74e-1d08ab997c0e",
+    "Defender": "DeviceProcessEvents | where FileName has_cs \"plink\" or ProcessCommandLine has \"vim-cmd\" | where ProcessCommandLine has \"hostsvc/enable_ssh\" or ProcessCommandLine has \"-ssh\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name contains \"plink\" or action_process_image_command_line contains \"vim-cmd\") | filter action_process_image_command_line contains \"hostsvc/enable_ssh\" or action_process_image_command_line contains \"-ssh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*plink.exe\" OR CommandLine=\"*vim-cmd*\") CommandLine=\"*hostsvc/enable_ssh*\" | table _time, host, User, Image, CommandLine"
+  }
+]

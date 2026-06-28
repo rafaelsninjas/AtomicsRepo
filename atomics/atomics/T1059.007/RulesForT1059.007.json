@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "01d75adf-ca1b-4dd1-ac96-7c9550ad1035",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cscript.exe\" | where ProcessCommandLine has \"sys_info.js\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cscript.exe\" | filter action_process_image_command_line contains \"sys_info.js\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cscript.exe\" CommandLine=\"*sys_info.js*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0709945e-4fec-4c49-9faf-c3c292a74484",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wscript.exe\" | where ProcessCommandLine has \"sys_info.js\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wscript.exe\" | filter action_process_image_command_line contains \"sys_info.js\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wscript.exe\" CommandLine=\"*sys_info.js*\" | table _time, host, User, CommandLine"
+  }
+]

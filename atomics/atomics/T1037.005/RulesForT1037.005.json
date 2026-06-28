@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "134627c3-75db-410e-bff8-7a920075f198",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/Library/StartupItems/\" and FileName has \"EvilStartup.plist\" | project Timestamp, DeviceName, AccountName, FolderPath, FileName, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type = ENUM.AGENT_OS_MAC | filter action_file_path contains \"/Library/StartupItems/\" and action_file_name = \"EvilStartup.plist\" | fields agent_hostname, actor_effective_username, action_file_path",
+    "Splunk": "index=* (sourcetype=\"osquery\" OR sourcetype=\"macos:unified_log\") file_path=\"/Library/StartupItems/EvilStartup.plist\" | table _time, host, user, file_path"
+  },
+  {
+    "GUID": "fc369906-90c7-4a15-86fd-d37da624dde6",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/Library/StartupItems/\" and (FileName has \"atomic.sh\" or FileName has \"StartupParameters.plist\") | project Timestamp, DeviceName, AccountName, FolderPath, FileName, InitiatingProcessFileName | union (DeviceProcessEvents | where ProcessCommandLine has \"/Library/StartupItems/atomic.sh start\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.PROCESS) and agent_os_type = ENUM.AGENT_OS_MAC | filter action_file_path contains \"/Library/StartupItems/atomic.sh\" or action_process_image_command_line contains \"/Library/StartupItems/atomic.sh start\" | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery\" OR sourcetype=\"macos:unified_log\") (file_path=\"/Library/StartupItems/atomic.sh\" OR CommandLine=\"*/Library/StartupItems/atomic.sh start*\") | table _time, host, user, file_path, CommandLine"
+  },
+  {
+    "GUID": "10cf5bec-49dd-4ebf-8077-8f47e420096f",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/Library/StartupItems/\" and (FileName has \"atomic.sh\" or FileName has \"StartupParameters.plist\") | project Timestamp, DeviceName, AccountName, FolderPath, FileName, InitiatingProcessFileName | union (DeviceProcessEvents | where ProcessCommandLine has \"/Library/StartupItems/atomic.sh start\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.PROCESS) and agent_os_type = ENUM.AGENT_OS_MAC | filter action_file_path contains \"/Library/StartupItems/atomic.sh\" or action_process_image_command_line contains \"/Library/StartupItems/atomic.sh start\" | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery\" OR sourcetype=\"macos:unified_log\") (file_path=\"/Library/StartupItems/atomic.sh\" OR CommandLine=\"*/Library/StartupItems/atomic.sh start*\") | table _time, host, user, file_path, CommandLine"
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "GUID": "dd66d77d-8998-48c0-8024-df263dc2ce5d",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" | where ProcessCommandLine has_any (\"localgroup\", \"group /domain\", \"enterprise admins\", \"domain admins\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"group\" and action_process_image_command_line contains \"/domain\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*group*\" CommandLine=\"*/domain*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "6d5d8c96-3d2a-4da9-9d6d-9a9d341899a7",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Get-ADPrincipalGroupMembership\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-ADPrincipalGroupMembership\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-ADPrincipalGroupMembership*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0afb5163-8181-432e-9405-4322710c0c37",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" | where ProcessCommandLine has_any (\"Account Operators\", \"Exchange Organization Management\", \"Backup Operators\", \"Domain Admins\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"/domain\" and (action_process_image_command_line contains \"Account Operators\" or action_process_image_command_line contains \"Domain Admins\" or action_process_image_command_line contains \"Backup Operators\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*/domain*\" (CommandLine=\"*Account Operators*\" OR CommandLine=\"*Domain Admins*\" OR CommandLine=\"*Backup Operators*\" OR CommandLine=\"*Exchange Organization Management*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a2d71eee-a353-4232-9f86-54f4288dd8c1",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_all (\"PowerView\", \"Find-LocalAdminAccess\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Find-LocalAdminAccess\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Find-LocalAdminAccess*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a5f0d9f8-d3c9-46c0-8378-846ddd6b1cbd",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Invoke-EnumerateLocalAdmin\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Invoke-EnumerateLocalAdmin\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-EnumerateLocalAdmin*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "64fdb43b-5259-467a-b000-1b02c00e510a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Find-GPOComputerAdmin\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Find-GPOComputerAdmin\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Find-GPOComputerAdmin*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "870ba71e-6858-4f6d-895c-bb6237f6121b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_all (\"Get-ADUser\", \"DoesNotRequirePreAuth\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-ADUser\" and action_process_image_command_line contains \"DoesNotRequirePreAuth\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-ADUser*\" CommandLine=\"*DoesNotRequirePreAuth*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "48ddc687-82af-40b7-8472-ff1e742e8274",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"AdFind.exe\" | where ProcessCommandLine has \"objectcategory=group\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"AdFind.exe\" | filter action_process_image_command_line contains \"objectcategory=group\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*AdFind.exe\" CommandLine=\"*objectcategory=group*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "3d1fcd2a-e51c-4cbe-8d84-9a843bad8dc8",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Get-AdGroup\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-AdGroup\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-AdGroup*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9f4e344b-8434-41b3-85b1-d38f29d148d0",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_all (\"adsisearcher\", \"objectcategory=group\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"adsisearcher\" and action_process_image_command_line contains \"objectcategory=group\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*adsisearcher*\" CommandLine=\"*objectcategory=group*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "43fa81fb-34bb-4b5f-867b-03c7dbe0e3d8",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_all (\"Get-ADUser\", \"useraccountcontrol\", \"4194304\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-ADUser\" and action_process_image_command_line contains \"useraccountcontrol\" and action_process_image_command_line contains \"4194304\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-ADUser*\" CommandLine=\"*useraccountcontrol*\" CommandLine=\"*4194304*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "46352f40-f283-4fe5-b56d-d9a71750e145",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_all (\"PowerView\", \"Get-DomainGroupMember\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-DomainGroupMember\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-DomainGroupMember*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5a8a181c-2c8e-478d-a943-549305a01230",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_all (\"PowerView\", \"Get-DomainGroup\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-DomainGroup\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-DomainGroup*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "22cf8cb9-adb1-4e8c-80ca-7c723dfc8784",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ldifde.exe\" | where ProcessCommandLine has_all (\"-f\", \"-p subtree\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"ldifde.exe\" | filter action_process_image_command_line contains \"-p subtree\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\ldifde.exe\" CommandLine=\"*-p subtree*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "d58d749c-4450-4975-a9e9-8b1d562755c2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ldapsearch\" | where ProcessCommandLine has \"objectClass=group\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"ldapsearch\" and action_process_image_command_line contains \"objectClass=group\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*ldapsearch*\" CommandLine=\"*objectClass=group*\" | table _time, host, user, CommandLine"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "4238a7f0-a980-4fff-98a2-dfc0a363d507",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"dscl\" | where ProcessCommandLine has \"-create\" and ProcessCommandLine has \"UniqueID\" and ProcessCommandLine has \"333\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_name = \"dscl\" and action_process_image_command_line contains \"-create\" and action_process_image_command_line contains \"UniqueID\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery:results\" CommandLine=\"*dscl*-create*\" CommandLine=\"*UniqueID*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "de87ed7b-52c3-43fd-9554-730f695e7f31",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"dscl\" | where ProcessCommandLine has \"-create\" and ProcessCommandLine has \"IsHidden\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_name = \"dscl\" and action_process_image_command_line contains \"-create\" and action_process_image_command_line contains \"IsHidden\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery:results\" CommandLine=\"*dscl*-create*\" CommandLine=\"*IsHidden*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "173126b7-afe4-45eb-8680-fa9f6400431c",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\SpecialAccounts\\Userlist\" and RegistryValueData == \"0\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData | join kind=inner (DeviceProcessEvents | where FileName =~ \"net.exe\" and ProcessCommandLine has \"/ADD\") on DeviceName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY | filter action_registry_key_name contains \"SpecialAccounts\\Userlist\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*SpecialAccounts\\\\Userlist*\" Details=\"DWORD (0x00000000)\" | table _time, host, User, TargetObject, Details"
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "GUID": "21dfb440-830d-4c86-a3e5-2a491d5a8d04",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sc.exe\" | where ProcessCommandLine has \"stop\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"sc.exe\" | filter action_process_image_command_line contains \"stop\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\sc.exe\" CommandLine=\"*stop*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "41274289-ec9c-4213-bea4-e43c4aa57954",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" or FileName =~ \"net1.exe\" | where ProcessCommandLine has \"stop\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"net.exe\", \"net1.exe\") | filter action_process_image_command_line contains \"stop\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\net.exe\" OR Image=\"*\\\\net1.exe\") CommandLine=\"*stop*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f3191b84-c38b-400b-867e-3a217a27795f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"taskkill.exe\" | where ProcessCommandLine has \"/f\" and ProcessCommandLine has \"/im\" and ProcessCommandLine has \"spoolsv.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"taskkill.exe\" | filter action_process_image_command_line contains \"/f\" and action_process_image_command_line contains \"/im\" and action_process_image_command_line contains \"spoolsv.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\taskkill.exe\" CommandLine=\"*/f*\" CommandLine=\"*/im*\" CommandLine=\"*spoolsv.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "42e3a5bd-1e45-427f-aa08-2a65fa29a820",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"systemctl\" | where ProcessCommandLine has \"stop\" and ProcessCommandLine has \"cron\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"systemctl\" | filter action_process_image_command_line contains \"stop\" and action_process_image_command_line contains \"cron\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*systemctl stop*\" CommandLine=\"*cron*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "e5d95be6-02ee-4ff1-aebe-cf86013b6189",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"killall\" | where ProcessCommandLine has \"-SIGTERM\" and ProcessCommandLine has \"cron\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"killall\" | filter action_process_image_command_line contains \"-SIGTERM\" and action_process_image_command_line contains \"cron\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*killall -SIGTERM*\" CommandLine=\"*cron*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "332f4c76-7e96-41a6-8cc2-7361c49db8be",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"kill\" | where ProcessCommandLine has \"-SIGTERM\" | where InitiatingProcessCommandLine has \"pgrep\" and InitiatingProcessCommandLine has \"cron\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"kill\" or action_process_image_name = \"pgrep\") | filter action_process_image_command_line contains \"-SIGTERM\" or (action_process_image_command_line contains \"pgrep\" and action_process_image_command_line contains \"cron\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (CommandLine=\"*kill -SIGTERM*\" OR (CommandLine=\"*pgrep*\" CommandLine=\"*cron*\")) | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "08b4718f-a8bf-4bb5-a552-294fc5178fea",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"pkill\" | where ProcessCommandLine has \"-SIGTERM\" and ProcessCommandLine has \"cron\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"pkill\" | filter action_process_image_command_line contains \"-SIGTERM\" and action_process_image_command_line contains \"cron\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*pkill -SIGTERM*\" CommandLine=\"*cron*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "6e76f56f-2373-4a6c-a63f-98b7b72761f1",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/proc/sysrq-trigger\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine\n// Also: DeviceProcessEvents | where ProcessCommandLine has \"sysrq-trigger\" and ProcessCommandLine has \"echo\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_command_line contains \"sysrq-trigger\" and action_process_image_command_line contains \"echo\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*echo*\" CommandLine=\"*sysrq-trigger*\" | table _time, host, user, CommandLine"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "4b9dde80-ae22-44b1-a82a-644bf009eb9c",
+    "Defender": "DeviceProcessEvents | where FileName == \"sed\" and ProcessCommandLine has \"/etc/pam.d/su-l\" and ProcessCommandLine has \"pam_succeed_if.so\" and ProcessCommandLine has \"uid >= 0\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"sed\" and action_process_image_command_line contains \"/etc/pam.d/su-l\" and action_process_image_command_line contains \"pam_succeed_if.so\" and action_process_image_command_line contains \"uid >= 0\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*sed*\" CommandLine=\"*/etc/pam.d/su-l*\" CommandLine=\"*pam_succeed_if.so*\" CommandLine=\"*uid >= 0*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "b17eacac-282d-4ca8-a240-46602cf863e3",
+    "Defender": "DeviceProcessEvents | where FileName == \"sed\" and ProcessCommandLine has \"/etc/pam.d/su\" and ProcessCommandLine has \"pam_succeed_if.so\" and ProcessCommandLine has \"uid >= 0\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"sed\" and action_process_image_command_line contains \"/etc/pam.d/su\" and action_process_image_command_line contains \"pam_succeed_if.so\" and action_process_image_command_line contains \"uid >= 0\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*sed*\" CommandLine=\"*/etc/pam.d/su*\" CommandLine=\"*pam_succeed_if.so*\" CommandLine=\"*uid >= 0*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "65208808-3125-4a2e-8389-a0a00e9ab326",
+    "Defender": "let compile = DeviceProcessEvents | where FileName == \"gcc\" and ProcessCommandLine has \"pam_evil\" and ProcessCommandLine has \"-shared\" and ProcessCommandLine has \"-fPIC\"; let edit = DeviceProcessEvents | where FileName == \"sed\" and ProcessCommandLine has \"/etc/pam.d/su-l\" and ProcessCommandLine has \"pam_evil.so\"; compile | union edit | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter (action_process_image_name = \"gcc\" and action_process_image_command_line contains \"pam_evil\" and action_process_image_command_line contains \"-shared\") or (action_process_image_name = \"sed\" and action_process_image_command_line contains \"/etc/pam.d/su-l\" and action_process_image_command_line contains \"pam_evil.so\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") ((CommandLine=\"*gcc*\" CommandLine=\"*pam_evil*\" CommandLine=\"*-shared*\" CommandLine=\"*-fPIC*\") OR (CommandLine=\"*sed*\" CommandLine=\"*/etc/pam.d/su-l*\" CommandLine=\"*pam_evil.so*\")) | table _time, host, user, CommandLine"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "6c4ac96f-d4fa-44f4-83ca-56d8f4a55c02",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"fsutil.exe\" | where ProcessCommandLine has \"behavior set\" and ProcessCommandLine has \"SymlinkEvaluation\" and ProcessCommandLine has_any (\"R2L:1\", \"R2R:1\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"fsutil.exe\" | filter action_process_image_command_line contains \"SymlinkEvaluation\" and (action_process_image_command_line contains \"R2L:1\" or action_process_image_command_line contains \"R2R:1\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\fsutil.exe\" CommandLine=\"*behavior set*\" CommandLine=\"*SymlinkEvaluation*\" (CommandLine=\"*R2L:1*\" OR CommandLine=\"*R2R:1*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "78bef0d4-57fb-417d-a67a-b75ae02ea3ab",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" | where ProcessCommandLine has \"HKLM\\\\SYSTEM\\\\CurrentControlSet\\\\Control\\\\FileSystem\" and ProcessCommandLine has_any (\"SymlinkRemoteToLocalEvaluation\", \"SymlinkRemoteToRemoteEvaluation\") and ProcessCommandLine has \"/d \\\"1\\\"\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName\n| union (DeviceRegistryEvents | where RegistryKey has \"CurrentControlSet\\\\Control\\\\FileSystem\" and RegistryValueName has_any (\"SymlinkRemoteToLocalEvaluation\", \"SymlinkRemoteToRemoteEvaluation\"))",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"FileSystem\" and (action_process_image_command_line contains \"SymlinkRemoteToLocalEvaluation\" or action_process_image_command_line contains \"SymlinkRemoteToRemoteEvaluation\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*CurrentControlSet\\\\Control\\\\FileSystem*\" (CommandLine=\"*SymlinkRemoteToLocalEvaluation*\" OR CommandLine=\"*SymlinkRemoteToRemoteEvaluation*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "6cd715aa-20ac-4be1-a8f1-dda7bae160bd",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-ItemProperty\" and ProcessCommandLine has \"Filesystems\\\\NTFS\" and ProcessCommandLine has_any (\"SymlinkRemoteToLocalEvaluation\", \"SymlinkRemoteToRemoteEvaluation\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-ItemProperty\" and action_process_image_command_line contains \"NTFS\" and (action_process_image_command_line contains \"SymlinkRemoteToLocalEvaluation\" or action_process_image_command_line contains \"SymlinkRemoteToRemoteEvaluation\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*New-ItemProperty*\" CommandLine=\"*Filesystems\\\\NTFS*\" (CommandLine=\"*SymlinkRemoteToLocalEvaluation*\" OR CommandLine=\"*SymlinkRemoteToRemoteEvaluation*\") | table _time, host, User, CommandLine"
+  }
+]

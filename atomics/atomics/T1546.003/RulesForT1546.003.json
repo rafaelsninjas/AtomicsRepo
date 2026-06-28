@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "3c64f177-28e2-49eb-a799-d767b24dd1e0",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"__EventFilter\", \"CommandLineEventConsumer\", \"__FilterToConsumerBinding\") and ProcessCommandLine has \"AtomicRedTeam-WMIPersistence-CommandLineEventConsumer-Example\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"__EventFilter\" and action_process_image_command_line contains \"CommandLineEventConsumer\" and action_process_image_command_line contains \"__FilterToConsumerBinding\" and action_process_image_command_line contains \"AtomicRedTeam-WMIPersistence-CommandLineEventConsumer-Example\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*__EventFilter*\" CommandLine=\"*CommandLineEventConsumer*\" CommandLine=\"*__FilterToConsumerBinding*\" CommandLine=\"*AtomicRedTeam-WMIPersistence-CommandLineEventConsumer-Example*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "fecd0dfd-fb55-45fa-a10b-6250272d0832",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Set-WmiInstance\", \"ActiveScriptEventConsumer\", \"__FilterToConsumerBinding\") and ProcessCommandLine has \"AtomicRedTeam-WMIPersistence-ActiveScriptEventConsumer-Example\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-WmiInstance\" and action_process_image_command_line contains \"ActiveScriptEventConsumer\" and action_process_image_command_line contains \"__FilterToConsumerBinding\" and action_process_image_command_line contains \"AtomicRedTeam-WMIPersistence-ActiveScriptEventConsumer-Example\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Set-WmiInstance*\" CommandLine=\"*ActiveScriptEventConsumer*\" CommandLine=\"*__FilterToConsumerBinding*\" CommandLine=\"*AtomicRedTeam-WMIPersistence-ActiveScriptEventConsumer-Example*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "29786d7e-8916-4de6-9c55-be7b093b2706",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"mofcomp.exe\" and ProcessCommandLine has \"T1546.003.mof\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"mofcomp.exe\" | filter action_process_image_command_line contains \"T1546.003.mof\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\mofcomp.exe\" CommandLine=\"*T1546.003.mof*\" | table _time, host, User, CommandLine"
+  }
+]

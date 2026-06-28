@@ -1,0 +1,13 @@
+{
+  "ID": "T1025",
+  "Title": "Data from Removable Media",
+  "Description": "This technique searches removable media such as USB drives for files of interest to collect for exfiltration.",
+  "atomic_tests": [
+    {
+      "title": "Identify Documents on USB and Removable Media via PowerShell",
+      "auto_generated_guid": "0b29f7e3-a050-44b7-bf05-9fb86af1ec2e",
+      "description": "Uses PowerShell to detect connected removable drives and recursively list document files matching common extensions on each one.",
+      "command": "powershell.exe -c \"Get-Volume | Where-Object {$_.DriveType -eq 'Removable'} | ForEach-Object { Get-ChildItem -Path ($_.DriveLetter + ':\\*') -Recurse -Include '*.doc*','*.xls*','*.txt','*.pdf' -ErrorAction SilentlyContinue | ForEach-Object {Write-Output $_.FullName} } ; if (-not (Get-Volume | Where-Object {$_.DriveType -eq 'Removable'})) { Write-Output 'No removable media.' }\""
+    }
+  ]
+}

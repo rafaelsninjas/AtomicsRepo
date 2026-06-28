@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "ec23cef9-27d9-46e4-a68d-6f75f7b86908",
+    "Defender": "DeviceProcessEvents | where FileName has \"mimikatz\" | where ProcessCommandLine has \"sekurlsa::pth\" and ProcessCommandLine has \"/ntlm:\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"mimikatz\" | filter action_process_image_command_line contains \"sekurlsa::pth\" and action_process_image_command_line contains \"/ntlm:\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*mimikatz*\" CommandLine=\"*sekurlsa::pth*\" CommandLine=\"*/ntlm:*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "eb05b028-16c8-4ad8-adea-6f5b219da9a9",
+    "Defender": "DeviceProcessEvents | where FileName has \"crackmapexec\" | where ProcessCommandLine has \"-H\" and ProcessCommandLine has \"-u\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"crackmapexec\" | filter action_process_image_command_line contains \"-H\" and action_process_image_command_line contains \"-u\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*crackmapexec*\" CommandLine=\"*-u*\" CommandLine=\"*-H*\" CommandLine=\"*-x*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f8757545-b00a-4e4e-8cfb-8cfb961ee713",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-WMIExec\" and ProcessCommandLine has \"-Hash\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-WMIExec\" and action_process_image_command_line contains \"-Hash\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Invoke-WMIExec*\" CommandLine=\"*-Hash*\" | table _time, host, User, CommandLine"
+  }
+]

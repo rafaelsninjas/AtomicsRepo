@@ -1,0 +1,98 @@
+[
+  {
+    "GUID": "ad254fa8-45c0-403b-8c77-e00b3d3e7a64",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"shutdown.exe\" and ProcessCommandLine has \"/s\" and ProcessCommandLine has \"/t\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"shutdown.exe\" | filter action_process_image_command_line contains \"/s\" and action_process_image_command_line contains \"/t\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\shutdown.exe\" CommandLine=\"* /s *\" CommandLine=\"* /t *\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f4648f0d-bf78-483c-bafc-3ec99cd1c302",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"shutdown.exe\" and ProcessCommandLine has \"/r\" and ProcessCommandLine has \"/t\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"shutdown.exe\" | filter action_process_image_command_line contains \"/r\" and action_process_image_command_line contains \"/t\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\shutdown.exe\" CommandLine=\"* /r *\" CommandLine=\"* /t *\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "6326dbc4-444b-4c04-88f4-27e94d0327cb",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"shutdown\" and ProcessCommandLine has \"-r\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type in (ENUM.AGENT_OS_LINUX, ENUM.AGENT_OS_MAC) and action_process_image_name = \"shutdown\" | filter action_process_image_command_line contains \"-r\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos_secure\") CommandLine=\"*shutdown -r*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "4963a81e-a3ad-4f02-adda-812343b351de",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"shutdown\" and ProcessCommandLine has \"-h\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type in (ENUM.AGENT_OS_LINUX, ENUM.AGENT_OS_MAC) and action_process_image_name = \"shutdown\" | filter action_process_image_command_line contains \"-h\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos_secure\") CommandLine=\"*shutdown -h*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "47d0b042-a918-40ab-8cf9-150ffe919027",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reboot\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type in (ENUM.AGENT_OS_LINUX, ENUM.AGENT_OS_MAC) and action_process_image_name = \"reboot\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos_secure\") CommandLine=\"reboot*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "918f70ab-e1ef-49ff-bc57-b27021df84dd",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"halt\" and ProcessCommandLine has \"-p\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"halt\" | filter action_process_image_command_line contains \"-p\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"halt -p*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "7b1cee42-320f-4890-b056-d65c8b884ba5",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"halt\" and ProcessCommandLine has \"-r\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"halt\" | filter action_process_image_command_line contains \"-r\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"halt -r*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "78f92e14-f1e9-4446-b3e9-f1b921f2459e",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"halt\" and ProcessCommandLine has \"--reboot\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"halt\" | filter action_process_image_command_line contains \"--reboot\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"halt --reboot*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "73a90cd2-48a2-4ac5-8594-2af35fa909fa",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"poweroff\" and ProcessCommandLine !has \"-r\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"poweroff\" | filter not action_process_image_command_line contains \"-r\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"poweroff\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "5a282e50-86ff-438d-8cef-8ae01c9e62e1",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"poweroff\" and ProcessCommandLine has \"-r\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"poweroff\" | filter action_process_image_command_line contains \"-r\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"poweroff -r*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "61303105-ff60-427b-999e-efb90b314e41",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"poweroff\" and ProcessCommandLine has \"--reboot\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"poweroff\" | filter action_process_image_command_line contains \"--reboot\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"poweroff --reboot*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "3d8c25b5-7ff5-4c9d-b21f-85ebd06654a4",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"shutdown.exe\" and ProcessCommandLine has \"/l\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"shutdown.exe\" | filter action_process_image_command_line contains \"/l\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\shutdown.exe\" CommandLine=\"* /l*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "987c9b4d-a637-42db-b1cb-e9e242c3991b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"plink.exe\" and ProcessCommandLine has \"-ssh\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FileName has \"esx_pkill.txt\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"plink.exe\" | filter action_process_image_command_line contains \"-ssh\" and action_process_image_command_line contains \"esx_pkill\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\plink.exe\" CommandLine=\"*-ssh*\" CommandLine=\"*esx_pkill*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "189f7d6e-9442-4160-9bc3-5e4104d93ece",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"plink.exe\" and ProcessCommandLine has \"-ssh\" and ProcessCommandLine has \"esx_avoslocker_kill_vm\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"plink.exe\" | filter action_process_image_command_line contains \"-ssh\" and action_process_image_command_line contains \"esx_avoslocker_kill_vm\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\plink.exe\" CommandLine=\"*-ssh*\" CommandLine=\"*esx_avoslocker_kill_vm*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "622cc1a0-45e7-428c-aed7-c96dd605fbe6",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"plink.exe\" and ProcessCommandLine has \"vim-cmd\" and ProcessCommandLine has \"vmsvc/power.off\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"plink.exe\" | filter action_process_image_command_line contains \"vim-cmd\" and action_process_image_command_line contains \"vmsvc/power.off\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\plink.exe\" CommandLine=\"*vim-cmd*\" CommandLine=\"*vmsvc/power.off*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "d2a1f4bc-a064-4223-8281-a086dce5423c",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"/proc/sysrq-trigger\" and ProcessCommandLine has \"echo\" and ProcessCommandLine has \"b\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"/proc/sysrq-trigger\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"*echo*b*sysrq-trigger*\" OR CommandLine=\"*/proc/sysrq-trigger*\" | table _time, host, user, CommandLine"
+  }
+]

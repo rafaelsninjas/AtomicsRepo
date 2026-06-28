@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "394a538e-09bb-4a4a-95d1-b93cf12682a8",
+    "Defender": "DeviceFileEvents | where FolderPath startswith \"/Library/Preferences\" or FolderPath startswith \"/Users/\" or FolderPath has \"/Library/Preferences\" | where FileName endswith \".plist\" | where ActionType in (\"FileCreated\", \"FileModified\")",
+    "Cortex": "dataset = xdr_data | filter event_type = FILE and event_sub_type = FILE_WRITE | filter file_path csv in (\"/Library/Preferences/.*\\.plist\", \"/Users/.*/Library/Preferences/.*\\.plist\")",
+    "Splunk": "index=macos sourcetype=osquery:results (file_path=\"/Library/Preferences/*.plist\" OR file_path=\"*/Library/Preferences/*.plist\") action IN (created, modified)"
+  }
+]

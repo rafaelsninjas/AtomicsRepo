@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "90db9e27-8e7c-4c04-b602-a45927884966",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Get-System\", \"NamedPipe\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-System\" and action_process_image_command_line contains \"NamedPipe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-System*\" CommandLine=\"*NamedPipe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "34f0a430-9d04-4d98-bcb5-1989f14719f0",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Get-System\", \"-Technique Token\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-System\" and action_process_image_command_line contains \"Token\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-System*\" CommandLine=\"*Technique Token*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7be1bc0f-d8e5-4345-9333-f5f67d742cb9",
+    "Defender": "DeviceProcessEvents | where FileName has \"NSudoLG.exe\" or ProcessCommandLine has \"NSudoLG.exe\" | where ProcessCommandLine has_all (\"-U:T\", \"-P:E\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"NSudoLG.exe\" | filter action_process_image_command_line contains \"-U:T\" and action_process_image_command_line contains \"-P:E\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\NSudoLG.exe\" CommandLine=\"*-U:T*\" CommandLine=\"*-P:E*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9c6d799b-c111-4749-a42f-ec2f8cb51448",
+    "Defender": "DeviceProcessEvents | where FileName has \"BadPotato.exe\" | where ProcessCommandLine has \"notepad.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"BadPotato.exe\" | filter action_process_image_command_line contains \"notepad.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_process_image_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\BadPotato.exe\" CommandLine=\"*notepad.exe*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "f095e373-b936-4eb4-8d22-f47ccbfbe64a",
+    "Defender": "DeviceProcessEvents | where FileName has \"JuicyPotato.exe\" or ProcessCommandLine has \"JuicyPotato.exe\" | where ProcessCommandLine has_all (\"-l\", \"-p\", \"-c\") and ProcessCommandLine has \"F7FD3FD6-9994-452D-8DA7-9A8FD87AEEF4\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"JuicyPotato.exe\" | filter action_process_image_command_line contains \"-c\" and action_process_image_command_line contains \"F7FD3FD6-9994-452D-8DA7-9A8FD87AEEF4\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\JuicyPotato.exe\" OR CommandLine=\"*JuicyPotato.exe*\") CommandLine=\"*F7FD3FD6-9994-452D-8DA7-9A8FD87AEEF4*\" | table _time, host, User, CommandLine"
+  }
+]

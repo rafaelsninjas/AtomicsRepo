@@ -1,0 +1,68 @@
+[
+  {
+    "GUID": "3a41f169-a5ab-407f-9269-abafdb5da6c2",
+    "Defender": "DeviceProcessEvents | where FileName == \"find\" and ProcessCommandLine has \"places.sqlite\" and ProcessCommandLine has \".mozilla/firefox\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"find\" | filter action_process_image_command_line contains \"places.sqlite\" and action_process_image_command_line contains \".mozilla/firefox\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*find*\" CommandLine=\"*.mozilla/firefox*\" CommandLine=\"*places.sqlite*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "1ca1f9c7-44bc-46bb-8c85-c50e2e94267b",
+    "Defender": "DeviceProcessEvents | where FileName == \"find\" and ProcessCommandLine has \"places.sqlite\" and ProcessCommandLine has \"Firefox/Profiles\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC and action_process_image_name = \"find\" | filter action_process_image_command_line contains \"places.sqlite\" and action_process_image_command_line contains \"Firefox/Profiles\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\") CommandLine=\"*find*\" CommandLine=\"*Firefox/Profiles*\" CommandLine=\"*places.sqlite*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "b789d341-154b-4a42-a071-9111588be9bc",
+    "Defender": "DeviceProcessEvents | where FileName == \"find\" and ProcessCommandLine has \"Google/Chrome\" and ProcessCommandLine has \"Bookmarks\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC and action_process_image_name = \"find\" | filter action_process_image_command_line contains \"Google/Chrome\" and action_process_image_command_line contains \"Bookmarks\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\") CommandLine=\"*find*\" CommandLine=\"*Google/Chrome*\" CommandLine=\"*Bookmarks*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "88ca025b-3040-44eb-9168-bd8af22b82fa",
+    "Defender": "DeviceProcessEvents | where FileName == \"find\" and ProcessCommandLine has \".config/chromium\" and ProcessCommandLine has \"Bookmarks\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"find\" | filter action_process_image_command_line contains \".config/chromium\" and action_process_image_command_line contains \"Bookmarks\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*find*\" CommandLine=\"*.config/chromium*\" CommandLine=\"*Bookmarks*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "faab755e-4299-48ec-8202-fc7885eb6545",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") and ProcessCommandLine has_all (\"Get-ChildItem\", \"-Filter\", \"Bookmarks\") and ProcessCommandLine has \"-Recurse\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-ChildItem\" and action_process_image_command_line contains \"-Filter\" and action_process_image_command_line contains \"Bookmarks\" and action_process_image_command_line contains \"-Recurse\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-ChildItem*\" CommandLine=\"*-Filter*\" CommandLine=\"*Bookmarks*\" CommandLine=\"*-Recurse*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "76f71e2f-480e-4bed-b61e-398fe17499d5",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"where.exe\") and ProcessCommandLine has \"/R\" and ProcessCommandLine has \"Bookmarks\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"where.exe\" | filter action_process_image_command_line contains \"/R\" and action_process_image_command_line contains \"Bookmarks\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\where.exe\" CommandLine=\"*Bookmarks*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "4312cdbc-79fc-4a9c-becc-53d49c734bc5",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"where.exe\") and ProcessCommandLine has \"/R\" and ProcessCommandLine has \"places.sqlite\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"where.exe\" | filter action_process_image_command_line contains \"/R\" and action_process_image_command_line contains \"places.sqlite\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\where.exe\" CommandLine=\"*places.sqlite*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "727dbcdb-e495-4ab1-a6c4-80c7f77aef85",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cmd.exe\") and ProcessCommandLine has \"dir\" and ProcessCommandLine has \"/s\" and ProcessCommandLine has \"Favorites\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"dir\" and action_process_image_command_line contains \"/s\" and action_process_image_command_line contains \"Favorites\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*dir*/s*\" CommandLine=\"*Favorites*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5fc528dd-79de-47f5-8188-25572b7fafe0",
+    "Defender": "DeviceProcessEvents | where FileName == \"find\" and ProcessCommandLine has \"Safari/Bookmarks.plist\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC and action_process_image_name = \"find\" | filter action_process_image_command_line contains \"Safari/Bookmarks.plist\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\") CommandLine=\"*find*\" CommandLine=\"*Safari/Bookmarks.plist*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "74094120-e1f5-47c9-b162-a418a0f624d5",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") and ProcessCommandLine has_all (\"Get-Content\", \"Select-String\") and ProcessCommandLine has \"Microsoft\\\\Edge\\\\User Data\\\\Default\\\\History\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-Content\" and action_process_image_command_line contains \"Microsoft\\\\Edge\\\\User Data\\\\Default\\\\History\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-Content*\" CommandLine=\"*Microsoft\\\\Edge\\\\User Data\\\\Default\\\\History*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "cfe6315c-4945-40f7-b5a4-48f7af2262af",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") and ProcessCommandLine has_all (\"Get-Content\", \"Select-String\") and ProcessCommandLine has \"Google\\\\Chrome\\\\User Data\\\\Default\\\\History\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-Content\" and action_process_image_command_line contains \"Google\\\\Chrome\\\\User Data\\\\Default\\\\History\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-Content*\" CommandLine=\"*Google\\\\Chrome\\\\User Data\\\\Default\\\\History*\" | table _time, host, User, CommandLine"
+  }
+]

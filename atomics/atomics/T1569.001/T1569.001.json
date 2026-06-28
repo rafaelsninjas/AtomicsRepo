@@ -1,0 +1,13 @@
+{
+  "ID": "T1569.001",
+  "Title": "System Services: Launchctl",
+  "Description": "Adversaries abuse the macOS launchctl utility to submit and run arbitrary jobs/executables via launchd as a means of executing code through a system service.",
+  "atomic_tests": [
+    {
+      "title": "Launchctl",
+      "auto_generated_guid": "6fb61988-724e-4755-a595-07743749d4e2",
+      "description": "Uses launchctl submit to run an arbitrary executable as a launchd job.",
+      "command": "launchctl submit -l #{label_name} -- #{executable_path}\n"
+    }
+  ]
+}

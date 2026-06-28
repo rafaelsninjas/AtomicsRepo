@@ -1,0 +1,25 @@
+{
+  "ID": "T1021.006",
+  "Title": "Remote Services: Windows Remote Management",
+  "Description": "This technique uses Windows Remote Management (WinRM) to execute commands and move laterally on remote systems.",
+  "atomic_tests": [
+    {
+      "title": "Enable Windows Remote Management",
+      "auto_generated_guid": "9059e8de-3d7d-4954-a322-46161880b9cf",
+      "description": "Uses Enable-PSRemoting to enable WinRM for remote PowerShell access.",
+      "command": "Enable-PSRemoting -Force"
+    },
+    {
+      "title": "Remote Code Execution with PS Credentials Using Invoke-Command",
+      "auto_generated_guid": "5295bd61-bd7e-4744-9d52-85962a4cf2d6",
+      "description": "Enables PSRemoting and uses Invoke-Command to run whoami against the local machine as a simulated remote target.",
+      "command": "Enable-PSRemoting -Force\nInvoke-Command -ComputerName $env:COMPUTERNAME -ScriptBlock {whoami}"
+    },
+    {
+      "title": "WinRM Access with Evil-WinRM",
+      "auto_generated_guid": "efe86d95-44c4-4509-ae42-7bfd9d1f5b3d",
+      "description": "Uses Evil-WinRM with a valid account to interact with a remote system that has WinRM enabled.",
+      "command": "evil-winrm -i #{destination_address} -u #{user_name} -p #{password}"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "ID": "T1217",
+  "Title": "Browser Bookmark Discovery",
+  "Description": "This technique enumerates and extracts browser bookmark files and browsing history from common browsers (Firefox, Chrome, Chromium, Edge, Internet Explorer, Safari, Opera) across Windows, macOS, and Linux to gather information about a user's interests and frequently visited sites.",
+  "atomic_tests": [
+    {
+      "title": "List Mozilla Firefox Bookmark Database Files on FreeBSD/Linux",
+      "auto_generated_guid": "3a41f169-a5ab-407f-9269-abafdb5da6c2",
+      "description": "Searches the filesystem for Firefox's places.sqlite bookmark database and writes found paths to an output file.",
+      "command": "find / -path \"*.mozilla/firefox/*/places.sqlite\" 2>/dev/null -exec echo {} >> #{output_file} \\;\ncat #{output_file} 2>/dev/null\n"
+    },
+    {
+      "title": "List Mozilla Firefox Bookmark Database Files on macOS",
+      "auto_generated_guid": "1ca1f9c7-44bc-46bb-8c85-c50e2e94267b",
+      "description": "Searches the macOS filesystem for Firefox's places.sqlite bookmark database and writes found paths to an output file.",
+      "command": "find / -path \"*/Firefox/Profiles/*/places.sqlite\" -exec echo {} >> #{output_file} \\;\ncat #{output_file} 2>/dev/null\n"
+    },
+    {
+      "title": "List Google Chrome Bookmark JSON Files on macOS",
+      "auto_generated_guid": "b789d341-154b-4a42-a071-9111588be9bc",
+      "description": "Searches the macOS filesystem for Chrome's JSON Bookmarks file and writes found paths to an output file.",
+      "command": "find / -path \"*/Google/Chrome/*/Bookmarks\" -exec echo {} >> #{output_file} \\;\ncat #{output_file} 2>/dev/null\n"
+    },
+    {
+      "title": "List Google Chromium Bookmark JSON Files on FreeBSD",
+      "auto_generated_guid": "88ca025b-3040-44eb-9168-bd8af22b82fa",
+      "description": "Searches the filesystem for Chromium's JSON Bookmarks file and writes found paths to an output file.",
+      "command": "find / -path \"*/.config/chromium/*/Bookmarks\" -exec echo {} >> #{output_file} \\;\ncat #{output_file} 2>/dev/null\n"
+    },
+    {
+      "title": "List Google Chrome / Opera Bookmarks on Windows with powershell",
+      "auto_generated_guid": "faab755e-4299-48ec-8202-fc7885eb6545",
+      "description": "Recursively searches user profile directories for Chrome/Opera Bookmarks files using PowerShell.",
+      "command": "Get-ChildItem -Path C:\\Users\\ -Filter Bookmarks -Recurse -ErrorAction SilentlyContinue -Force\n"
+    },
+    {
+      "title": "List Google Chrome / Edge Chromium Bookmarks on Windows with command prompt",
+      "auto_generated_guid": "76f71e2f-480e-4bed-b61e-398fe17499d5",
+      "description": "Recursively searches user profile directories for Chrome/Edge Chromium Bookmarks files using the where command.",
+      "command": "where /R C:\\Users\\ Bookmarks\n"
+    },
+    {
+      "title": "List Mozilla Firefox bookmarks on Windows with command prompt",
+      "auto_generated_guid": "4312cdbc-79fc-4a9c-becc-53d49c734bc5",
+      "description": "Recursively searches user profile directories for Firefox's places.sqlite bookmark database using the where command.",
+      "command": "where /R C:\\Users\\ places.sqlite\n"
+    },
+    {
+      "title": "List Internet Explorer Bookmarks using the command prompt",
+      "auto_generated_guid": "727dbcdb-e495-4ab1-a6c4-80c7f77aef85",
+      "description": "Lists Internet Explorer bookmark files located in the current user's Favorites folder.",
+      "command": "dir /s /b %USERPROFILE%\\Favorites\n"
+    },
+    {
+      "title": "List Safari Bookmarks on MacOS",
+      "auto_generated_guid": "5fc528dd-79de-47f5-8188-25572b7fafe0",
+      "description": "Searches the macOS filesystem for Safari's Bookmarks.plist file and writes found paths to an output file.",
+      "command": "find / -path \"*/Safari/Bookmarks.plist\" 2>/dev/null >> #{output_file} \ncat #{output_file} \n"
+    },
+    {
+      "title": "Extract Edge Browsing History",
+      "auto_generated_guid": "74094120-e1f5-47c9-b162-a418a0f624d5",
+      "description": "Extracts unique URLs from the current user's Microsoft Edge browsing history file and saves them to a text file.",
+      "command": "$URL_Regex = '(htt(p|s))://([\\w-]+\\.)+[\\w-]+(/[\\w- ./?%&=]*)*?'\n$History = Get-Content -Path \"#{history_path}\" | Select-String -AllMatches $URL_Regex | ForEach-Object { $_.Matches.Value } | Sort -Unique\n$History | Out-File -FilePath \"#{dest_path}\"\n"
+    },
+    {
+      "title": "Extract chrome Browsing History",
+      "auto_generated_guid": "cfe6315c-4945-40f7-b5a4-48f7af2262af",
+      "description": "Extracts unique URLs from the current user's Google Chrome browsing history file and saves them to a text file.",
+      "command": "$Username = (whoami).Split('\\')[1]\n$URL_Regex = '(htt(p|s))://([\\w-]+\\.)+[\\w-]+(/[\\w- ./?%&=]*)*?'\n$History = Get-Content -Path \"$Env:systemdrive\\Users\\$UserName\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\History\" | Select-String -AllMatches $URL_Regex | ForEach-Object { $_.Matches.Value } | Sort -Unique\n$History | Out-File -FilePath \"$Env:USERPROFILE\\Downloads\\chromebrowsinghistory.txt\"\n"
+    }
+  ]
+}

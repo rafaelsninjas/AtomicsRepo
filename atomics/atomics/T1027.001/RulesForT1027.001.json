@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "ffe2346c-abd5-4b45-a713-bf5f1ebd573a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"dd\" | where ProcessCommandLine has_any (\"if=/dev/zero\", \"if=/dev/random\", \"if=/dev/urandom\") and ProcessCommandLine has \"bs=1\" and ProcessCommandLine has \"count=1\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"dd\" | filter (action_process_image_command_line contains \"/dev/zero\" or action_process_image_command_line contains \"/dev/random\" or action_process_image_command_line contains \"/dev/urandom\") and action_process_image_command_line contains \"bs=1\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"osquery_result\") CommandLine=\"*dd if=/dev/*\" CommandLine=\"*bs=1*\" CommandLine=\"*count=1*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "e22a9e89-69c7-410f-a473-e6c212cd2292",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"truncate\" | where ProcessCommandLine has \"-s +1\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"truncate\" | filter action_process_image_command_line contains \"-s +1\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"osquery_result\") CommandLine=\"*truncate*\" CommandLine=\"*-s +1*\" | table _time, host, user, CommandLine"
+  }
+]

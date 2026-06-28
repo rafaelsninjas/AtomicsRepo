@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "17d046be-fdd0-4cbb-b5c7-55c85d9d0714",
+    "Defender": "CloudAppEvents | where ActionType in (\"Add-MailboxPermission\", \"AddMailboxPermission\") | where RawEventData has_all (\"FullAccess\", \"AccessRights\") | project Timestamp, AccountDisplayName, ActionType, RawEventData",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.GENERIC_EVENT and event_sub_type contains \"AddMailboxPermission\" | filter action_external_service_name = \"ExchangeOnline\" or event_log_data contains \"FullAccess\" | fields event_timestamp, actor_effective_username, event_log_data",
+    "Splunk": "index=o365 sourcetype=\"o365:management:activity\" Operation=\"Add-MailboxPermission\" Parameters{}.Value=\"FullAccess\" | table _time, UserId, Operation, Parameters"
+  }
+]

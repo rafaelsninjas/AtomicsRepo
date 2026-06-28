@@ -1,0 +1,37 @@
+{
+  "ID": "T1202",
+  "Title": "Indirect Command Execution",
+  "Description": "Adversaries leverage trusted Windows utilities and interfaces (such as pcalua.exe, forfiles.exe, conhost.exe, ScriptRunner.exe, or the Run dialog) to indirectly proxy execution of commands or payloads, evading restrictions that target direct command-line invocation.",
+  "atomic_tests": [
+    {
+      "title": "Indirect Command Execution - pcalua.exe",
+      "auto_generated_guid": "cecfea7a-5f03-4cdd-8bc8-6f7c22862440",
+      "description": "Uses the Program Compatibility Assistant (pcalua.exe) to indirectly launch a process and a payload.",
+      "command": "pcalua.exe -a #{process}\npcalua.exe -a #{payload_path}\n"
+    },
+    {
+      "title": "Indirect Command Execution - forfiles.exe",
+      "auto_generated_guid": "8b34a448-40d9-4fc3-a8c8-4bb286faf7dc",
+      "description": "Uses forfiles.exe to indirectly invoke execution of a specified process for each matching file found.",
+      "command": "forfiles /p c:\\windows\\system32 /m notepad.exe /c #{process}\n"
+    },
+    {
+      "title": "Indirect Command Execution - conhost.exe",
+      "auto_generated_guid": "cf3391e0-b482-4b02-87fc-ca8362269b29",
+      "description": "Uses conhost.exe to indirectly execute a specified process, creating an anomalous process ancestry.",
+      "command": "conhost.exe \"#{process}\"\n"
+    },
+    {
+      "title": "Indirect Command Execution - Scriptrunner.exe",
+      "auto_generated_guid": "0fd14730-6226-4f5e-8d67-43c65f1be940",
+      "description": "Uses ScriptRunner.exe to proxy execution of a specified payload, bypassing application whitelisting.",
+      "command": "Scriptrunner.exe -appvscript \"#{payload_path}\""
+    },
+    {
+      "title": "Indirect Command Execution - RunMRU Dialog",
+      "auto_generated_guid": "de323a93-2f18-4bd5-ba60-d6fca6aeff76",
+      "description": "Copies a command to the clipboard and automates pasting and executing it through the Windows Run dialog, generating RunMRU registry artifacts.",
+      "command": "# Copy command to clipboard\nSet-Clipboard -Value '#{command}'\n\n# Open Run dialog\nStart-Process -FilePath \"powershell\" -ArgumentList \"-c (New-Object -ComObject 'Shell.Application').FileRun()\" -WindowStyle Hidden\n\n# Wait for Run dialog to open\nStart-Sleep -Seconds 1\n\n# Paste command and execute\nAdd-Type -AssemblyName System.Windows.Forms\n[System.Windows.Forms.SendKeys]::SendWait('^v')\nStart-Sleep -Milliseconds 500\n[System.Windows.Forms.SendKeys]::SendWait('{ENTER}')\n"
+    }
+  ]
+}

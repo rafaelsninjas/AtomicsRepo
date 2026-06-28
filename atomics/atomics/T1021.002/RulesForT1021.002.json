@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "3386975b-367a-4fbb-9d77-4dcf3639ffd3",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" or FileName =~ \"net1.exe\" | where ProcessCommandLine has \"use\" and ProcessCommandLine has_any (\"C$\", \"IPC$\", \"ADMIN$\") and ProcessCommandLine has \"/u:\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"net.exe\", \"net1.exe\") | filter action_process_image_command_line contains \"use\" and (action_process_image_command_line contains \"C$\" or action_process_image_command_line contains \"IPC$\" or action_process_image_command_line contains \"ADMIN$\") and action_process_image_command_line contains \"/u:\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\net.exe\" OR Image=\"*\\\\net1.exe\") CommandLine=\"*use*\" (CommandLine=\"*C$*\" OR CommandLine=\"*IPC$*\" OR CommandLine=\"*ADMIN$*\") CommandLine=\"*/u:*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "514e9cd7-9207-4882-98b1-c8f791bae3c5",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-PSDrive\" and ProcessCommandLine has \"psprovider\" and ProcessCommandLine has_any (\"C$\", \"IPC$\", \"ADMIN$\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-PSDrive\" and action_process_image_command_line contains \"psprovider\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*New-PSDrive*\" CommandLine=\"*psprovider*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0eb03d41-79e4-4393-8e57-6344856be1cf",
+    "Defender": "DeviceProcessEvents | where FileName has_cs \"PsExec\" or ProcessCommandLine has \"-accepteula\" | where ProcessCommandLine has \"-c\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceNetworkEvents | where RemotePort == 445 and InitiatingProcessFileName has_cs \"PsExec\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name contains \"PsExec\" or action_process_image_command_line contains \"-accepteula\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\PsExec*.exe\" OR CommandLine=\"*-accepteula*\") CommandLine=\"*-c*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "d41aaab5-bdfe-431d-a3d5-c29e9136ff46",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" and ProcessCommandLine has \"/Q\" and ProcessCommandLine has \"/c\" | where ProcessCommandLine has @\"\\ADMIN$\\\" or ProcessCommandLine has \"127.0.0.1\\ADMIN$\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FolderPath has \"ADMIN$\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"ADMIN$\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*/Q*\" CommandLine=\"*ADMIN$*\" | table _time, host, User, CommandLine"
+  }
+]

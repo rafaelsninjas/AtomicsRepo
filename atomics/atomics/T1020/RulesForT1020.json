@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "9c780d3d-3a14-4278-8ee5-faaeb2ccfbe0",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") and ProcessCommandLine has_all (\"Invoke-WebRequest\",\"-Method Put\",\"T1020_exfilFile.txt\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") and action_process_image_command_line contains \"Invoke-WebRequest\" and action_process_image_command_line contains \"-Method Put\" and action_process_image_command_line contains \"T1020_exfilFile.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Invoke-WebRequest*-Method Put*T1020_exfilFile.txt*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5b380e96-b0ef-4072-8a8e-f194cb9eb9ac",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") and ProcessCommandLine has_all (\"Invoke-WebRequest\",\"-Method Put\",\"T1020__FTP_sample.txt\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") and action_process_image_command_line contains \"Invoke-WebRequest\" and action_process_image_command_line contains \"-Method Put\" and action_process_image_command_line contains \"T1020__FTP_sample.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Invoke-WebRequest*-Method Put*T1020__FTP_sample.txt*\" | table _time, host, User, CommandLine"
+  }
+]

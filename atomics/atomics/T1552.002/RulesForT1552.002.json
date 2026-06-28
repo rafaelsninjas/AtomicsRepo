@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "b6ec082c-7384-46b3-a111-9a9b8b14e5e7",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" | where ProcessCommandLine has \"query\" and ProcessCommandLine has \"password\" and (ProcessCommandLine has \"HKLM\" or ProcessCommandLine has \"HKCU\") and ProcessCommandLine has \"/s\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"query\" and action_process_image_command_line contains \"password\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*query*\" CommandLine=\"*password*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "af197fd7-e868-448e-9bd5-05d1bcd9d9e5",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" | where ProcessCommandLine has \"HKCU\\\\Software\\\\SimonTatham\\\\PuTTY\\\\Sessions\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"SimonTatham\\PuTTY\\Sessions\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*SimonTatham\\\\PuTTY\\\\Sessions*\" | table _time, host, User, CommandLine"
+  }
+]

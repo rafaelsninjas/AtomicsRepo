@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "51005ac7-52e2-45e0-bdab-d17c6d4916cd",
+    "Defender": "DeviceFileEvents | where ActionType == \"FileCreated\" and FolderPath has \"\\\\cmd.exe\" and FolderPath !has \"\\\\System32\\\\\" and FolderPath !has \"\\\\SysWOW64\\\\\" | project Timestamp, DeviceName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name = \"cmd.exe\" and not(action_file_path contains \"system32\") | filter action_file_path contains \"ProgramData\" | fields agent_hostname, actor_effective_username, action_file_path, action_file_name, actor_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*\\\\cmd.exe\" NOT TargetFilename=\"*\\\\System32\\\\*\" | table _time, host, User, TargetFilename, Image"
+  },
+  {
+    "GUID": "4449c89b-ec82-43a4-89c1-91e2f1abeecc",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" and ProcessCommandLine has \"README.cmd\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" and action_process_image_command_line contains \"README.cmd\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, causality_actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (CommandLine=\"*README.cmd*\" OR Image=\"*\\\\Downloads\\\\T1036\\\\*\") | table _time, host, User, Image, CommandLine, ParentImage"
+  }
+]

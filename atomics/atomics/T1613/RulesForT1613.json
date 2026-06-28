@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "ea2255df-d781-493b-9693-ac328f9afc3f",
+    "Defender": "DeviceProcessEvents | where FileName == \"docker\" | where ProcessCommandLine has_any (\"build -t t1613\", \"docker ps\", \"docker stats --no-stream\", \"docker inspect\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"docker\" | filter action_process_image_command_line contains \"t1613\" or action_process_image_command_line contains \"docker ps\" or action_process_image_command_line contains \"docker stats\" or action_process_image_command_line contains \"docker inspect\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:audit\" process=\"docker\" (CommandLine=\"*t1613*\" OR CommandLine=\"*docker ps*\" OR CommandLine=\"*docker stats --no-stream*\" OR CommandLine=\"*docker inspect*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "fc631702-3f03-4f2b-8d8a-6b3d055580a1",
+    "Defender": "DeviceProcessEvents | where FileName == \"podman\" | where ProcessCommandLine has_any (\"build -t t1613\", \"podman ps\", \"podman stats --no-stream\", \"podman inspect\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"podman\" | filter action_process_image_command_line contains \"t1613\" or action_process_image_command_line contains \"podman ps\" or action_process_image_command_line contains \"podman stats\" or action_process_image_command_line contains \"podman inspect\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:audit\" process=\"podman\" (CommandLine=\"*t1613*\" OR CommandLine=\"*podman ps*\" OR CommandLine=\"*podman stats --no-stream*\" OR CommandLine=\"*podman inspect*\") | table _time, host, user, CommandLine"
+  }
+]

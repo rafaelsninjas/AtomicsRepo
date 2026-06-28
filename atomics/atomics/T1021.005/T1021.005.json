@@ -1,0 +1,13 @@
+{
+  "ID": "T1021.005",
+  "Title": "Remote Services:VNC",
+  "Description": "This technique uses VNC to remotely view and control a desktop on another system.",
+  "atomic_tests": [
+    {
+      "title": "Enable Apple Remote Desktop Agent",
+      "auto_generated_guid": "8a930abe-841c-4d4f-a877-72e9fe90b9ea",
+      "description": "Uses the ARDAgent kickstart utility to enable Apple Remote Desktop with full access for all users, enabling VNC-based remote control.",
+      "command": "sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -allowAccessFor -allUsers -privs -all -quiet"
+    }
+  ]
+}

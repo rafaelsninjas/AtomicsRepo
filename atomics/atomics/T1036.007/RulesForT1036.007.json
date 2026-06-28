@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "c7fa0c3b-b57f-4cba-9118-863bf4e653fc",
+    "Defender": "DeviceFileEvents | where FileName matches regex @\"(?i)T1036\\.007_masquerading\\.(docx\\.exe|pdf\\.exe|ps1\\.exe|xls\\.vbs|xlsx\\.vbs|png\\.vbs|doc\\.ps1|pdf\\.ps1|rtf\\.ps1)$\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath | union (DeviceProcessEvents | where ProcessCommandLine matches regex @\"(?i)T1036\\.007_masquerading\\.(docx\\.exe|pdf\\.exe|ps1\\.exe|xls\\.vbs|xlsx\\.vbs|png\\.vbs|doc\\.ps1|pdf\\.ps1|rtf\\.ps1)\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.PROCESS) | filter action_file_name contains \"T1036.007_masquerading\" or action_process_image_command_line contains \"T1036.007_masquerading\" | fields agent_hostname, actor_effective_username, action_file_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 TargetFilename=\"*T1036.007_masquerading*\") OR (EventCode=1 CommandLine=\"*T1036.007_masquerading*\") | table _time, host, User, TargetFilename, CommandLine"
+  }
+]

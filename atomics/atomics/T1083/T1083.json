@@ -1,0 +1,61 @@
+{
+  "ID": "T1083",
+  "Title": "File and Directory Discovery",
+  "Description": "Adversaries enumerate files, directories, and network shares on a system to locate sensitive data, collect targeted file types, or map the file system for further exploitation.",
+  "atomic_tests": [
+    {
+      "title": "File and Directory Discovery (cmd.exe)",
+      "auto_generated_guid": "0e36303b-6762-4500-b003-127743b80ba6",
+      "description": "Uses cmd.exe dir and tree commands to enumerate files and directories and writes the results to a file.",
+      "command": "dir /s c:\\ >> #{output_file}\ndir /s \"c:\\Documents and Settings\" >> #{output_file}\ndir /s \"c:\\Program Files\\\" >> #{output_file}\ndir \"%systemdrive%\\Users\\*.*\" >> #{output_file}\ndir \"%userprofile%\\AppData\\Roaming\\Microsoft\\Windows\\Recent\\*.*\" >> #{output_file}\ndir \"%userprofile%\\Desktop\\*.*\" >> #{output_file}\ntree /F >> #{output_file}\n"
+    },
+    {
+      "title": "File and Directory Discovery (PowerShell)",
+      "auto_generated_guid": "2158908e-b7ef-4c21-8a83-3ce4dd05a924",
+      "description": "Uses PowerShell aliases for Get-ChildItem to recursively list files and folders.",
+      "command": "ls -recurse\nget-childitem -recurse\ngci -recurse\n"
+    },
+    {
+      "title": "Nix File and Directory Discovery",
+      "auto_generated_guid": "ffc8b249-372a-4b74-adcd-e4c0430842de",
+      "description": "Enumerates files and directories on Linux/macOS using ls, file, find, and locate, writing results to an output file.",
+      "command": "ls -a >> #{output_file}\nif [ -d /Library/Preferences/ ]; then ls -la /Library/Preferences/ > #{output_file}; fi;\nfile */* *>> #{output_file}\ncat #{output_file} 2>/dev/null\nfind . -type f\nls -R | grep \":$\" | sed -e 's/:$//' -e 's/[^-][^\\/]*\\//--/g' -e 's/^/ /' -e 's/-/|/'\nlocate *\nwhich sh\n"
+    },
+    {
+      "title": "Nix File and Directory Discovery 2",
+      "auto_generated_guid": "13c5e1ae-605b-46c4-a79f-db28c77ff24e",
+      "description": "Recursively enumerates files under the home directory and searches for PDF and hidden files on Linux/macOS.",
+      "command": "cd $HOME && find . -print | sed -e 's;[^/]*/;|__;g;s;__|; |;g' > #{output_file}\nif [ -f /etc/mtab ]; then cat /etc/mtab >> #{output_file}; fi;\nfind . -type f -iname *.pdf >> #{output_file}\ncat #{output_file}\nfind . -type f -name \".*\"\n"
+    },
+    {
+      "title": "Simulating MAZE Directory Enumeration",
+      "auto_generated_guid": "c6c34f61-1c3e-40fb-8a58-d017d88286d8",
+      "description": "Uses PowerShell to enumerate user and program directories, emulating MAZE ransomware's directory enumeration behavior.",
+      "command": "$folderarray = @(\"Desktop\", \"Downloads\", \"Documents\", \"AppData/Local\", \"AppData/Roaming\")\nGet-ChildItem -Path $env:homedrive -ErrorAction SilentlyContinue | Out-File -append #{File_to_output}\nGet-ChildItem -Path $env:programfiles -erroraction silentlycontinue | Out-File -append #{File_to_output}\nGet-ChildItem -Path \"${env:ProgramFiles(x86)}\" -erroraction silentlycontinue | Out-File -append #{File_to_output}\n$UsersFolder = \"$env:homedrive\\Users\\\"\nforeach ($directory in Get-ChildItem -Path $UsersFolder -ErrorAction SilentlyContinue)\n{\nforeach ($secondarydirectory in $folderarray)\n {Get-ChildItem -Path \"$UsersFolder/$directory/$secondarydirectory\" -ErrorAction SilentlyContinue | Out-File -append #{File_to_output}}\n}\ncat #{File_to_output}\n"
+    },
+    {
+      "title": "Launch DirLister Executable",
+      "auto_generated_guid": "c5bec457-43c9-4a18-9a24-fe151d8971b7",
+      "description": "Launches the DirLister executable briefly to enumerate accessible directories and files, then stops the process.",
+      "command": "Start-Process \"#{dirlister_path}\"\nStart-Sleep -Second 4\nStop-Process -Name \"DirLister\"\n"
+    },
+    {
+      "title": "ESXi - Enumerate VMDKs available on an ESXi Host",
+      "auto_generated_guid": "4a233a40-caf7-4cf1-890a-c6331bbc72cf",
+      "description": "Uses plink over SSH to run a file discovery script against an ESXi host to enumerate VMDK files.",
+      "command": "echo \"\" | \"#{plink_file}\" \"#{vm_host}\" -ssh  -l \"#{vm_user}\" -pw \"#{vm_pass}\" -m \"#{cli_script}\"\n"
+    },
+    {
+      "title": "Identifying Network Shares - Linux",
+      "auto_generated_guid": "361fe49d-0c19-46ec-a483-ccb92d38e88e",
+      "description": "Uses findmnt to identify mounted NFS network shares on Linux.",
+      "command": "findmnt -t nfs\n"
+    },
+    {
+      "title": "Recursive Enumerate Files And Directories By Powershell",
+      "auto_generated_guid": "95a21323-770d-434c-80cd-6f6fbf7af432",
+      "description": "Uses PowerShell to recursively scan common user folders for documents and archive files of interest and writes findings to an output file.",
+      "command": "$out = \"#{output_file}\"\n$dirsFilter = @('Documents','Downloads','Desktop','OneDrive')\n$exts = @('.pdf','.doc','.docx','.xls','.xlsx','.txt','.zip','.rar','.7z')\n$userProfile = [Environment]::GetFolderPath('UserProfile')\n$tr = [System.Collections.Generic.List[string]]::new()\n\nfunction MatchesExtension($path) {\n  try {\n    $e = [System.IO.Path]::GetExtension($path).ToLower()\n    return $exts -contains $e\n  } catch { return $false }\n}\n\nfunction Scan-Dir($root) {\n  try {\n    $match = $false\n    foreach ($f in $dirsFilter) { if ($root -like \"*$f*\") { $match = $true; break } }\n    if (-not $match) { return }\n\n    [System.IO.Directory]::EnumerateFiles($root) | ForEach-Object {\n      if (MatchesExtension $_) {\n        $fi = [System.IO.FileInfo]::new($_)\n        $tr.Add(\"[File] $_ Size:$($fi.Length) LastWrite:$($fi.LastWriteTime)\")\n      }\n    }\n\n    [System.IO.Directory]::EnumerateDirectories($root) | ForEach-Object {\n      Scan-Dir $_\n    }\n  } catch [System.UnauthorizedAccessException] {\n    $tr.Add(\"[AccessDenied] $root\")\n  } catch {\n    $tr.Add(\"[Error] $root => $($_.Exception.Message)\")\n  }\n}\n\n[System.IO.Directory]::EnumerateDirectories($userProfile) | ForEach-Object { Scan-Dir $_ }\n\n# Ensure output dir exists\n$outDir = [System.IO.Path]::GetDirectoryName($out)\nif (-not [string]::IsNullOrEmpty($outDir) -and -not (Test-Path $outDir)) {\n  New-Item -Path $outDir -ItemType Directory -Force | Out-Null\n}\n\n# Write results\n$tr | Out-File -FilePath $out -Encoding UTF8\nWrite-Output \"Enumeration complete. Results written to: $out\"\n"
+    }
+  ]
+}

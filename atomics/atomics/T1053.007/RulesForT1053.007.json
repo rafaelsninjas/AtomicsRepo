@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "ddfb0bc1-3c3f-47e9-a298-550ecfefacbd",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"kubectl\" | where ProcessCommandLine has \"get cronjobs\" and ProcessCommandLine has \"-n\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"kubectl\" | filter action_process_image_command_line contains \"get cronjobs\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"kube:*\") CommandLine=\"*kubectl get cronjobs*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "f2fa019e-fb2a-4d28-9dc6-fd1a9b7f68c3",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"kubectl\" | where ProcessCommandLine has \"create -f\" and ProcessCommandLine has \"cronjob.yaml\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName\n| union (DeviceProcessEvents | where FileName =~ \"kubectl\" | where ProcessCommandLine has \"delete cronjob art\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"kubectl\" | filter action_process_image_command_line contains \"cronjob.yaml\" or (action_process_image_command_line contains \"delete cronjob\" and action_process_image_command_line contains \"art\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"kube:*\") (CommandLine=\"*kubectl create -f src/cronjob.yaml*\" OR CommandLine=\"*kubectl delete cronjob art*\") | table _time, host, user, CommandLine"
+  }
+]

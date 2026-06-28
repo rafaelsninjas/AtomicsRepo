@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "afdfd7e3-8a0b-409f-85f7-886fdf249c9e",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"System\\CurrentControlSet\\Control\\Lsa\" and RegistryValueName =~ \"Security Packages\" and RegistryValueData has \"AtomicTest.dll\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Control\\\\Lsa\" and action_registry_value_name = \"Security Packages\" and action_registry_data contains \"AtomicTest.dll\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Control\\\\Lsa\\\\Security Packages\" Details=\"*AtomicTest.dll*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "de3f8e74-3351-4fdb-a442-265dbf231738",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"System\\CurrentControlSet\\Control\\Lsa\\OSConfig\" and RegistryValueName =~ \"Security Packages\" and RegistryValueData has \"AtomicTest.dll\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Control\\\\Lsa\\\\OSConfig\" and action_registry_value_name = \"Security Packages\" and action_registry_data contains \"AtomicTest.dll\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Control\\\\Lsa\\\\OSConfig\\\\Security Packages\" Details=\"*AtomicTest.dll*\" | table _time, host, User, TargetObject, Details"
+  }
+]

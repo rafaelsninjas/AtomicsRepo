@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "56506854-89d6-46a3-9804-b7fde90791f9",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmdkey.exe\" and ProcessCommandLine has \"/list\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmdkey.exe\" | filter action_process_image_command_line contains \"/list\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmdkey.exe\" CommandLine=\"*/list*\" | table _time, host, User, CommandLine"
+  }
+]

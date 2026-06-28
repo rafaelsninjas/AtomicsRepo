@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "d6042746-07d4-4c92-9ad8-e644c114a231",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"HKCU\\Environment\" and RegistryValueName == \"UserInitMprLogonScript\" | project Timestamp, DeviceName, AccountName, RegistryKey, RegistryValueName, RegistryValueData | union (DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has \"UserInitMprLogonScript\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.REGISTRY, ENUM.PROCESS) | filter action_registry_value_name = \"UserInitMprLogonScript\" or action_process_image_command_line contains \"UserInitMprLogonScript\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Environment\\\\UserInitMprLogonScript*\" | table _time, host, User, TargetObject, Details"
+  }
+]

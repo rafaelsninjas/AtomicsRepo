@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "0b29f7e3-a050-44b7-bf05-9fb86af1ec2e",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Get-Volume\" and ProcessCommandLine has \"DriveType\" and ProcessCommandLine has \"Removable\" and ProcessCommandLine has_any (\".doc\", \".xls\", \".txt\", \".pdf\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-Volume\" and action_process_image_command_line contains \"Removable\" and action_process_image_command_line contains \"Get-ChildItem\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-Volume*\" CommandLine=\"*Removable*\" (CommandLine=\"*.doc*\" OR CommandLine=\"*.xls*\" OR CommandLine=\"*.pdf*\") | table _time, host, User, CommandLine"
+  }
+]

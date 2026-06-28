@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "4b437357-f4e9-4c84-9fa6-9bcee6f826aa",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sqlite3.exe\" or InitiatingProcessFileName in~ (\"powershell.exe\",\"cmd.exe\") | where ProcessCommandLine has \"cookies.sqlite\" and ProcessCommandLine has_all (\"moz_cookies\", \"select host, name, value\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"cookies.sqlite\" and action_process_image_command_line contains \"moz_cookies\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (CommandLine=\"*cookies.sqlite*\" CommandLine=\"*moz_cookies*\") OR (Image=\"*\\\\sqlite3.exe\" CommandLine=\"*moz_cookies*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "26a6b840-4943-4965-8df5-ef1f9a282440",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sqlite3.exe\" or InitiatingProcessFileName in~ (\"powershell.exe\",\"cmd.exe\") | where ProcessCommandLine has \"Cookies\" and ProcessCommandLine has_all (\"host_key\", \"encrypted_value\") and ProcessCommandLine has \"Google\\\\Chrome\\\\User Data\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"host_key\" and action_process_image_command_line contains \"encrypted_value\" and action_process_image_command_line contains \"Cookies\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*host_key*\" CommandLine=\"*encrypted_value*\" CommandLine=\"*Cookies*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "e43cfdaf-3fb8-4a45-8de0-7eee8741d072",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has_all (\"remote-debugging-port=1337\", \"remote-allow-origins\") or FileName =~ \"chocolate\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_command_line contains \"remote-debugging-port=1337\" or action_process_image_name = \"chocolate\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"macos:unified_log\" (process_name=\"Google Chrome\" CommandLine=\"*remote-debugging-port=1337*\") OR process_name=\"chocolate\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "b647f4ee-88de-40ac-9419-f17fac9489a7",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"chrome.exe\" and ProcessCommandLine has \"remote-debugging-port=9222\" and ProcessCommandLine has \"profile-directory=Default\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceNetworkEvents | where RemotePort == 9222 and InitiatingProcessFileName in~ (\"powershell.exe\",\"pwsh.exe\") | project Timestamp, DeviceName, RemoteUrl, RemotePort, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"chrome.exe\" | filter action_process_image_command_line contains \"remote-debugging-port=9222\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\chrome.exe\" CommandLine=\"*remote-debugging-port=9222*\") OR (EventCode=3 DestinationPort=9222) | table _time, host, User, CommandLine, DestinationPort"
+  },
+  {
+    "GUID": "e57ba07b-3a33-40cd-a892-748273b9b49a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"osascript\" | where ProcessCommandLine has \"Cookies.binarycookies\" and ProcessCommandLine has \"com.apple.Safari\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"osascript\" | filter action_process_image_command_line contains \"Cookies.binarycookies\" and action_process_image_command_line contains \"com.apple.Safari\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"macos:unified_log\" process_name=\"osascript\" CommandLine=\"*Cookies.binarycookies*\" CommandLine=\"*com.apple.Safari*\" | table _time, host, user, CommandLine"
+  }
+]

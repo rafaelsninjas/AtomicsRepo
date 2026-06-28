@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "3600d97d-81b9-4171-ab96-e4386506e2c2",
+    "Defender": "DeviceProcessEvents | where FileName == \"osascript\" | where ProcessCommandLine has \"do shell script\" and ProcessCommandLine has_all (\"python\", \"base64\") | where ProcessCommandLine matches regex @\"(?i)exec\\(base64\\.b64decode\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC and action_process_image_name = \"osascript\" | filter action_process_image_command_line contains \"do shell script\" and action_process_image_command_line contains \"base64.b64decode\" and action_process_image_command_line contains \"python\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\" OR sourcetype=\"sysmon:macos\") (process_name=\"osascript\" OR CommandLine=\"*osascript*\") CommandLine=\"*do shell script*\" CommandLine=\"*base64.b64decode*\" CommandLine=\"*python*\" | table _time, host, user, CommandLine"
+  }
+]

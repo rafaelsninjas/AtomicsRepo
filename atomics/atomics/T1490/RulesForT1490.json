@@ -1,0 +1,80 @@
+[
+  {
+    "GUID": "43819286-91a9-4369-90ed-d31fb4da2c01",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"vssadmin.exe\" | where ProcessCommandLine has \"delete\" and ProcessCommandLine has \"shadows\" and ProcessCommandLine has \"/all\" and ProcessCommandLine has \"/quiet\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"vssadmin.exe\" | filter action_process_image_command_line contains \"delete\" and action_process_image_command_line contains \"shadows\" and action_process_image_command_line contains \"/all\" and action_process_image_command_line contains \"/quiet\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\vssadmin.exe\" CommandLine=\"*delete*\" CommandLine=\"*shadows*\" CommandLine=\"*/all*\" CommandLine=\"*/quiet*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "6a3ff8dd-f49c-4272-a658-11c2fe58bd88",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" | where ProcessCommandLine has \"shadowcopy\" and ProcessCommandLine has \"delete\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" | filter action_process_image_command_line contains \"shadowcopy\" and action_process_image_command_line contains \"delete\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*shadowcopy*\" CommandLine=\"*delete*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "263ba6cb-ea2b-41c9-9d4e-b652dadd002c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wbadmin.exe\" | where ProcessCommandLine has \"delete\" and ProcessCommandLine has \"catalog\" and ProcessCommandLine has \"-quiet\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wbadmin.exe\" | filter action_process_image_command_line contains \"delete\" and action_process_image_command_line contains \"catalog\" and action_process_image_command_line contains \"-quiet\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wbadmin.exe\" CommandLine=\"*delete*\" CommandLine=\"*catalog*\" CommandLine=\"*-quiet*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "cf21060a-80b3-4238-a595-22525de4ab81",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"bcdedit.exe\" | where ProcessCommandLine has_any (\"bootstatuspolicy ignoreallfailures\", \"recoveryenabled no\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"bcdedit.exe\" | filter action_process_image_command_line contains \"bootstatuspolicy ignoreallfailures\" or action_process_image_command_line contains \"recoveryenabled no\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\bcdedit.exe\" (CommandLine=\"*bootstatuspolicy ignoreallfailures*\" OR CommandLine=\"*recoveryenabled no*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "39a295ca-7059-4a88-86f6-09556c1211e7",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-WmiObject\" and ProcessCommandLine has \"Win32_Shadowcopy\" and ProcessCommandLine has \".Delete()\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-WmiObject\" and action_process_image_command_line contains \"Win32_Shadowcopy\" and action_process_image_command_line contains \"Delete\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-WmiObject*\" CommandLine=\"*Win32_Shadowcopy*\" CommandLine=\"*Delete()*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "6b1dbaf6-cc8a-4ea6-891f-6058569653bf",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" | where ProcessCommandLine has \"del\" and ProcessCommandLine has \"/s\" and ProcessCommandLine has \"/f\" and ProcessCommandLine has \"/q\" and ProcessCommandLine has_any (\".VHD\", \".bac\", \".bak\", \".wbcat\", \".bkf\", \"Backup\", \".set\", \".win\", \".dsk\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"del\" and action_process_image_command_line contains \"/s\" and action_process_image_command_line contains \"/f\" and action_process_image_command_line contains \"/q\" and (action_process_image_command_line contains \".bak\" or action_process_image_command_line contains \".VHD\" or action_process_image_command_line contains \"Backup\" or action_process_image_command_line contains \".wbcat\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*del*\" CommandLine=\"*/s*\" CommandLine=\"*/f*\" CommandLine=\"*/q*\" (CommandLine=\"*.VHD*\" OR CommandLine=\"*.bac*\" OR CommandLine=\"*.bak*\" OR CommandLine=\"*.wbcat*\" OR CommandLine=\"*.bkf*\" OR CommandLine=\"*Backup*\" OR CommandLine=\"*.set*\" OR CommandLine=\"*.win*\" OR CommandLine=\"*.dsk*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "584331dd-75bc-4c02-9e0b-17f5fd81c748",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wbadmin.exe\" | where ProcessCommandLine has \"delete\" and ProcessCommandLine has \"systemstatebackup\" and ProcessCommandLine has \"-keepVersions:0\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wbadmin.exe\" | filter action_process_image_command_line contains \"delete\" and action_process_image_command_line contains \"systemstatebackup\" and action_process_image_command_line contains \"-keepVersions:0\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wbadmin.exe\" CommandLine=\"*delete*\" CommandLine=\"*systemstatebackup*\" CommandLine=\"*-keepVersions:0*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "1c68c68d-83a4-4981-974e-8993055fa034",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"schtasks.exe\" | where ProcessCommandLine has \"/Change\" and ProcessCommandLine has \"SystemRestore\\\\SR\" and ProcessCommandLine has \"/disable\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"schtasks.exe\" | filter action_process_image_command_line contains \"/Change\" and action_process_image_command_line contains \"SystemRestore\\\\SR\" and action_process_image_command_line contains \"/disable\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\schtasks.exe\" CommandLine=\"*/Change*\" CommandLine=\"*SystemRestore\\\\SR*\" CommandLine=\"*/disable*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "66e647d1-8741-4e43-b7c1-334760c2047f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" | where ProcessCommandLine has \"SystemRestore\" and ProcessCommandLine has_any (\"DisableConfig\", \"DisableSR\") and ProcessCommandLine has \"add\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"SystemRestore\" and (action_process_image_command_line contains \"DisableConfig\" or action_process_image_command_line contains \"DisableSR\") and action_process_image_command_line contains \"add\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*SystemRestore*\" (CommandLine=\"*DisableConfig*\" OR CommandLine=\"*DisableSR*\") CommandLine=\"*add*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "da558b07-69ae-41b9-b9d4-4d98154a7049",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"vssadmin.exe\" or ProcessCommandLine has \"vssadmin\" | where ProcessCommandLine has \"resize\" and ProcessCommandLine has \"shadowstorage\" and ProcessCommandLine has \"/MaxSize=\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_command_line contains \"vssadmin\" | filter action_process_image_command_line contains \"resize\" and action_process_image_command_line contains \"shadowstorage\" and action_process_image_command_line contains \"/MaxSize=\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*vssadmin resize shadowstorage*\" CommandLine=\"*/MaxSize=*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a4420f93-5386-4290-b780-f4f66abc7070",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sc.exe\" | where ProcessCommandLine has \"sdset\" and ProcessCommandLine has \"VSS\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"sc.exe\" | filter action_process_image_command_line contains \"sdset\" and action_process_image_command_line contains \"VSS\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\sc.exe\" CommandLine=\"*sdset*\" CommandLine=\"*VSS*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ed952f70-91d4-445a-b7ff-30966bfb1aff",
+    "Defender": "// macOS host - not covered by DeviceProcessEvents on Windows; use macOS-specific MDE Linux/Mac process table if available\nDeviceProcessEvents | where FileName =~ \"tmutil\" | where ProcessCommandLine has \"disable\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"tmutil\" and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_command_line contains \"disable\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery:results\" OR sourcetype=\"macos_secure\" CommandLine=\"*tmutil disable*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "42111a6f-7e7f-482c-9b1b-3cfd090b999c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"diskshadow.exe\" | where ProcessCommandLine has \"delete shadows all\" or InitiatingProcessCommandLine has \"delete shadows all\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"diskshadow.exe\" | filter action_process_image_command_line contains \"delete shadows all\" or causality_actor_process_command_line contains \"delete shadows all\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\diskshadow.exe\" (CommandLine=\"*delete shadows all*\" OR ParentCommandLine=\"*delete shadows all*\") | table _time, host, User, CommandLine, ParentCommandLine"
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "ID": "T1021.001",
+  "Title": "Remote Services: Remote Desktop Protocol",
+  "Description": "This technique uses Remote Desktop Protocol to log into and interact with remote systems.",
+  "atomic_tests": [
+    {
+      "title": "RDP to DomainController",
+      "auto_generated_guid": "355d4632-8cb9-449d-91ce-b566d0253d3e",
+      "description": "Stores credentials with cmdkey and starts an RDP session to a domain controller via mstsc.",
+      "command": "$Server=#{logonserver}\n$User = Join-Path #{domain} #{username}\n$Password=\"#{password}\"\ncmdkey /generic:TERMSRV/$Server /user:$User /pass:$Password\nmstsc /v:$Server\necho \"RDP connection established\""
+    },
+    {
+      "title": "Changing RDP Port to Non Standard Port via Powershell",
+      "auto_generated_guid": "2f840dd4-8a2e-4f44-beb3-6b2399ea3771",
+      "description": "Uses PowerShell to change the RDP listening port to a non-standard value and opens a matching firewall rule.",
+      "command": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp' -name \"PortNumber\" -Value #{NEW_Remote_Port}\nNew-NetFirewallRule -DisplayName 'RDPPORTLatest-TCP-In' -Profile 'Public' -Direction Inbound -Action Allow -Protocol TCP -LocalPort #{NEW_Remote_Port}"
+    },
+    {
+      "title": "Changing RDP Port to Non Standard Port via Command_Prompt",
+      "auto_generated_guid": "74ace21e-a31c-4f7d-b540-53e4eb6d1f73",
+      "description": "Uses the command prompt to change the RDP listening port to a non-standard value and opens a matching firewall rule.",
+      "command": "reg add \"HKLM\\System\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp\" /v PortNumber /t REG_DWORD /d #{NEW_Remote_Port} /f\nnetsh advfirewall firewall add rule name=\"RDPPORTLatest-TCP-In\" dir=in action=allow protocol=TCP localport=#{NEW_Remote_Port}"
+    },
+    {
+      "title": "Disable NLA for RDP via Command Prompt",
+      "auto_generated_guid": "01d1c6c0-faf0-408e-b368-752a02285cb2",
+      "description": "Disables Network Level Authentication for RDP via a registry change, a technique used by Flax Typhoon to allow pre-authentication interaction with the sign-in screen.",
+      "command": "reg add \"HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp\" /v UserAuthentication /d 0 /t REG_DWORD /f"
+    }
+  ]
+}

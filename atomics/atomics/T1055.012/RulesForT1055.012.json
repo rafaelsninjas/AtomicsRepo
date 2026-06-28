@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "562427b4-39ef-4e8c-af88-463a78e70b9c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Start-Hollow\" and ProcessCommandLine has_any (\"-Sponsor\", \"-Hollow\", \"-ParentPID\") | where ProcessCommandLine has_any (\"notepad.exe\", \"cmd.exe\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | join kind=inner (DeviceProcessEvents | where InitiatingProcessFileName =~ \"notepad.exe\" and FileName =~ \"cmd.exe\") on DeviceName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Start-Hollow\" and (action_process_image_command_line contains \"-Sponsor\" or action_process_image_command_line contains \"-Hollow\") | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_process_image_parent_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Start-Hollow*\" (CommandLine=\"*-Sponsor*\" OR CommandLine=\"*-Hollow*\") | table _time, host, User, ParentImage, CommandLine"
+  },
+  {
+    "GUID": "3ad4a037-1598-4136-837c-4027e4fa319b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"notepad.exe\" and InitiatingProcessFileName =~ \"winword.exe\" | project Timestamp, DeviceName, AccountName, FileName, InitiatingProcessFileName, InitiatingProcessCommandLine | union (DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") | where ProcessCommandLine has \"Invoke-MalDoc\" and ProcessCommandLine has \"T1055.012-macrocode.txt\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and ((action_process_image_name = \"notepad.exe\" and causality_actor_process_image_name = \"winword.exe\") or (action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") and action_process_image_command_line contains \"Invoke-MalDoc\" and action_process_image_command_line contains \"T1055.012-macrocode.txt\")) | fields agent_hostname, actor_effective_username, action_process_image_name, causality_actor_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 ((ParentImage=\"*\\\\WINWORD.EXE\" Image=\"*\\\\notepad.exe\") OR (Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-MalDoc*\" CommandLine=\"*T1055.012-macrocode.txt*\")) | table _time, host, User, ParentImage, Image, CommandLine"
+  },
+  {
+    "GUID": "c8f98fe1-c89b-4c49-a7e3-d60ee4bc2f5a",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"T1055.012\" and FileName =~ \"CreateProcess.exe\" and ProcessCommandLine has \"-program\" and ProcessCommandLine has \"-debug\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine | union (DeviceProcessEvents | where FileName =~ \"werfault.exe\" and ProcessCommandLine has \"calc\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"CreateProcess.exe\" and action_process_image_command_line contains \"-program\" and action_process_image_command_line contains \"-debug\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\CreateProcess.exe\" CommandLine=\"*-program*\" CommandLine=\"*-debug*\" | table _time, host, User, Image, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "94903cc5-d462-498a-b919-b1e5ab155fee",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"T1055.012\" and FileName =~ \"CreateProcessWithPipe.exe\" and ProcessCommandLine has \"-program\" and ProcessCommandLine has \"-debug\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine | union (DeviceProcessEvents | where FileName =~ \"werfault.exe\" and ProcessCommandLine has \"calc\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"CreateProcessWithPipe.exe\" and action_process_image_command_line contains \"-program\" and action_process_image_command_line contains \"-debug\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\CreateProcessWithPipe.exe\" CommandLine=\"*-program*\" CommandLine=\"*-debug*\" | table _time, host, User, Image, CommandLine, ParentImage"
+  }
+]

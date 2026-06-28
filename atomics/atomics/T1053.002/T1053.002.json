@@ -1,0 +1,25 @@
+{
+  "ID": "T1053.002",
+  "Title": "Scheduled Task/Job: At",
+  "Description": "This technique uses the at utility (Windows at.exe or the Unix at daemon) to schedule commands or jobs for execution at a specified future time.",
+  "atomic_tests": [
+    {
+      "title": "At.exe Scheduled task",
+      "auto_generated_guid": "4a6c0dc4-0f2a-4203-9298-a5a9bdc21ed8",
+      "description": "Uses the deprecated Windows at.exe utility to schedule cmd.exe to run interactively at a specific time.",
+      "command": "at 13:20 /interactive cmd"
+    },
+    {
+      "title": "At - Schedule a job",
+      "auto_generated_guid": "7266d898-ac82-4ec0-97c7-436075d0d08e",
+      "description": "Submits a command to the Unix at daemon to be executed at a specified future time.",
+      "command": "echo \"#{at_command}\" | at #{time_spec}"
+    },
+    {
+      "title": "At - Schedule a job via kubectl in a Pod",
+      "auto_generated_guid": "9ddf2e5e-7e2c-46c2-9940-3c2ff29c7213",
+      "description": "Launches a short-lived Kubernetes pod, installs and starts the at daemon inside it, and submits a job with at.",
+      "command": "kubectl run #{pod_name} --image=#{image_name} --restart=Never --attach --rm -i -- bash -lc \"apt-get update -y >/dev/null 2>&1 && apt-get install -y at >/dev/null 2>&1 && (atd || /usr/sbin/atd) && echo '#{at_command}' | at #{time_spec} && at -l\""
+    }
+  ]
+}

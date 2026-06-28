@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "a21118de-b11e-4ebd-b655-42f11142df0c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"stratus\" | where ProcessCommandLine has_all (\"detonate\", \"aws.credential-access.ec2-get-password-data\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"stratus\" | filter action_process_image_command_line contains \"aws.credential-access.ec2-get-password-data\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"osquery_result\" (process_name=\"stratus\" OR command=\"*stratus*\") command=\"*aws.credential-access.ec2-get-password-data*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "f9c3d0ab-479b-4019-945f-22ace2b1731a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"ConsoleHost_history.txt\", \"Select-String\") and ProcessCommandLine has_any (\"password\", \"pwd\", \"pass\", \"-p\", \"key\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"ConsoleHost_history.txt\" and action_process_image_command_line contains \"Select-String\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*ConsoleHost_history.txt*\" CommandLine=\"*Select-String*\" | table _time, host, User, CommandLine"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "ID": "T1574.008",
+  "Title": "Hijack Execution Flow: Path Interception by Search Order Hijacking",
+  "Description": "Adversaries plant maliciously named executables in directories that are searched before the legitimate program's location, causing the OS or an application to execute the attacker's binary instead.",
+  "atomic_tests": [
+    {
+      "title": "powerShell Persistence via hijacking default modules - Get-Variable.exe",
+      "auto_generated_guid": "1561de08-0b4b-498e-8261-e922f3494aae",
+      "description": "Compiles and drops a malicious executable named Get-Variable.exe into the WindowsApps folder so it is executed in place of the legitimate PowerShell cmdlet binary.",
+      "command": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe /out:\"$env:localappdata\\Microsoft\\WindowsApps\\Get-Variable.exe\" \"PathToAtomicsFolder\\T1574.008\\bin\\calc.cs\"\nPowershell -noprofile\n"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "d7c03c7e-31cd-43c7-859a-ec053f73b23a",
+    "Defender": "DeviceFileEvents | where ActionType == \"FileCreated\" and FileName has \"evil_batch\" and FileName has_any (\"\\u202E\", \".pdf\") | project Timestamp, DeviceName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name contains \"evil_batch\" | filter action_file_name contains \".pdf\" or action_file_name contains \".bat\" | fields agent_hostname, actor_effective_username, action_file_path, action_file_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 OR EventCode=1) TargetFilename=\"*evil_batch*\" OR CommandLine=\"*evil_batch*\" | table _time, host, User, TargetFilename, Image, CommandLine"
+  },
+  {
+    "GUID": "dac81590-8b63-4769-8b82-310beedc4f09",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"evil_batch.bat\" or InitiatingProcessCommandLine has \"evil_batch\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, FolderPath | union (DeviceNetworkEvents | where RemoteUrl has \"evil_batch.bat\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_command_line contains \"evil_batch\" | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*evil_batch*\" OR CommandLine=\"*evil_batch*\") | table _time, host, User, Image, CommandLine, ParentImage"
+  }
+]

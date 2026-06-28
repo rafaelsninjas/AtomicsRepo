@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "93ca40d2-336c-446d-bcef-87f14d438018",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"T1055.011\" and FileName matches regex @\"(?i)T1055\\.011_(x64|x86)\\.exe\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName | join kind=inner (DeviceProcessEvents | where FileName =~ \"notepad.exe\") on DeviceName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"T1055.011\" and action_process_image_name matches \"(?i)T1055\\.011_(x64|x86)\\.exe\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*T1055.011\\\\bin\\\\T1055.011_*.exe\" | table _time, host, User, Image, ParentImage, CommandLine"
+  }
+]

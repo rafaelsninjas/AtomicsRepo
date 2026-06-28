@@ -1,0 +1,50 @@
+[
+  {
+    "GUID": "5cb87818-0d7c-4469-b7ef-9224107aebe8",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"hh.exe\" | where ProcessCommandLine has \".chm\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"hh.exe\" | filter action_process_image_command_line contains \".chm\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\hh.exe\" CommandLine=\"*.chm*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0f8af516-9818-4172-922b-42986ef1e81d",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"hh.exe\" | where ProcessCommandLine has \"https://\" and ProcessCommandLine has \".chm\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"hh.exe\" | filter action_process_image_command_line contains \"http\" and action_process_image_command_line contains \".chm\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\hh.exe\" CommandLine=\"*http*.chm*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "29d6f0d7-be63-4482-8827-ea77126c1ef7",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Invoke-ATHCompiledHelp\" and ProcessCommandLine has \"-HHFilePath\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Invoke-ATHCompiledHelp\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-ATHCompiledHelp*-HHFilePath*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b4094750-5fc7-4e8e-af12-b4e36bf5e7f6",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Invoke-ATHCompiledHelp\" and ProcessCommandLine has \"-InfoTechStorageHandler\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Invoke-ATHCompiledHelp\" and action_process_image_command_line contains \"InfoTechStorageHandler\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-ATHCompiledHelp*InfoTechStorageHandler*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5decef42-92b8-4a93-9eb2-877ddcb9401a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Invoke-ATHCompiledHelp\" and ProcessCommandLine has \"-SimulateUserDoubleClick\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Invoke-ATHCompiledHelp\" and action_process_image_command_line contains \"SimulateUserDoubleClick\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-ATHCompiledHelp*SimulateUserDoubleClick*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "4f83adda-f5ec-406d-b318-9773c9ca92e5",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Invoke-ATHCompiledHelp\" and ProcessCommandLine has \"-ScriptEngine\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Invoke-ATHCompiledHelp\" and action_process_image_command_line contains \"ScriptEngine\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-ATHCompiledHelp*ScriptEngine*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "15756147-7470-4a83-87fb-bb5662526247",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Invoke-ATHCompiledHelp\" and ProcessCommandLine has \"-ExecuteShortcutCommand\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Invoke-ATHCompiledHelp\" and action_process_image_command_line contains \"ExecuteShortcutCommand\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-ATHCompiledHelp*ExecuteShortcutCommand*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "20cb05e0-1fa5-406d-92c1-84da4ba01813",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"hh.exe\" | where ProcessCommandLine has \"-decompile\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"hh.exe\" | filter action_process_image_command_line contains \"-decompile\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\hh.exe\" CommandLine=\"*-decompile*\" | table _time, host, User, CommandLine"
+  }
+]

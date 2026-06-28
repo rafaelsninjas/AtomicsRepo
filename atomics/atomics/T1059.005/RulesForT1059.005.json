@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "1620de42-160a-4fe5-bbaf-d3fef0181ce9",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cscript.exe\" | where ProcessCommandLine has \"sys_info.vbs\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cscript.exe\" | filter action_process_image_command_line contains \"sys_info.vbs\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cscript.exe\" CommandLine=\"*sys_info.vbs*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "e8209d5f-e42d-45e6-9c2f-633ac4f1eefa",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"winword.exe\") | where ProcessCommandLine has_all (\"Invoke-MalDoc\", \"ScriptControl\") or ProcessCommandLine has \"T1059.005-macrocode.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"winword.exe\") | filter action_process_image_command_line contains \"Invoke-MalDoc\" or action_process_image_command_line contains \"T1059.005-macrocode.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\winword.exe\") (CommandLine=\"*Invoke-MalDoc*\" OR CommandLine=\"*T1059.005-macrocode.txt*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "8faff437-a114-4547-9a60-749652a03df6",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"winword.exe\") | where ProcessCommandLine has_all (\"Invoke-MalDoc\", \"Extract\") or ProcessCommandLine has \"T1059_005-macrocode.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FileName == \"atomic_t1059_005_test_output.bin\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"winword.exe\") | filter action_process_image_command_line contains \"Invoke-MalDoc\" and action_process_image_command_line contains \"Extract\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 (CommandLine=\"*Invoke-MalDoc*\" CommandLine=\"*Extract*\")) OR (EventCode=11 TargetFilename=\"*atomic_t1059_005_test_output.bin*\") | table _time, host, User, CommandLine, TargetFilename"
+  }
+]

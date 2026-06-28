@@ -1,0 +1,55 @@
+{
+  "ID": "T1569.003",
+  "Title": "System Services: Systemctl",
+  "Description": "Adversaries use systemctl and related systemd tooling to create, modify, or run services as a means to execute arbitrary commands, establish persistence, or blend in with legitimate system activity on Linux hosts.",
+  "atomic_tests": [
+    {
+      "title": "Create and Enable a Malicious systemd Service Unit",
+      "auto_generated_guid": "e58c8723-5503-4533-b642-535cd20ec648",
+      "description": "Writes a new systemd unit file to /etc/systemd/system/, then reloads the daemon, enables it for persistence, and starts it immediately.",
+      "command": "echo \"[Unit]\" > /etc/systemd/system/#{service_name}.service\necho \"Description=Atomic Test Service\" >> /etc/systemd/system/#{service_name}.service\necho \"After=network.target\" >> /etc/systemd/system/#{service_name}.service\necho \"\" >> /etc/systemd/system/#{service_name}.service\necho \"[Service]\" >> /etc/systemd/system/#{service_name}.service\necho \"ExecStart=#{command_to_run}\" >> /etc/systemd/system/#{service_name}.service\necho \"Restart=on-failure\" >> /etc/systemd/system/#{service_name}.service\necho \"\" >> /etc/systemd/system/#{service_name}.service\necho \"[Install]\" >> /etc/systemd/system/#{service_name}.service\necho \"WantedBy=multi-user.target\" >> /etc/systemd/system/#{service_name}.service\nsystemctl daemon-reload\nsystemctl enable #{service_name}.service\nsystemctl start #{service_name}.service\nsystemctl status #{service_name}.service\n"
+    },
+    {
+      "title": "Create systemd Service Unit from /tmp (Unusual Location)",
+      "auto_generated_guid": "a1fa406e-2354-4a24-b6d6-94157e7564d4",
+      "description": "Writes a systemd unit file into the world-writable /tmp directory and loads it via systemctl link and start using an absolute path.",
+      "command": "echo \"[Unit]\" > #{service_path}\necho \"Description=Atomic Tmp Service\" >> #{service_path}\necho \"\" >> #{service_path}\necho \"[Service]\" >> #{service_path}\necho \"ExecStart=#{command_to_run}\" >> #{service_path}\necho \"\" >> #{service_path}\necho \"[Install]\" >> #{service_path}\necho \"WantedBy=multi-user.target\" >> #{service_path}\nsystemctl link #{service_path}\nsystemctl start $(basename #{service_path})\nsystemctl status $(basename #{service_path})\n"
+    },
+    {
+      "title": "Create systemd Service Unit from /dev/shm (Unusual Location)",
+      "auto_generated_guid": "dce49381-a26b-4d95-bdfa-c607ffe8bee5",
+      "description": "Writes a systemd unit file into the memory-backed /dev/shm filesystem and loads it via systemctl link and start to avoid leaving disk-based forensic artifacts.",
+      "command": "echo \"[Unit]\" > #{service_path}\necho \"Description=Atomic SHM Service\" >> #{service_path}\necho \"\" >> #{service_path}\necho \"[Service]\" >> #{service_path}\necho \"ExecStart=#{command_to_run}\" >> #{service_path}\necho \"\" >> #{service_path}\necho \"[Install]\" >> #{service_path}\necho \"WantedBy=multi-user.target\" >> #{service_path}\nsystemctl link #{service_path}\nsystemctl start $(basename #{service_path})\nsystemctl status $(basename #{service_path})\n"
+    },
+    {
+      "title": "Modify Existing systemd Service to Execute Malicious Command",
+      "auto_generated_guid": "6123928f-6389-4914-8d25-a5d69bd657fa",
+      "description": "Creates a service unit that initially runs a benign command, then uses sed to rewrite its ExecStart directive to a malicious command before reloading and restarting it.",
+      "command": "echo \"[Unit]\" > /etc/systemd/system/#{service_name}.service\necho \"Description=Legitimate Looking Service\" >> /etc/systemd/system/#{service_name}.service\necho \"\" >> /etc/systemd/system/#{service_name}.service\necho \"[Service]\" >> /etc/systemd/system/#{service_name}.service\necho \"ExecStart=/bin/true\" >> /etc/systemd/system/#{service_name}.service\necho \"\" >> /etc/systemd/system/#{service_name}.service\necho \"[Install]\" >> /etc/systemd/system/#{service_name}.service\necho \"WantedBy=multi-user.target\" >> /etc/systemd/system/#{service_name}.service\nsystemctl daemon-reload\nsed -i 's|ExecStart=.*|ExecStart=#{malicious_command}|' /etc/systemd/system/#{service_name}.service\nsystemctl daemon-reload\nsystemctl start #{service_name}.service\nsystemctl status #{service_name}.service\n"
+    },
+    {
+      "title": "Execute Command via Transient systemd Service (systemd-run)",
+      "auto_generated_guid": "a73a886f-23c5-4e8f-b1ab-b1bbc1f5e236",
+      "description": "Uses systemd-run to execute a command as a transient systemd service that leaves no persistent unit file on disk.",
+      "command": "systemd-run --unit=#{unit_name} --wait #{command_to_run}\nsystemctl status #{unit_name}.service 2>/dev/null || echo \"Transient service has already completed and exited.\"\n"
+    },
+    {
+      "title": "Enumerate All systemd Services Using systemctl",
+      "auto_generated_guid": "1e5be8d4-605a-4acb-8709-2f80b2d8ea95",
+      "description": "Lists all systemd services and unit files via systemctl list-units and list-unit-files for reconnaissance of the host's service environment.",
+      "command": "systemctl list-units --type=service --all\nsystemctl list-unit-files --type=service\n"
+    },
+    {
+      "title": "Enable systemd Service for Persistence with Auto-Restart",
+      "auto_generated_guid": "2fc6c0ab-4f88-4eb8-ab1b-f739fc22bba7",
+      "description": "Creates a payload script and a systemd service unit with Restart=always that runs it, then enables the service so it survives reboots and self-heals on failure.",
+      "command": "echo \"[Unit]\" > /etc/systemd/system/#{service_name}.service\necho \"Description=Atomic Persistence Service\" >> /etc/systemd/system/#{service_name}.service\necho \"After=network.target\" >> /etc/systemd/system/#{service_name}.service\necho \"\" >> /etc/systemd/system/#{service_name}.service\necho \"[Service]\" >> /etc/systemd/system/#{service_name}.service\necho \"ExecStart=#{payload_path}\" >> /etc/systemd/system/#{service_name}.service\necho \"Restart=always\" >> /etc/systemd/system/#{service_name}.service\necho \"RestartSec=10\" >> /etc/systemd/system/#{service_name}.service\necho \"\" >> /etc/systemd/system/#{service_name}.service\necho \"[Install]\" >> /etc/systemd/system/#{service_name}.service\necho \"WantedBy=multi-user.target\" >> /etc/systemd/system/#{service_name}.service\nsystemctl daemon-reload\nsystemctl enable #{service_name}.service\nsystemctl start #{service_name}.service\nsystemctl status #{service_name}.service\n"
+    },
+    {
+      "title": "Masquerade Malicious Service as Legitimate System Service",
+      "auto_generated_guid": "6fec8560-ff64-4bbf-bc79-734fea48f7ca",
+      "description": "Creates a systemd service with a name and description closely resembling a legitimate system service to blend in with normal service listings and evade name-based detection.",
+      "command": "echo \"[Unit]\" > /etc/systemd/system/#{masquerade_name}.service\necho \"Description=Network connectivity helper service\" >> /etc/systemd/system/#{masquerade_name}.service\necho \"After=network.target\" >> /etc/systemd/system/#{masquerade_name}.service\necho \"Before=network-online.target\" >> /etc/systemd/system/#{masquerade_name}.service\necho \"\" >> /etc/systemd/system/#{masquerade_name}.service\necho \"[Service]\" >> /etc/systemd/system/#{masquerade_name}.service\necho \"ExecStart=#{command_to_run}\" >> /etc/systemd/system/#{masquerade_name}.service\necho \"Restart=on-failure\" >> /etc/systemd/system/#{masquerade_name}.service\necho \"RestartSec=5\" >> /etc/systemd/system/#{masquerade_name}.service\necho \"\" >> /etc/systemd/system/#{masquerade_name}.service\necho \"[Install]\" >> /etc/systemd/system/#{masquerade_name}.service\necho \"WantedBy=multi-user.target\" >> /etc/systemd/system/#{masquerade_name}.service\nsystemctl daemon-reload\nsystemctl start #{masquerade_name}.service\nsystemctl status #{masquerade_name}.service\n"
+    }
+  ]
+}

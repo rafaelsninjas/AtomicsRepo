@@ -1,0 +1,13 @@
+{
+  "ID": "T1546.001",
+  "Title": "Event Triggered Execution: Change Default File Association",
+  "Description": "Adversaries change the default program associated with a file extension so that opening files of that type causes execution of an arbitrary program of the adversary's choosing.",
+  "atomic_tests": [
+    {
+      "title": "Change Default File Association",
+      "auto_generated_guid": "10a08978-2045-4d62-8c42-1957bbbea102",
+      "description": "Uses the assoc command to change the default file association of a target extension to a different handler.",
+      "command": "assoc #{extension_to_change}=#{target_extension_handler}\n"
+    }
+  ]
+}

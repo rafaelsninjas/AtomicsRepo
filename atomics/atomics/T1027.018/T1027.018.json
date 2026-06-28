@@ -1,0 +1,25 @@
+{
+  "ID": "T1027.018",
+  "Title": "Obfuscated Files or Information: Invisible Unicode",
+  "Description": "This technique inserts invisible Unicode characters into file names, environment variables, or paths to disguise malicious artifacts as benign ones.",
+  "atomic_tests": [
+    {
+      "title": "File Masquerading with Zero-Width Space",
+      "auto_generated_guid": "5917f0fd-c6d4-4af8-b89d-f3db06349c49",
+      "description": "Creates a file whose name contains a hidden Zero-Width Space character so it appears identical to a legitimate file in File Explorer.",
+      "command": "$fileName = \"secret\" + [char]0x200B + \".txt\"\nNew-Item -Path \"$env:TEMP\\$fileName\" -ItemType \"file\" -Value \"Hidden Unicode Content\" -Force\nWrite-Host \"Created file: $env:TEMP\\$fileName\""
+    },
+    {
+      "title": "Invisible Unicode in Environment Variables",
+      "auto_generated_guid": "125b1b41-bcef-42c3-acaa-a44303e3ffc1",
+      "description": "Sets an environment variable whose name contains a hidden Zero-Width Non-Joiner character to conceal it from manual audits.",
+      "command": "$varName = \"PATH\" + [char]0x200C\n[Environment]::SetEnvironmentVariable($varName, \"C:\\Users\\Public\\Malicious\", \"User\")\nWrite-Host \"Hidden environment variable '$varName' set.\""
+    },
+    {
+      "title": "Binary Masquerading via Invisible Unicode",
+      "auto_generated_guid": "28e30460-ce18-4974-8e6a-5a2bb74e5c07",
+      "description": "Copies calc.exe to a filename containing an invisible Unicode character and executes it to test EDR handling of non-normalized paths.",
+      "command": "$hiddentarget = \"$env:TEMP\\calc\" + [char]0x200D + \".exe\"\nCopy-Item \"C:\\Windows\\System32\\calc.exe\" -Destination $hiddentarget\nStart-Process $hiddentarget"
+    }
+  ]
+}

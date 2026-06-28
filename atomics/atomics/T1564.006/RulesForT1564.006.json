@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "c59f246a-34f8-4e4d-9276-c295ef9ba0dd",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"VBoxSVC.exe\", \"regsvr32.exe\", \"rundll32.exe\", \"sc.exe\") | where ProcessCommandLine has_any (\"VboxC.dll\", \"VBoxRT.dll,RTR3Init\", \"VBoxDRV\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"VboxC.dll\" or action_process_image_command_line contains \"VBoxRT.dll\" or action_process_image_command_line contains \"VBoxDRV\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (CommandLine=\"*VboxC.dll*\" OR CommandLine=\"*VBoxRT.dll*RTR3Init*\" OR CommandLine=\"*VBoxDRV*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "88b81702-a1c0-49a9-95b2-2dd53d755767",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"VBoxManage.exe\" | where ProcessCommandLine has_any (\"createvm\", \"startvm\", \"modifyvm\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"VBoxManage.exe\" | filter action_process_image_command_line contains \"createvm\" or action_process_image_command_line contains \"startvm\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\VBoxManage.exe\" (CommandLine=\"*createvm*\" OR CommandLine=\"*startvm*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "fb8d4d7e-f5a4-481c-8867-febf13f8b6d3",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-VM\" and ProcessCommandLine has \"-Generation 2\" and ProcessCommandLine has \"Set-VMFirmware\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-VM\" and action_process_image_command_line contains \"Generation 2\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*New-VM*\" CommandLine=\"*Generation 2*\" CommandLine=\"*EnableSecureBoot Off*\" | table _time, host, User, CommandLine"
+  }
+]

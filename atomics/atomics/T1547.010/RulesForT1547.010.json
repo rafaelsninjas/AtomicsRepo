@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "d34ef297-f178-4462-871e-9ce618d44e50",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"system\\currentcontrolset\\control\\print\\monitors\\AtomicRedTeam\" and RegistryValueName =~ \"Driver\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"print\\\\monitors\\\\AtomicRedTeam\" and action_registry_value_name = \"Driver\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*print\\\\monitors\\\\AtomicRedTeam\\\\Driver\" | table _time, host, User, TargetObject, Details"
+  }
+]

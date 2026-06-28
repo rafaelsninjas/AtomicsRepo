@@ -1,0 +1,13 @@
+{
+  "ID": "T1688",
+  "Title": "Safe Mode Boot",
+  "Description": "This technique covers how adversaries configure a system to boot into Safe Mode in order to disable endpoint defenses and other services that are not configured to start in the limited boot environment.",
+  "atomic_tests": [
+    {
+      "title": "Safe Mode Boot ",
+      "auto_generated_guid": "2a78362e-b79a-4482-8e24-be397bce4d85",
+      "description": "Configures the boot configuration to start the system in Safe Mode with networking using bcdedit.",
+      "command": "bcdedit /set safeboot network"
+    }
+  ]
+}

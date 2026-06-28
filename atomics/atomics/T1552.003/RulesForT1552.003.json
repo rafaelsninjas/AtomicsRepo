@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "3cfde62b-7c33-4b26-a61e-755d6131c8ce",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cat\", \"grep\") | where ProcessCommandLine has \".bash_history\" and (ProcessCommandLine has \"pass\" or ProcessCommandLine has \"ssh\" or ProcessCommandLine has \"-p \") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"cat\", \"grep\") | filter action_process_image_command_line contains \".bash_history\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"bash_history\" (process_name=cat OR process_name=grep) process=\"*.bash_history*\" (process=\"*pass*\" OR process=\"*ssh*\") | table _time, host, user, process"
+  },
+  {
+    "GUID": "d87d3b94-05b4-40f2-a80f-99864ffa6803",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cat\", \"grep\") | where ProcessCommandLine has \".history\" and (ProcessCommandLine has \"pass\" or ProcessCommandLine has \"ssh\" or ProcessCommandLine has \"-p \") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"cat\", \"grep\") | filter action_process_image_command_line contains \".history\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"bash_history\" (process_name=cat OR process_name=grep) process=\"*.history*\" (process=\"*pass*\" OR process=\"*ssh*\") | table _time, host, user, process"
+  }
+]

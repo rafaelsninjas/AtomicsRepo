@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "0cd14633-58d4-4422-9ede-daa2c9474ae7",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"clip.exe\" or ProcessCommandLine has \"| clip\" or ProcessCommandLine has \"clip <\" | where ProcessCommandLine has_any (\"dir | clip\", \"T1115.txt\", \"clip < %temp%\\\\T1115.txt\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"clip.exe\" or action_process_image_command_line contains \"clip\") | filter action_process_image_command_line contains \"T1115.txt\" or action_process_image_command_line contains \"dir | clip\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\clip.exe\" OR CommandLine=\"*| clip*\") (CommandLine=\"*T1115.txt*\" OR CommandLine=\"*dir | clip*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "d6dc21af-bec9-4152-be86-326b6babd416",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Get-Clipboard\" and ProcessCommandLine has \"iex\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-Clipboard\" and action_process_image_command_line contains \"iex\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-Clipboard*\" CommandLine=\"*iex*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "1ac2247f-65f8-4051-b51f-b0ccdfaaa5ff",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"pbcopy\", \"pbpaste\") or ProcessCommandLine has_all (\"pbcopy\", \"ifconfig\") | where ProcessCommandLine has \"pbpaste\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_command_line contains \"pbcopy\" or action_process_image_command_line contains \"pbpaste\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery_result\" OR sourcetype=\"mac:unified_log\" (process_name=\"pbcopy\" OR process_name=\"pbpaste\" OR CommandLine=\"*pbcopy*\" OR CommandLine=\"*pbpaste*\") CommandLine=\"*ifconfig*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "9c8d5a72-9c98-48d3-b9bf-da2cc43bdf52",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Set-Clipboard\" and ProcessCommandLine has \"Invoke-MalDoc.ps1\" and ProcessCommandLine has \"GetClipboard\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Set-Clipboard\" and action_process_image_command_line contains \"T1115-macrocode.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Set-Clipboard*\" CommandLine=\"*Invoke-MalDoc*\" CommandLine=\"*GetClipboard*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ee363e53-b083-4230-aff3-f8d955f2d5bb",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"xclip\" or ProcessCommandLine has \"xclip\" | where ProcessCommandLine has_any (\"xclip -sel clip\", \"xclip -o\") or ProcessCommandLine has \"apt install xclip\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"xclip\" and (action_process_image_command_line contains \"history\" or action_process_image_command_line contains \"history.txt\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"*xclip*\" (CommandLine=\"*-sel clip*\" OR CommandLine=\"*history.txt*\") | table _time, host, user, CommandLine"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "5917f0fd-c6d4-4af8-b89d-f3db06349c49",
+    "Defender": "DeviceFileEvents | where FileName matches regex @\"secret\\u200B\\.txt\" or FileName has \"secret\" and FileName has \".txt\" and strlen(FileName) > 9 | project Timestamp, DeviceName, ActionType, FolderPath, FileName, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name contains \"secret\" and action_file_name contains \".txt\" | fields agent_hostname, actor_effective_username, action_file_path, actor_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*secret*.txt\" | regex TargetFilename=\"secret\\u200b\\.txt\" | table _time, host, User, TargetFilename, Image"
+  },
+  {
+    "GUID": "125b1b41-bcef-42c3-acaa-a44303e3ffc1",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") and ProcessCommandLine has \"SetEnvironmentVariable\" and ProcessCommandLine has \"0x200C\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") and action_process_image_command_line contains \"SetEnvironmentVariable\" and action_process_image_command_line contains \"0x200C\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*SetEnvironmentVariable*0x200C*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "28e30460-ce18-4974-8e6a-5a2bb74e5c07",
+    "Defender": "DeviceFileEvents | where FolderPath has \"calc.exe\" and InitiatingProcessCommandLine has \"0x200D\" | project Timestamp, DeviceName, FolderPath, FileName, InitiatingProcessCommandLine | union (DeviceProcessEvents | where ProcessCommandLine has \"0x200D\" and ProcessCommandLine has \"calc\")",
+    "Cortex": "dataset = xdr_data | filter (event_type = ENUM.FILE and action_file_path contains \"calc.exe\" and actor_process_image_command_line contains \"0x200D\") or (event_type = ENUM.PROCESS and action_process_image_command_line contains \"0x200D\" and action_process_image_command_line contains \"calc\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 CommandLine=\"*0x200D*calc*\") OR (EventCode=11 TargetFilename=\"*calc*.exe\") | table _time, host, User, CommandLine, TargetFilename"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "cec8ad4e-0320-4984-a1ae-70ee398c9519",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") and InitiatingProcessFileName in~ (\"runtimebroker.exe\", \"explorer.exe\") | where ProcessCommandLine has \"iex\" and ProcessCommandLine has \"DownloadString\" and ProcessCommandLine has \"evil.ps1\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"DownloadString\" and action_process_image_command_line contains \"iex\" and action_process_image_command_line contains \"evil.ps1\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*DownloadString*\" CommandLine=\"*iex*\" CommandLine=\"*evil.ps1*\" ParentImage=\"*\\\\runtimebroker.exe\" | table _time, host, User, CommandLine, ParentImage"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "4f08197a-2a8a-472d-9589-cd2895ef22ad",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sshpass\" and ProcessCommandLine has_all (\"-p\", \"ssh\", \"StrictHostKeyChecking=no\") | where ProcessCommandLine has \"credstuffuserpass.txt\" or InitiatingProcessCommandLine has \"credstuffuserpass.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"sshpass\" | filter action_process_image_command_line contains \"StrictHostKeyChecking=no\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"*sshpass*-p*\" CommandLine=\"*ssh*StrictHostKeyChecking=no*\" CommandLine=\"*credstuffuserpass.txt*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "d546a3d9-0be5-40c7-ad82-5a7d79e1b66b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sshpass\" and ProcessCommandLine has_all (\"-p\", \"ssh\", \"StrictHostKeyChecking=no\") | where ProcessCommandLine has \"credstuffuserpass.txt\" or InitiatingProcessCommandLine has \"credstuffuserpass.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC and action_process_image_name = \"sshpass\" | filter action_process_image_command_line contains \"StrictHostKeyChecking=no\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery:results\" CommandLine=\"*sshpass*-p*\" CommandLine=\"*ssh*StrictHostKeyChecking=no*\" CommandLine=\"*credstuffuserpass.txt*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a790d50e-7ebf-48de-8daa-d9367e0911d4",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sshpass\" and ProcessCommandLine has_all (\"-p\", \"ssh\", \"StrictHostKeyChecking=no\") | where ProcessCommandLine has \"credstuffuserpass.txt\" or InitiatingProcessCommandLine has \"credstuffuserpass.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"sshpass\" | filter action_process_image_command_line contains \"StrictHostKeyChecking=no\" and action_process_image_command_line contains \"credstuffuserpass.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"*sshpass*-p*\" CommandLine=\"*ssh*StrictHostKeyChecking=no*\" CommandLine=\"*credstuffuserpass.txt*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "4852c630-87a9-409b-bb5e-5dc12c9ebcde",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"kerbrute.exe\" and ProcessCommandLine has_all (\"bruteforce\", \"--dc\") | where ProcessCommandLine has \"bruteforce.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"kerbrute.exe\" | filter action_process_image_command_line contains \"bruteforce\" and action_process_image_command_line contains \"--dc\" and action_process_image_command_line contains \"bruteforce.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\kerbrute.exe\" CommandLine=\"*bruteforce*--dc*\" CommandLine=\"*bruteforce.txt*\" | table _time, host, User, CommandLine"
+  }
+]

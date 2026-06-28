@@ -1,0 +1,13 @@
+{
+  "ID": "T1543.004",
+  "Title": "Create or Modify System Process: Launch Daemon",
+  "Description": "Adversaries create or modify macOS Launch Daemon plist files to establish system-wide persistence that automatically executes malicious code at boot, often with elevated privileges.",
+  "atomic_tests": [
+    {
+      "title": "Launch Daemon",
+      "auto_generated_guid": "03ab8df5-3a6b-4417-b6bd-bb7a5cfd74cf",
+      "description": "Copies a malicious plist into /Library/LaunchDaemons and loads it with launchctl to execute it as a daemon.",
+      "command": "sudo cp #{path_malicious_plist} /Library/LaunchDaemons/#{plist_filename}\nsudo launchctl load -w /Library/LaunchDaemons/#{plist_filename}\n"
+    }
+  ]
+}

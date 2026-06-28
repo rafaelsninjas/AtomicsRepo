@@ -1,0 +1,19 @@
+{
+  "ID": "T1552",
+  "Title": "Unsecured Credentials",
+  "Description": "This technique covers adversaries searching for and exploiting unsecured credentials, such as cloud API permissions or plaintext secrets left in local files like command history, to gain unauthorized access to accounts and resources.",
+  "atomic_tests": [
+    {
+      "title": "AWS - Retrieve EC2 Password Data using stratus",
+      "auto_generated_guid": "a21118de-b11e-4ebd-b655-42f11142df0c",
+      "description": "Uses the stratus-red-team tool to call the AWS GetPasswordData API from a role lacking permission, simulating an attacker attempting to retrieve RDP passwords from EC2 instances.",
+      "command": "export AWS_REGION=#{aws_region} \ncd #{stratus_path}\necho \"starting warmup\"\n./stratus warmup aws.credential-access.ec2-get-password-data\necho \"starting detonate\"\n./stratus detonate aws.credential-access.ec2-get-password-data --force\n"
+    },
+    {
+      "title": "Search for Passwords in Powershell History",
+      "auto_generated_guid": "f9c3d0ab-479b-4019-945f-22ace2b1731a",
+      "description": "Searches PowerShell console history files for strings indicating stored passwords, such as \"password\", \"-p\", \"key\", \"pwd\", and \"pass\".",
+      "command": "ls -R C:\\Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt | Select-String \"password\", \"-p\", \"key\", \"pwd\", \"pass\"\n"
+    }
+  ]
+}

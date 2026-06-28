@@ -1,0 +1,13 @@
+{
+  "ID": "T1037.001",
+  "Title": "Boot or Logon Initialization Scripts: Logon Script (Windows)",
+  "Description": "This technique configures a logon script to execute automatically when a user logs onto a Windows system.",
+  "atomic_tests": [
+    {
+      "title": "Logon Scripts",
+      "auto_generated_guid": "d6042746-07d4-4c92-9ad8-e644c114a231",
+      "description": "Writes a batch script to the temp directory and adds a UserInitMprLogonScript registry value to run it at user logon.",
+      "command": "echo \"#{script_command}\" > #{script_path}\nREG.exe ADD HKCU\\Environment /v UserInitMprLogonScript /t REG_SZ /d \"#{script_path}\" /f"
+    }
+  ]
+}

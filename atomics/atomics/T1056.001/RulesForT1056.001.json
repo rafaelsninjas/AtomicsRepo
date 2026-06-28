@@ -1,0 +1,50 @@
+[
+  {
+    "GUID": "d9b633ca-8efb-45e6-b838-70f595c6ae26",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-Keystrokes\" and ProcessCommandLine has \"-LogPath\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FileName endswith \"key.log\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-Keystrokes\" and action_process_image_command_line contains \"-LogPath\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-Keystrokes*\" CommandLine=\"*-LogPath*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9c6bdb34-a89f-4b90-acb1-5970614c711b",
+    "Defender": "DeviceFileEvents | where (FolderPath endswith \"/etc/pam.d/password-auth\" or FolderPath endswith \"/etc/pam.d/system-auth\") | where ActionType in (\"FileModified\",\"FileCreated\") | project Timestamp, DeviceName, AccountName, FolderPath, ActionType, InitiatingProcessCommandLine | union (DeviceProcessEvents | where ProcessCommandLine has \"pam_tty_audit.so\" and ProcessCommandLine has_any (\"enable=*\", \"log_password\"))",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path in (\"/etc/pam.d/password-auth\", \"/etc/pam.d/system-auth\") and event_sub_type in (ENUM.FILE_CREATE_NEW, ENUM.FILE_OPEN_MODIFIED) | fields agent_hostname, actor_effective_username, action_file_path, actor_process_command_line | filter actor_process_command_line contains \"pam_tty_audit.so\" or actor_process_command_line contains \"log_password\"",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") (path=\"/etc/pam.d/password-auth\" OR path=\"/etc/pam.d/system-auth\") (CommandLine=\"*pam_tty_audit.so*\" OR CommandLine=\"*log_password*\") | table _time, host, user, path, CommandLine"
+  },
+  {
+    "GUID": "0e59d59d-3265-4d35-bebd-bf5c1ec40db5",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"PROMPT_COMMAND\" and ProcessCommandLine has \"history -a\" and ProcessCommandLine has \"logger\" and ProcessCommandLine has \".bash_history\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"PROMPT_COMMAND\" and action_process_image_command_line contains \"history -a\" and action_process_image_command_line contains \"logger\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*PROMPT_COMMAND*\" CommandLine=\"*history -a*\" CommandLine=\"*logger*\" CommandLine=\"*.bash_history*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "b04284dc-3bd9-4840-8d21-61b8d31c99f2",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"PS2\" and ProcessCommandLine has \"logger\" and ProcessCommandLine has \".sh_history\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"logger\" and action_process_image_command_line contains \"-t\" and action_process_image_command_line contains \".sh_history\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*logger*\" CommandLine=\"*-t*\" CommandLine=\"*.sh_history*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "7f85a946-a0ea-48aa-b6ac-8ff539278258",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"trap\" and ProcessCommandLine has \"BASH_COMMAND\" and ProcessCommandLine has \"DEBUG\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FolderPath has \".keyboard.log\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"trap\" and action_process_image_command_line contains \"BASH_COMMAND\" and action_process_image_command_line contains \"DEBUG\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*trap*\" CommandLine=\"*BASH_COMMAND*\" CommandLine=\"*DEBUG*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "81d7d2ad-d644-4b6a-bea7-28ffe43becca",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"pam_tty_audit.so\" and ProcessCommandLine has \"log_passwd\" and ProcessCommandLine has \"/etc/pam.d/sshd\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName in~ (\"systemctl\") and ProcessCommandLine has_any (\"restart sshd\", \"restart auditd\"))",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter (action_process_image_command_line contains \"pam_tty_audit.so\" and action_process_image_command_line contains \"log_passwd\" and action_process_image_command_line contains \"/etc/pam.d/sshd\") or (action_process_image_name = \"systemctl\" and (action_process_image_command_line contains \"restart sshd\" or action_process_image_command_line contains \"restart auditd\")) | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") (CommandLine=\"*pam_tty_audit.so*\" CommandLine=\"*log_passwd*\" CommandLine=\"*/etc/pam.d/sshd*\") OR (CommandLine=\"*systemctl restart sshd*\" OR CommandLine=\"*systemctl restart auditd*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a668edb9-334e-48eb-8c2e-5413a40867af",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"auditctl\" and ProcessCommandLine has \"-a always,exit\" and ProcessCommandLine has \"-S execve\" and ProcessCommandLine has \"-k CMDS\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"ausearch\" and ProcessCommandLine has \"-i --start now\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter (action_process_image_name = \"auditctl\" and action_process_image_command_line contains \"-S execve\" and action_process_image_command_line contains \"-k CMDS\") or (action_process_image_name = \"ausearch\" and action_process_image_command_line contains \"--start now\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") (CommandLine=\"*auditctl*-a always,exit*-S execve*-k CMDS*\" OR CommandLine=\"*ausearch*-i --start now*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "aee3a097-4c5c-4fff-bbd3-0a705867ae29",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"swift\" and ProcessCommandLine has \"MacOSKeylogger.swift\" and ProcessCommandLine has \"-keylog\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_name = \"swift\" and action_process_image_command_line contains \"MacOSKeylogger.swift\" and action_process_image_command_line contains \"-keylog\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery_result\" OR sourcetype=\"macos_unified_log\" CommandLine=\"*swift*\" CommandLine=\"*MacOSKeylogger.swift*\" CommandLine=\"*-keylog*\" | table _time, host, user, CommandLine"
+  }
+]

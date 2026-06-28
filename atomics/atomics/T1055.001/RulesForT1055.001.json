@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "74496461-11a1-4982-b439-4d87a550d254",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"mavinject.exe\" and ProcessCommandLine has \"/INJECTRUNNING\" and ProcessCommandLine has \"T1055.001.dll\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FileName =~ \"T1055.001.dll\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"mavinject.exe\" | filter action_process_image_command_line contains \"/INJECTRUNNING\" and action_process_image_command_line contains \"T1055.001.dll\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\mavinject.exe\" CommandLine=\"*INJECTRUNNING*\" CommandLine=\"*T1055.001.dll*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "8b56f787-73d9-4f1d-87e8-d07e89cbc7f5",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"downloadstring\", \"Get-UsoClientDLLSystem\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceNetworkEvents | where RemoteUrl has \"S3cur3Th1sSh1t/Get-System-Techniques\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"downloadstring\" and action_process_image_command_line contains \"Get-UsoClientDLLSystem\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*downloadstring*\" CommandLine=\"*Get-UsoClientDLLSystem*\" | table _time, host, User, CommandLine"
+  }
+]

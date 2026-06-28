@@ -1,0 +1,68 @@
+[
+  {
+    "GUID": "f8aab3dd-5990-4bf8-b8ab-2226c951696f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cat\" | where ProcessCommandLine has \"/etc/passwd\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cat\" | filter action_process_image_command_line contains \"/etc/passwd\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"*cat /etc/passwd*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "fed9be70-0186-4bde-9f8a-20945f9370c2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sudo\" or FileName =~ \"cat\" | where ProcessCommandLine has_any (\"/etc/sudoers\", \"/usr/local/etc/sudoers\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"/etc/sudoers\" or action_process_image_command_line contains \"/usr/local/etc/sudoers\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\") (CommandLine=\"*sudo cat /etc/sudoers*\" OR CommandLine=\"*sudo cat /usr/local/etc/sudoers*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "c955a599-3653-4fe5-b631-f11c00eb0397",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"grep\" | where ProcessCommandLine has \"/etc/passwd\" and ProcessCommandLine has_any (\"x:0:\", \"*:0:\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"grep\" | filter action_process_image_command_line contains \"/etc/passwd\" and (action_process_image_command_line contains \"x:0:\" or action_process_image_command_line contains \":0:\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"*grep*x:0:*passwd*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "7e46c7a5-0142-45be-a858-1a3ecb4fd3cb",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"lsof\" | where ProcessCommandLine has \"-u\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"lsof\" | filter action_process_image_command_line contains \"-u\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\") CommandLine=\"*lsof -u*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "0f0b6a29-08c3-44ad-a30b-47fd996b2110",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"lastlog\", \"lastlogin\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"lastlog\", \"lastlogin\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" (CommandLine=\"*lastlog*\" OR CommandLine=\"*lastlogin*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "e6f36545-dc1e-47f0-9f48-7f730f54a02e",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"groups\", \"id\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"groups\", \"id\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\") (CommandLine=\"groups\" OR CommandLine=\"id\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "319e9f6c-7a9e-432e-8c62-9385c803b6f2",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"dscl\", \"dscacheutil\") | where ProcessCommandLine has_any (\"list /Groups\", \"list /Users\", \"-q group\", \"-q user\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"dscl\", \"dscacheutil\") | filter action_process_image_command_line contains \"/Groups\" or action_process_image_command_line contains \"/Users\" or action_process_image_command_line contains \"-q group\" or action_process_image_command_line contains \"-q user\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"macos:unifiedlog\" (CommandLine=\"*dscl . list*\" OR CommandLine=\"*dscacheutil -q group*\" OR CommandLine=\"*dscacheutil -q user*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "80887bec-5a9b-4efc-a81d-f83eb2eb32ab",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"net.exe\", \"cmdkey.exe\", \"cmd.exe\") | where ProcessCommandLine has_any (\"net user\", \"net localgroup\", \"cmdkey.exe /list\", \"dir c:\\\\Users\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"net.exe\", \"cmdkey.exe\", \"cmd.exe\") | filter action_process_image_command_line contains \"net user\" or action_process_image_command_line contains \"net localgroup\" or action_process_image_command_line contains \"cmdkey.exe /list\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\net.exe\" OR Image=\"*\\\\cmdkey.exe\") (CommandLine=\"*net user*\" OR CommandLine=\"*net localgroup*\" OR CommandLine=\"*cmdkey.exe /list*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ae4b6361-b5f8-46cb-a3f9-9cf108ccfe7b",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\", \"net.exe\", \"cmdkey.exe\") | where ProcessCommandLine has_any (\"get-localuser\", \"get-localgroupmember\", \"get-localgroup\", \"net user\", \"net localgroup\", \"cmdkey.exe /list\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"get-localuser\" or action_process_image_command_line contains \"get-localgroupmember\" or action_process_image_command_line contains \"get-localgroup\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") (CommandLine=\"*get-localuser*\" OR CommandLine=\"*get-localgroupmember*\" OR CommandLine=\"*get-localgroup*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a138085e-bfe5-46ba-a242-74a6fb884af3",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"query.exe\" | where ProcessCommandLine has \"user\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"query.exe\" | filter action_process_image_command_line contains \"user\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\query.exe\" CommandLine=\"*query user*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9762ac6e-aa60-4449-a2f0-cbbd0e1fd22c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"plink.exe\" | where ProcessCommandLine has \"esxcli system account list\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"plink.exe\" | filter action_process_image_command_line contains \"esxcli system account list\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\plink.exe\" CommandLine=\"*esxcli system account list*\" | table _time, host, User, CommandLine"
+  }
+]

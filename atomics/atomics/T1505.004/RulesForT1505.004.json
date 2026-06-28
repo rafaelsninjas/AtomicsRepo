@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "53adbdfa-8200-490c-871c-d3b1ab3324b2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"appcmd.exe\" and ProcessCommandLine has \"install module\" and ProcessCommandLine has \"/name:\" and ProcessCommandLine has \"/image:\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"appcmd.exe\" | filter action_process_image_command_line contains \"install module\" and action_process_image_command_line contains \"/image:\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\appcmd.exe\" CommandLine=\"*install module*\" CommandLine=\"*/image:*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "cc3381fb-4bd0-405c-a8e4-6cacfac3b06c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-WebGlobalModule\" and ProcessCommandLine has \"-Image\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-WebGlobalModule\" and action_process_image_command_line contains \"-Image\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*New-WebGlobalModule*\" CommandLine=\"*-Image*\" | table _time, host, User, CommandLine"
+  }
+]

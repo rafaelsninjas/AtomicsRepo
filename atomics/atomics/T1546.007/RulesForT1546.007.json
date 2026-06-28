@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "3244697d-5a3a-4dfc-941c-550f69f91a4d",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"netsh.exe\" | where ProcessCommandLine has \"add helper\" and ProcessCommandLine has \"NetshHelper.dll\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceRegistryEvents | where RegistryKey has @\"SOFTWARE\\Microsoft\\Netsh\" | project Timestamp, DeviceName, AccountName, RegistryKey, RegistryValueName, RegistryValueData)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"netsh.exe\" | filter action_process_image_command_line contains \"add helper\" and action_process_image_command_line contains \"NetshHelper.dll\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\netsh.exe\" CommandLine=\"*add helper*\" CommandLine=\"*NetshHelper.dll*\" | table _time, host, User, CommandLine"
+  }
+]

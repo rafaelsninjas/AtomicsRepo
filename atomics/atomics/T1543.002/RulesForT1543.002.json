@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "d9e4f24f-aa67-4c6e-bcbf-85622b697a7c",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/etc/systemd/system/\" and FileName has \"art-systemd-service.service\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"systemctl\" and ProcessCommandLine has_any (\"enable art-systemd-service.service\", \"start art-systemd-service.service\", \"daemon-reload\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath=ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.PROCESS) | filter (action_file_path contains \"/etc/systemd/system/\" and action_file_name = \"art-systemd-service.service\") or (action_process_image_name = \"systemctl\" and action_process_image_command_line contains \"art-systemd-service.service\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" ((CommandLine=\"*echo*\" CommandLine=\"*/etc/systemd/system/art-systemd-service.service*\") OR (process_name=\"systemctl\" CommandLine=\"*art-systemd-service.service*\")) | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "760fe8d2-79d9-494f-905e-a239a3df86f6",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/usr/local/etc/rc.d/\" and FileName has \"art-test\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"service\" and ProcessCommandLine has \"art-test\" and ProcessCommandLine has_any (\"enable\", \"start\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath=ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.PROCESS) | filter (action_file_path contains \"/usr/local/etc/rc.d/\" and action_file_name = \"art-test\") or (action_process_image_name = \"service\" and action_process_image_command_line contains \"art-test\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" ((CommandLine=\"*/usr/local/etc/rc.d/art-test*\") OR (process_name=\"service\" CommandLine=\"*art-test*\")) | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "c35ac4a8-19de-43af-b9f8-755da7e89c89",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/etc/init.d/T1543.002\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessFileName | union (DeviceProcessEvents | where ProcessCommandLine has \"T1543.002\" and ProcessCommandLine has_any (\"update-rc.d\", \"chkconfig\", \"systemctl enable\", \"systemctl start\", \"systemctl restart\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath=ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.PROCESS) | filter (action_file_path = \"/etc/init.d/T1543.002\") or (action_process_image_command_line contains \"T1543.002\" and (action_process_image_command_line contains \"update-rc.d\" or action_process_image_command_line contains \"chkconfig\" or action_process_image_command_line contains \"systemctl\")) | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" (CommandLine=\"*/etc/init.d/T1543.002*\" OR (CommandLine=\"*T1543.002*\" (CommandLine=\"*update-rc.d*\" OR CommandLine=\"*chkconfig*\" OR CommandLine=\"*systemctl*\"))) | table _time, host, user, CommandLine"
+  }
+]

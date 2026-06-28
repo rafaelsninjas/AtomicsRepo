@@ -1,0 +1,13 @@
+{
+  "ID": "T1016.002",
+  "Title": "System Network Configuration Discovery: Wi-Fi Discovery",
+  "Description": "This technique enumerates Wi-Fi networks and credentials configured on a system.",
+  "atomic_tests": [
+    {
+      "title": "Enumerate Stored Wi-Fi Profiles And Passwords via netsh",
+      "auto_generated_guid": "53cf1903-0fa7-4177-ab14-f358ae809eec",
+      "description": "Uses netsh to display previously connected Wi-Fi network profiles along with their stored passwords.",
+      "command": "netsh wlan show profile * key=clear"
+    }
+  ]
+}

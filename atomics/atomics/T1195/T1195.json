@@ -1,0 +1,13 @@
+{
+  "ID": "T1195",
+  "Title": "Supply Chain Compromise",
+  "Description": "Adversaries compromise software supply chains to insert malicious payloads or backdoors that achieve persistence and execution on downstream victim systems.",
+  "atomic_tests": [
+    {
+      "title": "Octopus Scanner Malware Open Source Supply Chain",
+      "auto_generated_guid": "82a9f001-94c5-495e-9ed5-f530dbded5e2",
+      "description": "Copies a simulated RAT dropper payload into the Microsoft directory and creates a scheduled task to execute it every minute.",
+      "command": "copy %temp%\\ExplorerSync.db %temp%\\..\\Microsoft\\ExplorerSync.db\nschtasks /create /tn ExplorerSync /tr \"javaw -jar %temp%\\..\\Microsoft\\ExplorerSync.db\" /sc MINUTE /f\n"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "d8d13303-159e-4f33-89f4-9f07812d016f",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-SmbMapping\" and ProcessCommandLine has \"QUIC\" and ProcessCommandLine has \"SkipCertificateCheck\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-SmbMapping\" and action_process_image_command_line contains \"TransportType QUIC\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*New-SmbMapping*\" CommandLine=\"*QUIC*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "183235ca-8e6c-422c-88c2-3aa28c4825d9",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"net.exe\", \"powershell.exe\") | where ProcessCommandLine has \"NET USE\" and ProcessCommandLine has \"/TRANSPORT:QUIC\" and ProcessCommandLine has \"/SKIPCERTCHECK\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"net.exe\", \"powershell.exe\") | filter action_process_image_command_line contains \"NET USE\" and action_process_image_command_line contains \"TRANSPORT:QUIC\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\net.exe\" OR Image=\"*\\\\powershell.exe\") CommandLine=\"*NET USE*\" CommandLine=\"*TRANSPORT:QUIC*\" | table _time, host, User, CommandLine"
+  }
+]

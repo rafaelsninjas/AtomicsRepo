@@ -1,0 +1,13 @@
+{
+  "ID": "T1651",
+  "Title": "Cloud Administration Command",
+  "Description": "Adversaries abuse cloud management services, such as AWS Systems Manager Run Command, to execute commands on cloud instances for remote command and control.",
+  "atomic_tests": [
+    {
+      "title": "AWS Run Command (and Control)",
+      "auto_generated_guid": "a3cc9c95-c160-4b86-af6f-84fba87bfd30",
+      "description": "Deploys infrastructure via Terraform and uses AWS Systems Manager Run Command to execute commands on EC2 instances.",
+      "command": "Import-Module \"PathToAtomicsFolder/T1651/src/T1651-1/AWSSSMAttack.ps1\" -Force\n$access_key = \"#{access_key}\"\n$secret_key = \"#{secret_key}\"\n$session_token = \"#{session_token}\"\n$aws_profile = \"#{profile}\"\n$region = \"#{region}\"\nSet-AWSAuthentication -AccessKey $access_key -SecretKey $secret_key -SessionToken $session_token -AWSProfile $aws_profile -AWSRegion $region\nInvoke-Terraform -TerraformCommand init -TerraformDirectory \"PathToAtomicsFolder/T1651/src/T1651-1\"\nInvoke-Terraform -TerraformCommand apply -TerraformDirectory \"PathToAtomicsFolder/T1651/src/T1651-1\" -TerraformVariables @(\"profile=T1651-1\", \"region=$region\")\nInvoke-SSMAttack -AWSProfile \"T1651-1\" -TerraformDirectory \"PathToAtomicsFolder/T1651/src/T1651-1\"\nInvoke-Terraform -TerraformCommand destroy -TerraformDirectory \"PathToAtomicsFolder/T1651/src/T1651-1\" -TerraformVariables @(\"profile=T1651-1\", \"region=$region\")\n"
+    }
+  ]
+}

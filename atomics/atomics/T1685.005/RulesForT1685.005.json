@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "e6abb60e-26b8-41da-8aae-0c35174b0967",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wevtutil.exe\" | where ProcessCommandLine matches regex @\"(?i)\\bcl\\b\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wevtutil.exe\" | filter action_process_image_command_line contains \"cl \" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wevtutil.exe\" CommandLine=\"*cl *\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b13e9306-3351-4b4b-a6e8-477358b0b498",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Get-EventLog\", \"Clear-EventLog\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-EventLog\" and action_process_image_command_line contains \"Clear-EventLog\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-EventLog*\" CommandLine=\"*Clear-EventLog*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "1b682d84-f075-4f93-9a89-8a8de19ffd6e",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Invoke-Maldoc\", \"ClearLogs\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where InitiatingProcessFileName =~ \"winword.exe\" and FileName in~ (\"wmic.exe\",\"powershell.exe\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_command_line contains \"Invoke-Maldoc\" and action_process_image_command_line contains \"ClearLogs\" or causality_actor_process_image_name = \"winword.exe\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (ParentImage=\"*\\\\winword.exe\" OR (CommandLine=\"*Invoke-Maldoc*\" CommandLine=\"*ClearLogs*\")) | table _time, host, User, Image, ParentImage, CommandLine"
+  }
+]

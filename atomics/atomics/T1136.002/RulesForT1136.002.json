@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "fcec2963-9951-4173-9bfa-98d8b7834e62",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" | where ProcessCommandLine has_all (\"/add\", \"/domain\") and (ProcessCommandLine has \"user\" or ProcessCommandLine has_all (\"group\", \"Domain Admins\")) | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"/add\" and action_process_image_command_line contains \"/domain\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*/add*\" CommandLine=\"*/domain*\" (CommandLine=\"*Domain Admins*\" OR CommandLine=\"*user*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "dc7726d2-8ccb-4cc6-af22-0d5afb53a548",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" | where ProcessCommandLine has_all (\"/add\", \"/domain\") and ProcessCommandLine has \"ANONYMOUS\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"/add\" and action_process_image_command_line contains \"ANONYMOUS\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*/add*\" CommandLine=\"*ANONYMOUS*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5a3497a4-1568-4663-b12a-d4a5ed70c7d7",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"System.DirectoryServices.AccountManagement\", \"UserPrincipal\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"AccountManagement\" and action_process_image_command_line contains \"UserPrincipal\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*AccountManagement*\" CommandLine=\"*UserPrincipal*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "562aa072-524e-459a-ba2b-91f1afccf5ab",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ldapadd\" | where ProcessCommandLine has_all (\"-f\", \"tempadmin.ldif\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"ldapadd\" and action_process_image_command_line contains \"tempadmin.ldif\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" comm=ldapadd CommandLine=\"*tempadmin.ldif*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "8c992cb3-a46e-4fd5-b005-b1bab185af31",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ldapadd\" | where ProcessCommandLine has_all (\"-f\", \"tempadmin.ldif\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"ldapadd\" and action_process_image_command_line contains \"tempadmin.ldif\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" comm=ldapadd CommandLine=\"*tempadmin.ldif*\" | table _time, host, user, CommandLine"
+  }
+]

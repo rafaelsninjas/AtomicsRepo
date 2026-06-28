@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "9d5f89dc-c3a5-4f8a-a4fc-a6ed02e7cb5a",
+    "Defender": "DeviceRegistryEvents | where (RegistryKey has @\"HKEY_CURRENT_USER\\Software\\Classes\\CLSID\\{09108e71-974c-4010-89cb-acf471ae9e2c}\\InprocServer32\") or (RegistryKey has @\"HKEY_CURRENT_USER\\Environment\" and RegistryValueName in (\"COR_ENABLE_PROFILING\", \"COR_PROFILER\", \"COR_PROFILER_PATH\")) | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData | union (DeviceProcessEvents | where ProcessCommandLine has \"EVENTVWR.MSC\" or (FileName =~ \"mmc.exe\" and ProcessCommandLine has \"eventvwr\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, ProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter (event_type = ENUM.REGISTRY and (action_registry_key_name contains \"CLSID\\\\{09108e71-974c-4010-89cb-acf471ae9e2c}\" or (action_registry_key_name contains \"HKEY_CURRENT_USER\\\\Environment\" and action_registry_value_name in (\"COR_ENABLE_PROFILING\", \"COR_PROFILER\", \"COR_PROFILER_PATH\")))) or (event_type = ENUM.PROCESS and action_process_image_command_line contains \"EVENTVWR.MSC\") | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name, action_registry_data, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=13 (TargetObject=\"*CLSID\\\\{09108e71-974c-4010-89cb-acf471ae9e2c}*\" OR TargetObject=\"*\\\\Environment\\\\COR_ENABLE_PROFILING\" OR TargetObject=\"*\\\\Environment\\\\COR_PROFILER\" OR TargetObject=\"*\\\\Environment\\\\COR_PROFILER_PATH\")) OR (EventCode=1 CommandLine=\"*EVENTVWR.MSC*\") | table _time, host, User, TargetObject, Details, CommandLine"
+  },
+  {
+    "GUID": "f373b482-48c8-4ce4-85ed-d40c8b3f7310",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment\" and RegistryValueName in (\"COR_ENABLE_PROFILING\", \"COR_PROFILER\", \"COR_PROFILER_PATH\") | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"SYSTEM\\\\CurrentControlSet\\\\Control\\\\Session Manager\\\\Environment\" and action_registry_value_name in (\"COR_ENABLE_PROFILING\", \"COR_PROFILER\", \"COR_PROFILER_PATH\") | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 (TargetObject=\"*\\\\Session Manager\\\\Environment\\\\COR_ENABLE_PROFILING\" OR TargetObject=\"*\\\\Session Manager\\\\Environment\\\\COR_PROFILER\" OR TargetObject=\"*\\\\Session Manager\\\\Environment\\\\COR_PROFILER_PATH\") | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "79d57242-bbef-41db-b301-9d01d9f6e817",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") and ProcessCommandLine has_all (\"COR_ENABLE_PROFILING\", \"COR_PROFILER\") and ProcessCommandLine has \"COR_PROFILER_PATH\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") and action_process_image_command_line contains \"COR_ENABLE_PROFILING\" and action_process_image_command_line contains \"COR_PROFILER\" and action_process_image_command_line contains \"COR_PROFILER_PATH\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*COR_ENABLE_PROFILING*\" CommandLine=\"*COR_PROFILER*\" CommandLine=\"*COR_PROFILER_PATH*\" | table _time, host, User, Image, CommandLine"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "ID": "T1546.013",
+  "Title": "Event Triggered Execution: PowerShell Profile",
+  "Description": "This technique establishes persistence by inserting malicious commands into a user's PowerShell profile script so they execute automatically whenever a new PowerShell session is started.",
+  "atomic_tests": [
+    {
+      "title": "Append malicious start-process cmdlet",
+      "auto_generated_guid": "090e5aa5-32b6-473b-a49b-21e843a56896",
+      "description": "Appends a Start-Process cmdlet launching a target executable to the current user's PowerShell profile so it runs on every new PowerShell session.",
+      "command": "Add-Content #{ps_profile} -Value \"\"\nAdd-Content #{ps_profile} -Value \"Start-Process #{exe_path}\"\npowershell -Command exit\n"
+    }
+  ]
+}

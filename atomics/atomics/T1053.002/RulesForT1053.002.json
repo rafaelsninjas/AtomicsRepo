@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "4a6c0dc4-0f2a-4203-9298-a5a9bdc21ed8",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"at.exe\" | where ProcessCommandLine has \"13:20\" and ProcessCommandLine has \"/interactive\" and ProcessCommandLine has \"cmd\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"at.exe\" | filter action_process_image_command_line contains \"13:20\" and action_process_image_command_line contains \"/interactive\" and action_process_image_command_line contains \"cmd\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\at.exe\" CommandLine=\"*13:20*\" CommandLine=\"*/interactive*\" CommandLine=\"*cmd*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7266d898-ac82-4ec0-97c7-436075d0d08e",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"at\" | where ProcessCommandLine has \"echo\" and ProcessCommandLine has \"Hello from Atomic Red Team\" and ProcessCommandLine has \"at now + 1 minute\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"at\" | filter action_process_image_command_line contains \"Hello from Atomic Red Team\" and action_process_image_command_line contains \"now + 1 minute\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*at now + 1 minute*\" CommandLine=\"*Hello from Atomic Red Team*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "9ddf2e5e-7e2c-46c2-9940-3c2ff29c7213",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"kubectl\" | where ProcessCommandLine has \"atomic-at-schedule\" and ProcessCommandLine has \"apt-get install -y at\" and ProcessCommandLine has \"atd\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"kubectl\" | filter action_process_image_command_line contains \"atomic-at-schedule\" and action_process_image_command_line contains \"apt-get install -y at\" and action_process_image_command_line contains \"atd\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"kube:*\") CommandLine=\"*kubectl run*\" CommandLine=\"*atomic-at-schedule*\" CommandLine=\"*apt-get install -y at*\" CommandLine=\"*atd*\" | table _time, host, user, CommandLine"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "1e40bb1d-195e-401e-a86b-c192f55e005c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-AzDomainInfo\" and ProcessCommandLine has \"Connect-AzAccount\" and ProcessCommandLine has \"-subscription\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-AzDomainInfo\" and action_process_image_command_line contains \"Connect-AzAccount\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-AzDomainInfo*\" CommandLine=\"*Connect-AzAccount*\" CommandLine=\"*-subscription*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "aa8b9bcc-46fa-4a59-9237-73c7b93a980c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"AWSDiscovery.ps1\" and ProcessCommandLine has_any (\"Set-AWSAuthentication\", \"Get-AWSDiscoveryData\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"AWSDiscovery.ps1\" and (action_process_image_command_line contains \"Set-AWSAuthentication\" or action_process_image_command_line contains \"Get-AWSDiscoveryData\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*AWSDiscovery.ps1*\" (CommandLine=\"*Set-AWSAuthentication*\" OR CommandLine=\"*Get-AWSDiscoveryData*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "58f57c8f-db14-4e62-a4d3-5aaf556755d7",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"AzureDiscovery.ps1\" and ProcessCommandLine has_any (\"Set-AzureAuthentication\", \"Get-AzureDiscoveryData\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"AzureDiscovery.ps1\" and (action_process_image_command_line contains \"Set-AzureAuthentication\" or action_process_image_command_line contains \"Get-AzureDiscoveryData\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*AzureDiscovery.ps1*\" (CommandLine=\"*Set-AzureAuthentication*\" OR CommandLine=\"*Get-AzureDiscoveryData*\") | table _time, host, User, CommandLine"
+  }
+]

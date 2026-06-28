@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "940db09e-80b6-4dd0-8d4d-7764f89b47a8",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"AccessVBOM\", \"VBProject\", \"Normal.dotm\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FileName =~ \"Normal.dotm\" | project Timestamp, DeviceName, AccountName, FolderPath, FileName) | union (DeviceProcessEvents | where ProcessCommandLine has_all (\"schtasks\", \"OpenCalcTask\", \"calc.exe\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\", \"schtasks.exe\") | filter action_process_image_command_line contains \"Normal.dotm\" or (action_process_image_command_line contains \"AccessVBOM\" and action_process_image_command_line contains \"VBProject\") or action_process_image_command_line contains \"OpenCalcTask\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 (CommandLine=\"*AccessVBOM*\" CommandLine=\"*VBProject*\")) OR (EventCode=1 CommandLine=\"*OpenCalcTask*\" CommandLine=\"*schtasks*\") OR (EventCode=11 TargetFilename=\"*Normal.dotm\") | table _time, host, User, CommandLine, TargetFilename"
+  }
+]

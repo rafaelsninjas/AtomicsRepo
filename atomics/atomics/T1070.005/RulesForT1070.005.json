@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "14c38f32-6509-46d8-ab43-d53e32d2b131",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" | where ProcessCommandLine has \"use\" and ProcessCommandLine has \"c:\" or (ProcessCommandLine has \"share\" and ProcessCommandLine has \"test=\" and ProcessCommandLine has \"/REMARK\" and ProcessCommandLine has \"/CACHE:No\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter (action_process_image_command_line contains \"use c:\" and action_process_image_command_line contains \"\\\\test\\\\share\") or (action_process_image_command_line contains \"share test=\" and action_process_image_command_line contains \"/CACHE:No\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" (CommandLine=\"*use c:*\\\\\\\\test\\\\share*\" OR (CommandLine=\"*share test=*\" CommandLine=\"*/REMARK*\" CommandLine=\"*/CACHE:No*\")) | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "09210ad5-1ef2-4077-9ad3-7351e13e9222",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" | where ProcessCommandLine has \"share\" and ProcessCommandLine has \"/delete\" and ProcessCommandLine has \"\\\\test\\\\share\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"share\" and action_process_image_command_line contains \"/delete\" and action_process_image_command_line contains \"\\\\test\\\\share\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*share*\" CommandLine=\"*\\\\\\\\test\\\\share*\" CommandLine=\"*/delete*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0512d214-9512-4d22-bde7-f37e058259b3",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_any (\"Remove-SmbShare\", \"Remove-FileShare\") and ProcessCommandLine has \"-Name\" and ProcessCommandLine has \"\\\\test\\\\share\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter (action_process_image_command_line contains \"Remove-SmbShare\" or action_process_image_command_line contains \"Remove-FileShare\") and action_process_image_command_line contains \"-Name\" and action_process_image_command_line contains \"\\\\test\\\\share\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") (CommandLine=\"*Remove-SmbShare*\" OR CommandLine=\"*Remove-FileShare*\") CommandLine=\"*-Name*\" CommandLine=\"*\\\\\\\\test\\\\share*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "99c657aa-ebeb-4179-a665-69288fdd12b8",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters\" and RegistryValueName in~ (\"AutoShareServer\", \"AutoShareWks\") and RegistryValueData == \"0\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"LanmanServer\\\\Parameters\" and action_registry_value_name in (\"AutoShareServer\", \"AutoShareWks\") and action_registry_data = \"0\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*LanmanServer\\\\Parameters\\\\AutoShareServer\" OR TargetObject=\"*LanmanServer\\\\Parameters\\\\AutoShareWks\" Details=\"DWORD (0x00000000)\" | table _time, host, TargetObject, Details, Image"
+  },
+  {
+    "GUID": "4299eff5-90f1-4446-b2f3-7f4f5cfd5d62",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" | where ProcessCommandLine has \"share\" and ProcessCommandLine has \"/delete\" and ProcessCommandLine has_any (\"C$\", \"IPC$\", \"ADMIN$\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"share\" and action_process_image_command_line contains \"/delete\" and (action_process_image_command_line contains \"C$\" or action_process_image_command_line contains \"IPC$\" or action_process_image_command_line contains \"ADMIN$\") | fields agent_hostname, actor_effective_username, action_process_image_command_line, causality_actor_process_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*share*\" CommandLine=\"*/delete*\" (CommandLine=\"*C$*\" OR CommandLine=\"*IPC$*\" OR CommandLine=\"*ADMIN$*\") | table _time, host, User, CommandLine, ParentCommandLine"
+  }
+]

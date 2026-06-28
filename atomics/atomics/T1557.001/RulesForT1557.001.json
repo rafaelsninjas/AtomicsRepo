@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "deecd55f-afe0-4a62-9fba-4d1ba2deb321",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Inveigh.ps1\" or ProcessCommandLine has \"Invoke-Inveigh\" | where ProcessCommandLine has_any (\"Kevin-Robertson/Inveigh\", \"-ConsoleOutput\", \"-NBNS\", \"-MDNS\", \"-HTTPS\", \"-PROXY\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceNetworkEvents | where RemotePort in (5355, 137, 5353) and InitiatingProcessFileName in~ (\"powershell.exe\", \"pwsh.exe\") | project Timestamp, DeviceName, AccountName=InitiatingProcessAccountName, ProcessCommandLine=InitiatingProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Inveigh.ps1\" or action_process_image_command_line contains \"Invoke-Inveigh\" or (action_process_image_command_line contains \"-NBNS\" and action_process_image_command_line contains \"-MDNS\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") (CommandLine=\"*Inveigh.ps1*\" OR CommandLine=\"*Invoke-Inveigh*\" OR (CommandLine=\"*-NBNS*\" AND CommandLine=\"*-MDNS*\")) | table _time, host, User, CommandLine"
+  }
+]

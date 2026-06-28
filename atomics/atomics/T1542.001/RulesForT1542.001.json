@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "b8a49f03-e3c4-40f2-b7bb-9e8f8fdddbf1",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"\\System32\\wpbbin.exe\" and ActionType == \"FileCreated\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine | union (DeviceProcessEvents | where ProcessCommandLine has \"wpbbin.exe\" and ProcessCommandLine has \"New-Item\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath=ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine=ProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name = \"wpbbin.exe\" and action_file_path contains \"System32\" | fields agent_hostname, actor_effective_username, action_file_path, event_type",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*\\\\System32\\\\wpbbin.exe\" | table _time, host, User, TargetFilename, Image"
+  }
+]

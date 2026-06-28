@@ -1,0 +1,13 @@
+{
+  "ID": "T1546.007",
+  "Title": "Event Triggered Execution: Netsh Helper DLL",
+  "Description": "This technique persists and triggers execution by registering a malicious helper DLL with netsh.exe so the DLL's code runs every time netsh.exe is invoked.",
+  "atomic_tests": [
+    {
+      "title": "Netsh Helper DLL Registration",
+      "auto_generated_guid": "3244697d-5a3a-4dfc-941c-550f69f91a4d",
+      "description": "Registers a helper DLL with netsh.exe and then kills notepad.exe, which the helper DLL launches whenever netsh.exe runs.",
+      "command": "netsh.exe add helper \"#{helper_file}\"\ntaskkill /im notepad.exe /t /f > NUL 2>&1\n"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "cb379146-53f1-43e0-b884-7ce2c635ff5b",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cmd.exe\") | where ProcessCommandLine has \"T1119_command_prompt_collection\" and ProcessCommandLine has_any (\"dir c: /b /s .docx\", \"findstr /e .docx\", \"for /R c:\\\\\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"T1119_command_prompt_collection\" and action_process_image_command_line contains \".docx\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*T1119_command_prompt_collection*\" CommandLine=\"*.docx*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "634bd9b9-dc83-4229-b19f-7f83ba9ad313",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"T1119_powershell_collection\" and ProcessCommandLine has \"Get-ChildItem\" and ProcessCommandLine has \"*.doc\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"T1119_powershell_collection\" and action_process_image_command_line contains \"Copy-Item\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*T1119_powershell_collection*\" CommandLine=\"*Get-ChildItem*\" CommandLine=\"*Copy-Item*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c3f6d794-50dd-482f-b640-0384fbb7db26",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_any (\"T1119_1.txt\", \"T1119_2.txt\", \"T1119_3.txt\") and ProcessCommandLine has_any (\"Get-Service\", \"Get-ChildItem Env:\", \"Get-Process\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"T1119_1.txt\" or action_process_image_command_line contains \"T1119_2.txt\" or action_process_image_command_line contains \"T1119_3.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" (CommandLine=\"*Get-Service*T1119_1.txt*\" OR CommandLine=\"*Get-ChildItem Env:*T1119_2.txt*\" OR CommandLine=\"*Get-Process*T1119_3.txt*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "aa1180e2-f329-4e1e-8625-2472ec0bfaf3",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"sc.exe\", \"doskey.exe\", \"wmic.exe\", \"tree.com\", \"cmd.exe\") | where ProcessCommandLine has_any (\"sc query type=service\", \"doskey /history\", \"wmic process list\", \"tree C:\\\\AtomicRedTeam\\\\atomics\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"sc.exe\", \"doskey.exe\", \"wmic.exe\", \"tree.com\") | filter action_process_image_command_line contains \"T1119_1.txt\" or action_process_image_command_line contains \"T1119_2.txt\" or action_process_image_command_line contains \"T1119_3.txt\" or action_process_image_command_line contains \"T1119_4.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (CommandLine=\"*sc query type=service*\" OR CommandLine=\"*doskey /history*\" OR CommandLine=\"*wmic process list*\" OR CommandLine=\"*tree C:\\\\AtomicRedTeam\\\\atomics*\") | table _time, host, User, CommandLine"
+  }
+]

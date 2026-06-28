@@ -1,0 +1,25 @@
+{
+  "ID": "T1552.007",
+  "Title": "Kubernetes List Secrets",
+  "Description": "This technique covers methods adversaries use to enumerate, retrieve, or directly access Kubernetes Secrets and service account tokens stored within a cluster in order to obtain credentials or other sensitive information.",
+  "atomic_tests": [
+    {
+      "title": "List All Secrets",
+      "auto_generated_guid": "31e794c4-48fd-4a76-aca4-6587c155bc11",
+      "description": "Lists all Kubernetes secrets across every namespace in the cluster using kubectl.",
+      "command": "kubectl get secrets --all-namespaces\n"
+    },
+    {
+      "title": "ListSecrets",
+      "auto_generated_guid": "43c3a49d-d15c-45e6-b303-f6e177e44a9a",
+      "description": "Lists Kubernetes secrets within a specified namespace using kubectl.",
+      "command": "kubectl get secrets -n #{namespace}\n"
+    },
+    {
+      "title": "Cat the contents of a Kubernetes service account token file",
+      "auto_generated_guid": "788e0019-a483-45da-bcfe-96353d46820f",
+      "description": "Executes a command inside a pod to read and output the contents of its mounted Kubernetes service account token file.",
+      "command": "kubectl --context kind-atomic-cluster exec atomic-pod -- cat /run/secrets/kubernetes.io/serviceaccount/token\n"
+    }
+  ]
+}

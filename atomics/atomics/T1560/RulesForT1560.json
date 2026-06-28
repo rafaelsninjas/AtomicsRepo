@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "41410c60-614d-4b9d-b66e-b0192dd9c597",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Compress-Archive\" and ProcessCommandLine has \"-Recurse\" and ProcessCommandLine has \"-DestinationPath\" and ProcessCommandLine has \"T1560-data-ps.zip\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Compress-Archive\" and action_process_image_command_line contains \"-Recurse\" and action_process_image_command_line contains \"T1560-data-ps.zip\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Compress-Archive*\" CommandLine=\"*-Recurse*\" CommandLine=\"*T1560-data-ps.zip*\" | table _time, host, User, CommandLine"
+  }
+]

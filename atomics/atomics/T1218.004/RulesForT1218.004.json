@@ -1,0 +1,50 @@
+[
+  {
+    "GUID": "ffd9c807-d402-47d2-879d-f915cf2a3a94",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"InstallUtil.exe\", \"powershell.exe\") | where ProcessCommandLine has_all (\"InstallUtilTestHarness.ps1\", \"CheckIfInstallable\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"InstallUtil.exe\", \"powershell.exe\") | filter action_process_image_command_line contains \"InstallUtilTestHarness\" and action_process_image_command_line contains \"CheckIfInstallable\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\InstallUtil.exe\" OR Image=\"*\\\\powershell.exe\") CommandLine=\"*InstallUtilTestHarness*\" CommandLine=\"*CheckIfInstallable*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "d43a5bde-ae28-4c55-a850-3f4c80573503",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"InstallUtil.exe\", \"powershell.exe\") | where ProcessCommandLine has_all (\"InstallUtilTestHarness.ps1\", \"InstallHelper\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"InstallUtil.exe\", \"powershell.exe\") | filter action_process_image_command_line contains \"InstallUtilTestHarness\" and action_process_image_command_line contains \"InstallHelper\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\InstallUtil.exe\" OR Image=\"*\\\\powershell.exe\") CommandLine=\"*InstallUtilTestHarness*\" CommandLine=\"*InstallHelper*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9b7a7cfc-dd2e-43f5-a885-c0a3c270dd93",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"InstallUtil.exe\", \"powershell.exe\") | where ProcessCommandLine has_all (\"InstallUtilTestHarness.ps1\", \"logfile=\", \"logtoconsole=false\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"InstallUtil.exe\", \"powershell.exe\") | filter action_process_image_command_line contains \"logfile=\" and action_process_image_command_line contains \"logtoconsole=false\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\InstallUtil.exe\" OR Image=\"*\\\\powershell.exe\") CommandLine=\"*logfile=*\" CommandLine=\"*logtoconsole=false*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9f9968a6-601a-46ca-b7b7-6d4fe0f98f0b",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"InstallUtil.exe\", \"powershell.exe\") | where ProcessCommandLine has_all (\"installtype=notransaction\", \"action=install\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"InstallUtil.exe\", \"powershell.exe\") | filter action_process_image_command_line contains \"installtype=notransaction\" and action_process_image_command_line contains \"action=install\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\InstallUtil.exe\" OR Image=\"*\\\\powershell.exe\") CommandLine=\"*installtype=notransaction*\" CommandLine=\"*action=install*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "34428cfa-8e38-41e5-aff4-9e1f8f3a7b4b",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"InstallUtil.exe\", \"powershell.exe\") | where ProcessCommandLine has_all (\"logtoconsole=false\", \"/U\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"InstallUtil.exe\", \"powershell.exe\") | filter action_process_image_command_line contains \"logtoconsole=false\" and action_process_image_command_line contains \"/U\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\InstallUtil.exe\" OR Image=\"*\\\\powershell.exe\") CommandLine=\"*logtoconsole=false*\" CommandLine=\"*/U*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "06d9deba-f732-48a8-af8e-bdd6e4d98c1d",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"InstallUtil.exe\", \"powershell.exe\") | where ProcessCommandLine has_all (\"installtype=notransaction\", \"action=uninstall\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"InstallUtil.exe\", \"powershell.exe\") | filter action_process_image_command_line contains \"installtype=notransaction\" and action_process_image_command_line contains \"action=uninstall\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\InstallUtil.exe\" OR Image=\"*\\\\powershell.exe\") CommandLine=\"*installtype=notransaction*\" CommandLine=\"*action=uninstall*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5a683850-1145-4326-a0e5-e91ced3c6022",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"InstallUtil.exe\", \"powershell.exe\") | where ProcessCommandLine has \"InstallUtilTestHarness.ps1\" and ProcessCommandLine has \"/?\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"InstallUtil.exe\", \"powershell.exe\") | filter action_process_image_command_line contains \"InstallUtilTestHarness\" and action_process_image_command_line contains \"/?\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\InstallUtil.exe\" OR Image=\"*\\\\powershell.exe\") CommandLine=\"*InstallUtilTestHarness*\" CommandLine=\"*/?*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "559e6d06-bb42-4307-bff7-3b95a8254bad",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"System32\\\\Tasks\" and FileName =~ \"notepad.exe\" | where ProcessCommandLine has \"readme.txt\" | project Timestamp, DeviceName, AccountName, FolderPath, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_path contains \"System32\\\\Tasks\" and action_process_image_name = \"notepad.exe\" | filter action_process_image_command_line contains \"readme.txt\" | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\System32\\\\Tasks\\\\notepad.exe\" CommandLine=\"*readme.txt*\" | table _time, host, User, Image, CommandLine"
+  }
+]

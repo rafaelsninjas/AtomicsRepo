@@ -1,0 +1,55 @@
+{
+  "ID": "T1007",
+  "Title": "System Service Discovery",
+  "Description": "This technique enumerates services running or configured on a system to learn about its software and security configuration.",
+  "atomic_tests": [
+    {
+      "title": "System Service Discovery",
+      "auto_generated_guid": "89676ba1-b1f8-47ee-b940-2e1a113ebc71",
+      "description": "Uses tasklist and sc to identify the services running on a Windows system.",
+      "command": "tasklist.exe /svc\nsc query\nsc query state= all"
+    },
+    {
+      "title": "System Service Discovery - net.exe",
+      "auto_generated_guid": "5f864a3f-8ce9-45c0-812c-bdf7d8aeacc3",
+      "description": "Uses net.exe to enumerate started system services and writes the results to a file.",
+      "command": "net.exe start >> #{output_file}"
+    },
+    {
+      "title": "System Service Discovery - systemctl/service",
+      "auto_generated_guid": "f4b26bce-4c2c-46c0-bcc5-fce062d38bef",
+      "description": "Enumerates system services on Linux or FreeBSD using systemctl or service.",
+      "command": "if [ \"$(uname)\" = 'FreeBSD' ]; then service -e; else systemctl --type=service; fi;"
+    },
+    {
+      "title": "Get-Service Execution",
+      "auto_generated_guid": "51f17016-d8fa-4360-888a-df4bf92c4a04",
+      "description": "Executes the Get-Service PowerShell cmdlet to gather objects representing all services on the local system.",
+      "command": "powershell.exe Get-Service"
+    },
+    {
+      "title": "System Service Discovery - macOS launchctl",
+      "auto_generated_guid": "9b378962-a75e-4856-b117-2503d6dcebba",
+      "description": "Uses launchctl to enumerate daemons, background services, and persistence mechanisms on macOS.",
+      "command": "launchctl list"
+    },
+    {
+      "title": "System Service Discovery - Windows Scheduled Tasks (schtasks)",
+      "auto_generated_guid": "7cd7eaa3-9ccc-460d-96d2-c6fb13e6d58a",
+      "description": "Uses schtasks.exe to enumerate scheduled tasks configured on a Windows system.",
+      "command": "schtasks /query /fo LIST /v"
+    },
+    {
+      "title": "System Service Discovery - Services Registry Enumeration",
+      "auto_generated_guid": "d70d82bd-bb00-4837-b146-b40d025551b2",
+      "description": "Enumerates Windows services by reading the Services registry key directly instead of using Service Control Manager APIs or CLI tools.",
+      "command": "Get-ChildItem -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services' |\n  ForEach-Object {\n    $p = Get-ItemProperty -Path $_.PSPath -ErrorAction SilentlyContinue\n    [PSCustomObject]@{\n      Name        = $_.PSChildName\n      DisplayName = $p.DisplayName\n      ImagePath   = $p.ImagePath\n      StartType   = $p.Start\n    }\n  }"
+    },
+    {
+      "title": "System Service Discovery - Linux init scripts",
+      "auto_generated_guid": "8f2a5d2b-4018-46d4-8f3f-0fea53754690",
+      "description": "Enumerates system services by listing SysV init scripts and runlevel symlinks under /etc/init.d and /etc/rc*.d.",
+      "command": "echo \"[*] Listing SysV init scripts (/etc/init.d):\"\nif [ -d /etc/init.d ]; then ls -l /etc/init.d; else echo \"/etc/init.d not present on this system\"; fi\necho\necho \"[*] Listing runlevel directories (/etc/rc*.d):\"\nls -ld /etc/rc*.d 2>/dev/null || echo \"No /etc/rc*.d directories found\""
+    }
+  ]
+}

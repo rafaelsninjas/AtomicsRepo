@@ -1,0 +1,19 @@
+{
+  "ID": "T1059.007",
+  "Title": "Command and Scripting Interpreter: JavaScript",
+  "Description": "Adversaries abuse JavaScript/JScript interpreters such as cscript and wscript to execute scripts that gather system information or perform other malicious actions.",
+  "atomic_tests": [
+    {
+      "title": "JScript execution to gather local computer information via cscript",
+      "auto_generated_guid": "01d75adf-ca1b-4dd1-ac96-7c9550ad1035",
+      "description": "Executes a JScript file via cscript.exe and redirects output to a text file in the temp directory.",
+      "command": "cscript \"#{jscript}\" > %tmp%\\T1059.007.out.txt\n"
+    },
+    {
+      "title": "JScript execution to gather local computer information via wscript",
+      "auto_generated_guid": "0709945e-4fec-4c49-9faf-c3c292a74484",
+      "description": "Executes a JScript file via wscript.exe, displaying system information through message boxes.",
+      "command": "wscript \"#{jscript}\"\n"
+    }
+  ]
+}

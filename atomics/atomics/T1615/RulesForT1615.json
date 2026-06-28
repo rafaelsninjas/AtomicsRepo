@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "0976990f-53b1-4d3f-a185-6df5be429d3b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"gpresult.exe\" | where ProcessCommandLine has \"/z\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"gpresult.exe\" | filter action_process_image_command_line contains \"/z\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\gpresult.exe\" CommandLine=\"*\\/z*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "4e524c4e-0e02-49aa-8df5-93f3f7959b9f",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"IEX\", \"DownloadString\", \"powerview.ps1\", \"Get-DomainGPO\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"powerview.ps1\" and action_process_image_command_line contains \"Get-DomainGPO\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*DownloadString*powerview.ps1*\" CommandLine=\"*Get-DomainGPO*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "bc25c04b-841e-4965-855f-d1f645d7ab73",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"downloadstring\", \"WinPwn.ps1\", \"GPOAudit\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"GPOAudit\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*GPOAudit*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7230d01a-0a72-4bd5-9d7f-c6d472bc6a59",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"downloadstring\", \"WinPwn.ps1\", \"GPORemoteAccessPolicy\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"GPORemoteAccessPolicy\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*GPORemoteAccessPolicy*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "52778a8f-a10b-41a4-9eae-52ddb74072bf",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-GPO\" and ProcessCommandLine has \"-Domain\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-GPO\" and action_process_image_command_line contains \"-Domain\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-GPO*\" CommandLine=\"*-Domain*\" | table _time, host, User, CommandLine"
+  }
+]

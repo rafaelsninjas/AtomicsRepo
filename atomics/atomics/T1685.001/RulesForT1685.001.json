@@ -1,0 +1,62 @@
+[
+  {
+    "GUID": "69435dcf-c66f-4ec0-a8b1-82beb76b34db",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"inetsrv\\\\appcmd.exe\" | where ProcessCommandLine has_all (\"set config\", \"httplogging\", \"dontLog:true\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"appcmd.exe\" | filter action_process_image_command_line contains \"httplogging\" and action_process_image_command_line contains \"dontLog:true\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\appcmd.exe\" CommandLine=\"*httplogging*\" CommandLine=\"*dontLog:true*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a957fb0f-1e85-49b2-a211-413366784b1e",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Set-WebConfigurationProperty\", \"httpLogging\", \"dontLog\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-WebConfigurationProperty\" and action_process_image_command_line contains \"httpLogging\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Set-WebConfigurationProperty*\" CommandLine=\"*httpLogging*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "41ac52ba-5d5e-40c0-b267-573ed90489bd",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Invoke-Phant0m\", \"DownloadFile\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-Phant0m\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-Phant0m*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5102a3a7-e2d7-4129-9e45-f483f2e0eea8",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"auditpol.exe\" | where ProcessCommandLine has_all (\"/set\", \"/category:\") and ProcessCommandLine has \"disable\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"auditpol.exe\" | filter action_process_image_command_line contains \"/set\" and action_process_image_command_line contains \"disable\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\auditpol.exe\" CommandLine=\"*\\/set*\" CommandLine=\"*disable*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "913c0e4e-4b37-4b78-ad0b-90e7b25010f6",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"auditpol.exe\" | where ProcessCommandLine has_all (\"/clear\", \"/y\") or ProcessCommandLine has_all (\"/remove\", \"/allusers\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"auditpol.exe\" | filter action_process_image_command_line contains \"/clear\" or action_process_image_command_line contains \"/remove\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\auditpol.exe\" CommandLine=\"*\\/clear*\" OR CommandLine=\"*\\/remove*\\/allusers*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b26a3340-dad7-4360-9176-706269c74103",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wevtutil.exe\" | where ProcessCommandLine has \"sl\" and ProcessCommandLine has \"/e:false\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wevtutil.exe\" | filter action_process_image_command_line contains \"sl\" and action_process_image_command_line contains \"/e:false\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wevtutil.exe\" CommandLine=\"*sl*\" CommandLine=\"*\\/e:false*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "3ddf3d03-f5d6-462a-ad76-2c5ff7b6d741",
+    "Defender": "DeviceProcessEvents | where FileName has \"Phant0m.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"Phant0m.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_process_image_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\Phant0m.exe\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "8e81d090-0cd6-4d46-863c-eec11311298f",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"WINEVT\\\\Channels\" | where RegistryValueName =~ \"ChannelAccess\" | project Timestamp, DeviceName, AccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"WINEVT\\\\Channels\" and action_registry_value_name = \"ChannelAccess\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*WINEVT\\\\Channels*ChannelAccess*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "85e6eff8-3ed4-4e03-ae50-aa6a404898a5",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"EventLog\\\\Setup\" | where RegistryValueName =~ \"ChannelAccess\" | project Timestamp, DeviceName, AccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"EventLog\\\\Setup\" and action_registry_value_name = \"ChannelAccess\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*EventLog\\\\Setup*ChannelAccess*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "a0cb81f8-44d0-4ac4-a8f3-c5c7f43a12c1",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Services\\\\EventLog\" | where RegistryValueName =~ \"CustomSD\" | project Timestamp, DeviceName, AccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Services\\\\EventLog\" and action_registry_value_name = \"CustomSD\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Services\\\\EventLog*CustomSD*\" | table _time, host, User, TargetObject, Details"
+  }
+]

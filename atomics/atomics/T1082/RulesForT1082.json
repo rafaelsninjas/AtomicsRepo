@@ -1,0 +1,242 @@
+[
+  {
+    "GUID": "66703791-c902-4560-8770-42b8a91f7667",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"systeminfo.exe\",\"reg.exe\") | where ProcessCommandLine has \"systeminfo\" or ProcessCommandLine has_all (\"reg\", \"query\", \"CurrentControlSet\\\\Services\\\\Disk\\\\Enum\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"systeminfo.exe\" or (action_process_image_name = \"reg.exe\" and action_process_image_command_line contains \"CurrentControlSet\\Services\\Disk\\Enum\")) | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\systeminfo.exe\" OR (Image=\"*\\\\reg.exe\" AND CommandLine=\"*CurrentControlSet\\\\Services\\\\Disk\\\\Enum*\")) | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "edff98ec-0f73-4f63-9890-6b117092aff6",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"system_profiler\",\"ls\") | where ProcessCommandLine has \"system_profiler\" or ProcessCommandLine has_all (\"ls\", \"-al\", \"/Applications\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_name = \"system_profiler\" or (action_process_image_name = \"ls\" and action_process_image_command_line contains \"/Applications\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery:results\" OR sourcetype=\"macos_secure\" (CommandLine=\"*system_profiler*\" OR CommandLine=\"*ls -al /Applications*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "cccb070c-df86-4216-a5bc-9fb60c74e27c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"uname\",\"cat\",\"uptime\") | where ProcessCommandLine has \"uname -a\" or ProcessCommandLine has_any (\"/etc/lsb-release\", \"/etc/redhat-release\", \"/etc/issue\", \"/etc/os-release\") or ProcessCommandLine has \"uptime\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_command_line contains \"uname -a\" or action_process_image_command_line contains \"/etc/os-release\" or action_process_image_command_line contains \"/etc/lsb-release\" or action_process_image_command_line contains \"uptime\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\") (CommandLine=\"*uname -a*\" OR CommandLine=\"*/etc/os-release*\" OR CommandLine=\"*/etc/lsb-release*\" OR CommandLine=\"*uptime*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "31dad7ad-2286-4c02-ae92-274418c85fec",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has_any (\"/sys/class/dmi/id/bios_version\", \"/sys/class/dmi/id/product_name\", \"/sys/class/dmi/id/chassis_vendor\", \"dmidecode\", \"/proc/scsi/scsi\", \"/proc/ide/hd0/model\", \"lspci\", \"lscpu\") and ProcessCommandLine has_any (\"vmware\", \"vbox\", \"VirtualBox\", \"Xen\", \"Bochs\", \"QEMU\", \"qemu\", \"KVM\", \"Microsoft\", \"Droplet\", \"HVM\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"dmidecode\" or action_process_image_command_line contains \"/sys/class/dmi/id\" or action_process_image_command_line contains \"lspci\" or action_process_image_command_line contains \"lscpu\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" (CommandLine=\"*dmidecode*\" OR CommandLine=\"*bios_version*\" OR CommandLine=\"*product_name*\" OR CommandLine=\"*chassis_vendor*\" OR CommandLine=\"*lspci*\" OR CommandLine=\"*lscpu*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "8057d484-0fae-49a4-8302-4812c4f1e64e",
+    "Defender": "DeviceProcessEvents | where FileName == \"lsmod\" and ProcessCommandLine has_any (\"vboxsf\", \"vboxguest\", \"vmw_baloon\", \"vmxnet\", \"xen-vbd\", \"xen-vnif\", \"virtio_pci\", \"virtio_net\", \"hv_vmbus\", \"hv_blkvsc\", \"hv_netvsc\", \"hv_utils\", \"hv_storvsc\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"lsmod\" | filter action_process_image_command_line contains \"vbox\" or action_process_image_command_line contains \"vmw_baloon\" or action_process_image_command_line contains \"hv_vmbus\" or action_process_image_command_line contains \"virtio\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"*lsmod*\" (CommandLine=\"*vboxsf*\" OR CommandLine=\"*vmw_baloon*\" OR CommandLine=\"*hv_vmbus*\" OR CommandLine=\"*virtio_pci*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "eefe6a49-d88b-41d8-8fc2-b46822da90d3",
+    "Defender": "DeviceProcessEvents | where FileName == \"kldstat\" and ProcessCommandLine has_any (\"vmm\", \"vbox\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"kldstat\" | filter action_process_image_command_line contains \"vmm\" or action_process_image_command_line contains \"vbox\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"*kldstat*\" (CommandLine=\"*vmm*\" OR CommandLine=\"*vbox*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "85cfbf23-4a1e-4342-8792-007e004b975f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"hostname.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"hostname.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\hostname.exe\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "486e88ea-4f56-470f-9b57-3f4d73f39133",
+    "Defender": "DeviceProcessEvents | where FileName == \"hostname\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"hostname\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\") CommandLine=\"hostname\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "224b4daf-db44-404e-b6b2-f4d1f0126ef8",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has_all (\"query\", \"SOFTWARE\\\\Microsoft\\\\Cryptography\", \"MachineGuid\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" and action_process_image_command_line contains \"Cryptography\" and action_process_image_command_line contains \"MachineGuid\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*Cryptography*MachineGuid*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "69bd4abe-8759-49a6-8d21-0f15822d6370",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cscript.exe\" and ProcessCommandLine has \"griffon_recon.vbs\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cscript.exe\" and action_process_image_command_line contains \"griffon_recon.vbs\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cscript.exe\" CommandLine=\"*griffon_recon.vbs*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f400d1c0-1804-4ff8-b069-ef5ddd2adbf3",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cmd.exe\") and ProcessCommandLine matches regex @\"(?i)^\\s*set\\s*$\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" and action_process_image_command_line = \"set\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"set\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "fcbdd43f-f4ad-42d5-98f3-0218097e2720",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine matches regex @\"(?i)^\\s*env\\s*$\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_command_line = \"env\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\") CommandLine=\"env\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "327cc050-9e99-4c8e-99b5-1d15f2fb6b96",
+    "Defender": "DeviceProcessEvents | where FileName == \"csrutil\" and ProcessCommandLine has \"status\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC and action_process_image_name = \"csrutil\" and action_process_image_command_line contains \"status\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery:results\" CommandLine=\"*csrutil status*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "eea1d918-825e-47dd-acc2-814d6c58c0e1",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"WinPwn.ps1\", \"winPEAS\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" and action_process_image_command_line contains \"WinPwn\" and action_process_image_command_line contains \"winPEAS\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn*\" CommandLine=\"*winPEAS*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "3d256a2f-5e57-4003-8eb6-64d91b1da7ce",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"WinPwn.ps1\", \"itm4nprivesc\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" and action_process_image_command_line contains \"WinPwn\" and action_process_image_command_line contains \"itm4nprivesc\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn*\" CommandLine=\"*itm4nprivesc*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "345cb8e4-d2de-4011-a580-619cf5a9e2d7",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"WinPwn.ps1\", \"oldchecks\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" and action_process_image_command_line contains \"WinPwn\" and action_process_image_command_line contains \"oldchecks\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn*\" CommandLine=\"*oldchecks*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5b6f39a2-6ec7-4783-a5fd-2c54a55409ed",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"WinPwn.ps1\", \"otherchecks\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" and action_process_image_command_line contains \"WinPwn\" and action_process_image_command_line contains \"otherchecks\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn*\" CommandLine=\"*otherchecks*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7804659b-fdbf-4cf6-b06a-c03e758590e8",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"WinPwn.ps1\", \"Generalrecon\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" and action_process_image_command_line contains \"WinPwn\" and action_process_image_command_line contains \"Generalrecon\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn*\" CommandLine=\"*Generalrecon*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "3278b2f6-f733-4875-9ef4-bfed34244f0a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"WinPwn.ps1\", \"Morerecon\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" and action_process_image_command_line contains \"WinPwn\" and action_process_image_command_line contains \"Morerecon\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn*\" CommandLine=\"*Morerecon*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "dec6a0d8-bcaf-4c22-9d48-2aee59fb692b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"WinPwn.ps1\", \"RBCD-Check\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" and action_process_image_command_line contains \"WinPwn\" and action_process_image_command_line contains \"RBCD-Check\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn*\" CommandLine=\"*RBCD-Check*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "07b18a66-6304-47d2-bad0-ef421eb2e107",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"Invoke-SharpWatson\", \"Invoke-watson\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" and action_process_image_command_line contains \"Invoke-SharpWatson\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-SharpWatson*\" CommandLine=\"*Invoke-watson*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "efb79454-1101-4224-a4d0-30c9c8b29ffc",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"Invoke-SharpUp\", \"audit\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" and action_process_image_command_line contains \"Invoke-SharpUp\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-SharpUp*audit*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5c16ceb4-ba3a-43d7-b848-a13c1f216d95",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"Invoke-Seatbelt\", \"-group=all\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" and action_process_image_command_line contains \"Invoke-Seatbelt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-Seatbelt*group=all*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "26a18d3d-f8bc-486b-9a33-d6df5d78a594",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"AzureStealth\", \"Scan-AzureAdmins\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" and action_process_image_command_line contains \"AzureStealth\" and action_process_image_command_line contains \"Scan-AzureAdmins\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*AzureStealth*\" CommandLine=\"*Scan-AzureAdmins*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "034fe21c-3186-49dd-8d5d-128b35f181c7",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"lsmod\", \"kmod\", \"grep\") and ProcessCommandLine has_any (\"lsmod\", \"kmod list\", \"/proc/modules\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"lsmod\" or action_process_image_command_line contains \"kmod list\" or action_process_image_command_line contains \"/proc/modules\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" (CommandLine=\"lsmod\" OR CommandLine=\"kmod list\" OR CommandLine=\"*grep vmw /proc/modules*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "4947897f-643a-4b75-b3f5-bed6885749f6",
+    "Defender": "DeviceProcessEvents | where FileName == \"kldstat\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"kldstat\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" CommandLine=\"kldstat*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "8851b73a-3624-4bf7-8704-aa312411565c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" and ProcessCommandLine has_any (\"cpu get name\", \"MEMPHYSICAL get MaxCapacity\", \"baseboard get product\", \"bios get SMBIOSBIOSVersion\", \"win32_VideoController\", \"OS get Caption\", \"DISKDRIVE get Caption\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" | filter action_process_image_command_line contains \"cpu get name\" or action_process_image_command_line contains \"win32_VideoController\" or action_process_image_command_line contains \"DISKDRIVE get Caption\" or action_process_image_command_line contains \"OS get Caption\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" (CommandLine=\"*cpu get name*\" OR CommandLine=\"*win32_VideoController*\" OR CommandLine=\"*DISKDRIVE get Caption*\" OR CommandLine=\"*OS get Caption*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "4060ee98-01ae-4c8e-8aad-af8300519cc7",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wscript.exe\" and ProcessCommandLine has \"gatherNetworkInfo.vbs\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wscript.exe\" and action_process_image_command_line contains \"gatherNetworkInfo.vbs\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wscript.exe\" CommandLine=\"*gatherNetworkInfo.vbs*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "96be6002-9200-47db-94cb-c3e27de1cb36",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has_all (\"Control Panel\\\\International\\\\Geo\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" and action_process_image_command_line contains \"Control Panel\\International\\Geo\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*Control Panel\\\\International\\\\Geo*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f2f91612-d904-49d7-87c2-6c165d23bead",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has_all (\"HARDWARE\\\\DESCRIPTION\\\\System\") and ProcessCommandLine has_any (\"SystemBiosVersion\", \"VideoBiosVersion\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" and action_process_image_command_line contains \"HARDWARE\\DESCRIPTION\\System\" and (action_process_image_command_line contains \"SystemBiosVersion\" or action_process_image_command_line contains \"VideoBiosVersion\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*HARDWARE\\\\DESCRIPTION\\\\System*\" (CommandLine=\"*SystemBiosVersion*\" OR CommandLine=\"*VideoBiosVersion*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "2040405c-eea6-4c1c-aef3-c2acc430fac9",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"plink.exe\" and ProcessCommandLine has \"-ssh\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"plink.exe\" and action_process_image_command_line contains \"-ssh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\plink.exe\" CommandLine=\"*-ssh*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f89812e5-67d1-4f49-86fa-cbc6609ea86a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"plink.exe\" and ProcessCommandLine has \"-ssh\" and ProcessCommandLine has \"esx_darkside_discovery\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"plink.exe\" and action_process_image_command_line contains \"-ssh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\plink.exe\" CommandLine=\"*-ssh*\" CommandLine=\"*esx_darkside_discovery*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c8d40da9-31bd-47da-a497-11ea55d1ef6c",
+    "Defender": "DeviceProcessEvents | where FileName == \"sysctl\" and ProcessCommandLine has \"hw.model\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC and action_process_image_name = \"sysctl\" and action_process_image_command_line contains \"hw.model\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery:results\" CommandLine=\"*sysctl -n hw.model*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "70e13ef4-5a74-47e4-9d16-760b41b0e2db",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"Get-CimInstance\", \"Win32_OperatingSystem\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" and action_process_image_command_line contains \"Get-CimInstance\" and action_process_image_command_line contains \"Win32_OperatingSystem\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-CimInstance*Win32_OperatingSystem*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f6ecb109-df24-4303-8d85-1987dbae6160",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" and ProcessCommandLine matches regex @\"(?i)^\\s*ver\\s*$\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" and action_process_image_command_line = \"ver\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"ver\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7161b085-816a-491f-bab4-d68e974b7995",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"vssadmin.exe\" and ProcessCommandLine has_all (\"list\", \"shadows\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"vssadmin.exe\" and action_process_image_command_line contains \"list shadows\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\vssadmin.exe\" CommandLine=\"*list shadows*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ce479c1a-e8fa-42b2-812a-96b0f2f4d28a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"Get-Culture\", \"Format-List\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" and action_process_image_command_line contains \"Get-Culture\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-Culture*Format-List*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c187c9bc-4511-40b3-aa10-487b2c70b6a5",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has_all (\"gdr\", \"-PSProvider\", \"FileSystem\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" and action_process_image_command_line contains \"gdr\" and action_process_image_command_line contains \"FileSystem\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*gdr*PSProvider*FileSystem*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "be3b5fe3-a575-4fb8-83f6-ad4a68dd5ce7",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has_all (\"Windows NT\\\\CurrentVersion\", \"ProductName\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" and action_process_image_command_line contains \"Windows NT\\CurrentVersion\" and action_process_image_command_line contains \"ProductName\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*Windows NT\\\\CurrentVersion*ProductName*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "acfcd709-0013-4f1e-b9ee-bc1e7bafaaec",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has_all (\"Windows NT\\\\CurrentVersion\", \"CurrentBuildNumber\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" and action_process_image_command_line contains \"Windows NT\\CurrentVersion\" and action_process_image_command_line contains \"CurrentBuildNumber\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*Windows NT\\\\CurrentVersion*CurrentBuildNumber*\" | table _time, host, User, CommandLine"
+  }
+]

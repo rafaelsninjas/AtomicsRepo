@@ -1,0 +1,43 @@
+{
+  "ID": "T1070.008",
+  "Title": "Email Collection: Mailbox Manipulation",
+  "Description": "This technique covers methods adversaries use to copy, modify, or delete mailbox data on Windows, Linux, and macOS systems in order to collect, tamper with, or hide evidence within local mail stores.",
+  "atomic_tests": [
+    {
+      "title": "Copy and Delete Mailbox Data on Windows",
+      "auto_generated_guid": "d29f01ea-ac72-4efc-8a15-bea64b77fabf",
+      "description": "Copies the Windows mail Unistore data directory to a temporary copy folder and then deletes that copy.",
+      "command": "New-Item -Path \"C:\\Users\\$env:USERNAME\\AppData\\Local\\Comms\\Unistore\\data\\copy\" -ItemType Directory -ErrorAction Ignore\nGet-ChildItem -Path \"C:\\Users\\$env:USERNAME\\AppData\\Local\\Comms\\Unistore\\data\" -Exclude copy | ForEach-Object { Copy-Item -Path $_.FullName -Destination \"C:\\Users\\$env:USERNAME\\AppData\\Local\\Comms\\Unistore\\data\\copy\" -Recurse -Force -ErrorAction Ignore }\nRemove-Item -Path \"C:\\Users\\$env:USERNAME\\AppData\\Local\\Comms\\Unistore\\data\\copy\" -Recurse -Force -ErrorAction Ignore\n"
+    },
+    {
+      "title": "Copy and Delete Mailbox Data on Linux",
+      "auto_generated_guid": "25e2be0e-96f7-4417-bd16-a4a2500e3802",
+      "description": "Copies files from the Linux mail spool directory into a copy subfolder and then deletes the copied contents.",
+      "command": "mkdir -p /var/spool/mail/copy && for file in /var/spool/mail/*; do if [ \"$(basename \"$file\")\" != \"copy\" ]; then cp -R \"$file\" /var/spool/mail/copy/; fi; done && rm -rf /var/spool/mail/copy/*\n"
+    },
+    {
+      "title": "Copy and Delete Mailbox Data on macOS",
+      "auto_generated_guid": "3824130e-a6e4-4528-8091-3a52eeb540f6",
+      "description": "Copies the macOS Mail library contents into a copy subfolder and then deletes the copied contents.",
+      "command": "mkdir ~/Library/Mail/copy\ncp -R ~/Library/Mail/* ~/Library/Mail/copy\nrm -rf ~/Library/Mail/copy/*\n"
+    },
+    {
+      "title": "Copy and Modify Mailbox Data on Windows",
+      "auto_generated_guid": "edddff85-fee0-499d-9501-7d4d2892e79b",
+      "description": "Copies the Windows mail Unistore data directory to a copy folder and appends modified content to each copied file.",
+      "command": "New-Item -Path \"C:\\Users\\$env:USERNAME\\AppData\\Local\\Comms\\Unistore\\data\\copy\" -ItemType Directory -ErrorAction Ignore\nGet-ChildItem -Path \"C:\\Users\\$env:USERNAME\\AppData\\Local\\Comms\\Unistore\\data\" -Exclude copy | ForEach-Object { Copy-Item -Path $_.FullName -Destination \"C:\\Users\\$env:USERNAME\\AppData\\Local\\Comms\\Unistore\\data\\copy\" -Recurse -Force -ErrorAction Ignore }\nGet-ChildItem -Path \"C:\\Users\\$env:USERNAME\\AppData\\Local\\Comms\\Unistore\\data\\copy\" -File | ForEach-Object { Add-Content -Path $_.FullName -Value \"Modification for Atomic Red Test\" -ErrorAction Ignore }\n"
+    },
+    {
+      "title": "Copy and Modify Mailbox Data on Linux",
+      "auto_generated_guid": "6d99f93c-da56-49e3-b195-163090ace4f6",
+      "description": "Copies files from the Linux mail spool directory into a copy subfolder and appends modified content to each copied file.",
+      "command": "mkdir -p /var/spool/mail/copy; for file in /var/spool/mail/*; do if [ \"$(basename \"$file\")\" != \"copy\" ]; then cp -R \"$file\" /var/spool/mail/copy/; if [ -f \"/var/spool/mail/copy/$(basename \"$file\")\" ]; then echo \"Modification for Atomic Red Test\" >> \"/var/spool/mail/copy/$(basename \"$file\")\"; fi; fi; done\n"
+    },
+    {
+      "title": "Copy and Modify Mailbox Data on macOS",
+      "auto_generated_guid": "8a0b1579-5a36-483a-9cde-0236983e1665",
+      "description": "Copies the macOS Mail library contents into a copy subfolder and writes a new file with manipulated content into it.",
+      "command": "mkdir ~/Library/Mail/copy\ncp -R ~/Library/Mail/* ~/Library/Mail/copy\necho \"Manipulated data\" > ~/Library/Mail/copy/manipulated.txt\n"
+    }
+  ]
+}

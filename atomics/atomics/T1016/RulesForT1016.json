@@ -1,0 +1,56 @@
+[
+  {
+    "GUID": "970ab6a1-0157-4f3f-9a73-ec4166754b23",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"ipconfig.exe\",\"netsh.exe\",\"arp.exe\",\"nbtstat.exe\",\"net.exe\") and (ProcessCommandLine has \"/all\" or ProcessCommandLine has_all (\"interface\",\"show\",\"interface\") or ProcessCommandLine has \"-a\" or ProcessCommandLine has \"-n\" or ProcessCommandLine has \"config\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"ipconfig.exe\",\"netsh.exe\",\"arp.exe\",\"nbtstat.exe\",\"net.exe\") | filter action_process_image_command_line contains \"/all\" or action_process_image_command_line contains \"interface show interface\" or action_process_image_command_line contains \"-a\" or action_process_image_command_line contains \"-n\" or action_process_image_command_line contains \"config\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\ipconfig.exe\" OR Image=\"*\\\\netsh.exe\" OR Image=\"*\\\\arp.exe\" OR Image=\"*\\\\nbtstat.exe\" OR Image=\"*\\\\net.exe\") (CommandLine=\"*ipconfig /all*\" OR CommandLine=\"*netsh interface show interface*\" OR CommandLine=\"*arp -a*\" OR CommandLine=\"*nbtstat -n*\" OR CommandLine=\"*net config*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "038263cb-00f4-4b0a-98ae-0696c67e1752",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"netsh.exe\" and ProcessCommandLine has_all (\"advfirewall\",\"firewall\",\"show\",\"rule\",\"name=all\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"netsh.exe\" and action_process_image_command_line contains \"advfirewall firewall show rule name=all\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\netsh.exe\" CommandLine=\"*advfirewall firewall show rule name=all*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c141bbdb-7fca-4254-9fd6-f47e79447e17",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"netstat\",\"arp\",\"ifconfig\",\"ip\") and (ProcessCommandLine has \"-ant\" or ProcessCommandLine has \"-Sp tcp\" or ProcessCommandLine has \"-a\" or ProcessCommandLine has \"addr\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type in (ENUM.AGENT_OS_LINUX, ENUM.AGENT_OS_MAC) and action_process_image_name in (\"netstat\",\"arp\",\"ifconfig\",\"ip\") | filter action_process_image_command_line contains \"-ant\" or action_process_image_command_line contains \"arp -a\" or action_process_image_command_line contains \"ip addr\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"osquery:results\") (CommandLine=\"*netstat -ant*\" OR CommandLine=\"*netstat -Sp tcp*\" OR CommandLine=\"*arp -a*\" OR CommandLine=\"*ifconfig*\" OR CommandLine=\"*ip addr*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "dafaf052-5508-402d-bf77-51e0700c02e2",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"ipconfig.exe\",\"net.exe\",\"nltest.exe\") and (ProcessCommandLine has \"/all\" or ProcessCommandLine has_all (\"config\",\"workstation\") or ProcessCommandLine has_all (\"view\",\"/all\",\"/domain\") or ProcessCommandLine has \"/domain_trusts\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"ipconfig.exe\",\"net.exe\",\"nltest.exe\") | filter action_process_image_command_line contains \"ipconfig /all\" or action_process_image_command_line contains \"net config workstation\" or action_process_image_command_line contains \"net view /all /domain\" or action_process_image_command_line contains \"nltest /domain_trusts\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (CommandLine=\"*ipconfig /all*\" OR CommandLine=\"*net config workstation*\" OR CommandLine=\"*net view /all /domain*\" OR CommandLine=\"*nltest /domain_trusts*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "4b467538-f102-491d-ace7-ed487b853bf5",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") and ProcessCommandLine has_all (\"TcpClient\",\"beginConnect\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FolderPath has \"open-ports.txt\" or FolderPath has \"top-128.txt\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") and action_process_image_command_line contains \"system.Net.Sockets.TcpClient\" and action_process_image_command_line contains \"beginConnect\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*TcpClient*\" CommandLine=\"*beginConnect*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9bb45dd7-c466-4f93-83a1-be30e56033ee",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"AdFind.exe\" and ProcessCommandLine has \"objectcategory=subnet\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"AdFind.exe\" and action_process_image_command_line contains \"objectcategory=subnet\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\AdFind.exe\" CommandLine=\"*objectcategory=subnet*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "121de5c6-5818-4868-b8a7-8fd07c455c1b",
+    "Defender": "DeviceProcessEvents | where FileName has \"qakbot.bat\" or ProcessCommandLine has \"qakbot.bat\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_command_line contains \"qakbot.bat\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*qakbot.bat*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ff1d8c25-2aa4-4f18-a425-fede4a41ee88",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"defaults\",\"socketfilterfw\") and (ProcessCommandLine has \"com.apple.alf\" or ProcessCommandLine has \"getglobalstate\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC and (action_process_image_command_line contains \"com.apple.alf\" or action_process_image_command_line contains \"socketfilterfw --getglobalstate\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery:results\" OR sourcetype=\"macos:unified_log\" (CommandLine=\"*com.apple.alf*\" OR CommandLine=\"*socketfilterfw --getglobalstate*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "34557863-344a-468f-808b-a1bfb89b4fa9",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"nslookup.exe\" and ProcessCommandLine has_all (\"-querytype=ALL\", \"_ldap._tcp.dc._msdcs\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"nslookup.exe\" and action_process_image_command_line contains \"-querytype=ALL\" and action_process_image_command_line contains \"_ldap._tcp.dc._msdcs\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\nslookup.exe\" CommandLine=\"*-querytype=ALL*\" CommandLine=\"*_ldap._tcp.dc._msdcs*\" | table _time, host, User, CommandLine"
+  }
+]

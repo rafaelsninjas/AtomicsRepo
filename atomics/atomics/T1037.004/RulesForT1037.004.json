@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "97a48daa-8bca-4bc0-b1a9-c1d163e762de",
+    "Defender": "DeviceFileEvents | where FolderPath == \"/etc/rc.common\" and ActionType == \"FileModified\" | project Timestamp, DeviceName, AccountName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type = ENUM.AGENT_OS_MAC | filter action_file_path = \"/etc/rc.common\" | fields agent_hostname, actor_effective_username, action_file_path, actor_process_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery\" OR sourcetype=\"macos:unified_log\") file_path=\"/etc/rc.common\" (action=modified OR action=created) | table _time, host, user, file_path, process"
+  },
+  {
+    "GUID": "c33f3d80-5f04-419b-a13a-854d1cbdbf3a",
+    "Defender": "DeviceFileEvents | where FolderPath == \"/etc/rc.common\" | project Timestamp, DeviceName, AccountName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine | union (DeviceProcessEvents | where ProcessCommandLine has \"base64.b64decode\" and ProcessCommandLine has \"rc.common\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.PROCESS) and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_file_path = \"/etc/rc.common\" or action_process_image_command_line contains \"base64.b64decode\" | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" (file_path=\"/etc/rc.common\" OR CommandLine=\"*base64.b64decode*rc.common*\") | table _time, host, user, file_path, CommandLine"
+  },
+  {
+    "GUID": "126f71af-e1c9-405c-94ef-26a47b16c102",
+    "Defender": "DeviceFileEvents | where FolderPath == \"/etc/rc.local\" | project Timestamp, DeviceName, AccountName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine | union (DeviceProcessEvents | where ProcessCommandLine has \"base64.b64decode\" and ProcessCommandLine has \"rc.local\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.PROCESS) and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_file_path = \"/etc/rc.local\" or action_process_image_command_line contains \"base64.b64decode\" | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" (file_path=\"/etc/rc.local\" OR CommandLine=\"*base64.b64decode*rc.local*\") | table _time, host, user, file_path, CommandLine"
+  }
+]

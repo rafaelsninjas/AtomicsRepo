@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "8b87dd03-8204-478c-bac3-3959f6528de3",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ping\" and ProcessCommandLine has \"-c\" and ProcessCommandLine has \"8.8.8.8\" | where ProcessCommandLine matches regex @\"-c\\s+(2[0-9]{2}|[3-9][0-9]{2}|[1-9][0-9]{3,})\\s+8\\.8\\.8\\.8\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"ping\" | filter action_process_image_command_line contains \"-c\" and action_process_image_command_line contains \"8.8.8.8\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"macos:unifiedlog\") process_name=\"ping\" CommandLine=\"*-c*\" CommandLine=\"*8.8.8.8*\" | table _time, host, user, CommandLine"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "485ce873-2e65-4706-9c7e-ae3ab9e14213",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"PetitPotam.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath | union (DeviceNetworkEvents | where InitiatingProcessFileName =~ \"PetitPotam.exe\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"PetitPotam.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_process_image_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\PetitPotam.exe\" OR CommandLine=\"*PetitPotam*\") | table _time, host, User, CommandLine, Image"
+  },
+  {
+    "GUID": "7f06b25c-799e-40f1-89db-999c9cc84317",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-Internalmonologue\" or ProcessCommandLine has \"PowerSharpPack\" or ProcessCommandLine has \"downloadstring\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-Internalmonologue\" or action_process_image_command_line contains \"PowerSharpPack\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" (CommandLine=\"*Invoke-Internalmonologue*\" OR CommandLine=\"*PowerSharpPack*\" OR CommandLine=\"*downloadstring*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "81cfdd7f-1f41-4cc5-9845-bb5149438e37",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rpcping.exe\" | where ProcessCommandLine has \"-e\" and ProcessCommandLine has \"/a connect\" and ProcessCommandLine has \"NTLM\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rpcping.exe\" | filter action_process_image_command_line contains \"NTLM\" and action_process_image_command_line contains \"/a connect\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rpcping.exe\" CommandLine=\"*NTLM*\" CommandLine=\"*/a connect*\" | table _time, host, User, CommandLine"
+  }
+]

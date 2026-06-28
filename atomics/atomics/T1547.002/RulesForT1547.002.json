@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "be2590e8-4ac3-47ac-b4b5-945820f2fbe9",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"Windows\\System32\" and FileName =~ \"package.dll\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName, InitiatingProcessFileName | union (DeviceRegistryEvents | where RegistryKey has @\"SYSTEM\\CurrentControlSet\\Control\\Lsa\" and RegistryValueName =~ \"Authentication Packages\" and RegistryValueData has \"package.dll\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData)",
+    "Cortex": "dataset = xdr_data | filter (event_type = ENUM.FILE and action_file_name = \"package.dll\" and action_file_path contains \"System32\") or (event_type = ENUM.REGISTRY and action_registry_key_name contains \"Control\\\\Lsa\" and action_registry_value_name = \"Authentication Packages\" and action_registry_data contains \"package.dll\") | fields agent_hostname, actor_effective_username, action_file_path, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 TargetFilename=\"*System32\\\\package.dll\") OR (EventCode=13 TargetObject=\"*Control\\\\Lsa\\\\Authentication Packages\" Details=\"*package.dll*\") | table _time, host, User, TargetFilename, TargetObject, Details"
+  }
+]

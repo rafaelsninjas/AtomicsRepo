@@ -1,0 +1,38 @@
+[
+  {
+    "GUID": "8549ad4b-b5df-4a2d-a3d7-2aee9e7052a3",
+    "Defender": "DeviceFileEvents | where FolderPath has_any (\"\\\\AppData\\\\Roaming\\\\updater.exe\", \"\\\\AppData\\\\Roaming\\\\amsi.dll\") | where ActionType in (\"FileCreated\", \"FileRenamed\", \"FileModified\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, FolderPath, InitiatingProcessCommandLine | union (DeviceProcessEvents | where FolderPath has \"updater.exe\" or ProcessCommandLine has \"updater.exe -Command exit\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, FolderPath, ProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and (action_file_path contains \"\\\\AppData\\\\Roaming\\\\updater.exe\" or action_file_path contains \"\\\\AppData\\\\Roaming\\\\amsi.dll\") | fields agent_hostname, actor_effective_username, action_file_path, event_sub_type",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 (TargetFilename=\"*\\\\AppData\\\\Roaming\\\\updater.exe\" OR TargetFilename=\"*\\\\AppData\\\\Roaming\\\\amsi.dll\")) OR (EventCode=1 Image=\"*\\\\AppData\\\\Roaming\\\\updater.exe\" CommandLine=\"*-Command exit*\") | table _time, host, User, Image, TargetFilename, CommandLine"
+  },
+  {
+    "GUID": "46ed938b-c617-429a-88dc-d49b5c9ffedb",
+    "Defender": "DeviceFileEvents | where FolderPath has \"WinAppXRT.dll\" and FolderPath has_any (\"\\\\AppData\\\\Roaming\\\\\", \"\\\\System32\\\\\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, FolderPath, ActionType | union (DeviceRegistryEvents | where RegistryKey has @\"HKEY_CURRENT_USER\\Environment\" and RegistryValueName == \"APPX_PROCESS\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData)",
+    "Cortex": "dataset = xdr_data | filter (event_type = ENUM.FILE and action_file_path contains \"WinAppXRT.dll\") or (event_type = ENUM.REGISTRY and action_registry_key_name contains \"Environment\" and action_registry_value_name = \"APPX_PROCESS\") | fields agent_hostname, actor_effective_username, action_file_path, action_registry_key_name, action_registry_value_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 TargetFilename=\"*WinAppXRT.dll*\") OR (EventCode=13 TargetObject=\"*\\\\Environment\\\\APPX_PROCESS\") | table _time, host, User, TargetFilename, TargetObject, Details"
+  },
+  {
+    "GUID": "5898902d-c5ad-479a-8545-6f5ab3cfc87f",
+    "Defender": "DeviceFileEvents | where FolderPath has_any (\"\\\\AppData\\\\Roaming\\\\ualapi.dll\", \"\\\\System32\\\\ualapi.dll\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, FolderPath, ActionType | union (DeviceProcessEvents | where ProcessCommandLine has_all (\"sc\", \"config\", \"Spooler\", \"start=auto\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, ProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter (event_type = ENUM.FILE and action_file_path contains \"ualapi.dll\") or (event_type = ENUM.PROCESS and action_process_image_command_line contains \"sc config\" and action_process_image_command_line contains \"Spooler\" and action_process_image_command_line contains \"start=auto\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 TargetFilename=\"*ualapi.dll*\") OR (EventCode=1 CommandLine=\"*sc*config*Spooler*start=auto*\") | table _time, host, User, TargetFilename, CommandLine"
+  },
+  {
+    "GUID": "65526037-7079-44a9-bda1-2cb624838040",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"GUP.exe\" or (InitiatingProcessFileName =~ \"GUP.exe\" and FileName =~ \"calculator.exe\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName | union (DeviceImageLoadEvents | where InitiatingProcessFileName =~ \"GUP.exe\" and FileName has \"libcurl\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, FolderPath, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"GUP.exe\" or (causality_actor_process_image_name = \"GUP.exe\" and action_process_image_name = \"calculator.exe\")) | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line, causality_actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\GUP.exe\") OR (EventCode=7 ImageLoaded=\"*libcurl*\" Image=\"*\\\\GUP.exe\") OR (EventCode=1 ParentImage=\"*\\\\GUP.exe\" Image=\"*calculator.exe\") | table _time, host, User, Image, ParentImage, ImageLoaded, CommandLine"
+  },
+  {
+    "GUID": "d322cdd7-7d60-46e3-9111-648848da7c02",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"DOTNET_STARTUP_HOOKS\" or (FileName =~ \"dotnet.exe\" and InitiatingProcessCommandLine has \"DOTNET_STARTUP_HOOKS\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, ProcessCommandLine, InitiatingProcessCommandLine | union (DeviceImageLoadEvents | where FolderPath has \"preloader.dll\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, FolderPath, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_command_line contains \"DOTNET_STARTUP_HOOKS\" or (action_process_image_name = \"dotnet.exe\" and action_process_image_command_line contains \"preloader.dll\")) | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 CommandLine=\"*DOTNET_STARTUP_HOOKS*\") OR (EventCode=7 ImageLoaded=\"*preloader.dll*\") OR (EventCode=1 Image=\"*\\\\dotnet.exe\" CommandLine=\"*preloader.dll*\") | table _time, host, User, Image, ImageLoaded, CommandLine"
+  },
+  {
+    "GUID": "c095ad8e-4469-4d33-be9d-6f6d1fb21585",
+    "Defender": "DeviceFileEvents | where FolderPath has_any (\"\\\\Temp\\\\KeyScrambler_Setup.exe\", \"\\\\Temp\\\\KeyScrambler.exe\", \"\\\\Temp\\\\KeyScramblerIE.dll\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, FolderPath, ActionType | union (DeviceProcessEvents | where FolderPath has \"\\\\Temp\\\\KeyScrambler.exe\" or ProcessCommandLine has \"KeyScrambler_Setup.exe\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FileName, FolderPath, ProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter (event_type = ENUM.FILE and (action_file_path contains \"\\\\Temp\\\\KeyScrambler_Setup.exe\" or action_file_path contains \"\\\\Temp\\\\KeyScrambler.exe\" or action_file_path contains \"\\\\Temp\\\\KeyScramblerIE.dll\")) or (event_type = ENUM.PROCESS and action_process_image_command_line contains \"KeyScrambler\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 (TargetFilename=\"*Temp\\\\KeyScrambler_Setup.exe\" OR TargetFilename=\"*Temp\\\\KeyScrambler.exe\" OR TargetFilename=\"*Temp\\\\KeyScramblerIE.dll\")) OR (EventCode=1 CommandLine=\"*KeyScrambler*\") | table _time, host, User, TargetFilename, CommandLine"
+  }
+]

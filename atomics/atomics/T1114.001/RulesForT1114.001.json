@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "3f1b5096-0139-4736-9b78-19bcb02bb1cb",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"-executionpolicy bypass\" and ProcessCommandLine has \"Get-Inbox.ps1\" and ProcessCommandLine has \"-file\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-Inbox.ps1\" and action_process_image_command_line contains \"-executionpolicy bypass\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-Inbox.ps1*\" CommandLine=\"*-executionpolicy bypass*\" | table _time, host, User, CommandLine"
+  }
+]

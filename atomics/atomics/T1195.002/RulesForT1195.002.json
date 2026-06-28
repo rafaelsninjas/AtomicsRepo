@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "a9604672-cd46-493b-b58f-fd4124c22dd3",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"npm\" | where ProcessCommandLine has \"npm install\" and ProcessCommandLine has \"--no-audit\" and ProcessCommandLine has \"--no-fund\" and ProcessCommandLine has \"--no-package-lock\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"npm\" | filter action_process_image_command_line contains \"install\" and action_process_image_command_line contains \"--no-audit\" and action_process_image_command_line contains \"--no-package-lock\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"bash_history\" CommandLine=\"*npm install*\" CommandLine=\"*--no-audit*\" CommandLine=\"*--no-package-lock*\" | table _time, host, user, CommandLine"
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "GUID": "fec27f65-db86-4c2d-b66c-61945aee87c2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"schtasks.exe\" | where ProcessCommandLine has \"/create\" and ProcessCommandLine has_any (\"T1053_005_OnLogon\", \"T1053_005_OnStartup\") and ProcessCommandLine has \"calc.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"schtasks.exe\" | filter action_process_image_command_line contains \"/create\" and (action_process_image_command_line contains \"T1053_005_OnLogon\" or action_process_image_command_line contains \"T1053_005_OnStartup\") and action_process_image_command_line contains \"calc.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\schtasks.exe\" CommandLine=\"*/create*\" (CommandLine=\"*T1053_005_OnLogon*\" OR CommandLine=\"*T1053_005_OnStartup*\") CommandLine=\"*calc.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "42f53695-ad4a-4546-abb6-7d837f644a71",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"schtasks.exe\" | where ProcessCommandLine has \"/Create\" and ProcessCommandLine has \"/SC ONCE\" and ProcessCommandLine has \"/TN spawn\" and ProcessCommandLine has \"cmd.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"schtasks.exe\" | filter action_process_image_command_line contains \"/SC ONCE\" and action_process_image_command_line contains \"/TN spawn\" and action_process_image_command_line contains \"cmd.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\schtasks.exe\" CommandLine=\"*/SC ONCE*\" CommandLine=\"*/TN spawn*\" CommandLine=\"*cmd.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "2e5eac3e-327b-4a88-a0c0-c4057039a8dd",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"schtasks.exe\" | where ProcessCommandLine has \"/Create\" and ProcessCommandLine has \"/S\" and ProcessCommandLine has \"Atomic task\" and ProcessCommandLine has \"/RU\" and ProcessCommandLine has \"/RP\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"schtasks.exe\" | filter action_process_image_command_line contains \"Atomic task\" and action_process_image_command_line contains \"/RU\" and action_process_image_command_line contains \"/RP\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\schtasks.exe\" CommandLine=\"*Atomic task*\" CommandLine=\"*/RU*\" CommandLine=\"*/RP*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "af9fd58f-c4ac-4bf2-a9ba-224b71ff25fd",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-ScheduledTaskAction\" and ProcessCommandLine has \"calc.exe\" and ProcessCommandLine has \"Register-ScheduledTask\" and ProcessCommandLine has \"AtomicTask\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-ScheduledTaskAction\" and action_process_image_command_line contains \"calc.exe\" and action_process_image_command_line contains \"Register-ScheduledTask\" and action_process_image_command_line contains \"AtomicTask\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*New-ScheduledTaskAction*\" CommandLine=\"*calc.exe*\" CommandLine=\"*Register-ScheduledTask*\" CommandLine=\"*AtomicTask*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ecd3fa21-7792-41a2-8726-2c5c673414d3",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-MalDoc\" and ProcessCommandLine has \"T1053.005-macrocode.txt\" and ProcessCommandLine has \"Scheduler\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-MalDoc\" and action_process_image_command_line contains \"T1053.005-macrocode.txt\" and action_process_image_command_line contains \"Scheduler\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Invoke-MalDoc*\" CommandLine=\"*T1053.005-macrocode.txt*\" CommandLine=\"*Scheduler*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "e16b3b75-dc9e-4cde-a23d-dfa2d0507b3b",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-CimMethod\" and ProcessCommandLine has \"PS_ScheduledTask\" and ProcessCommandLine has \"RegisterByXml\" and ProcessCommandLine has \"T1053_005_WMI.xml\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-CimMethod\" and action_process_image_command_line contains \"PS_ScheduledTask\" and action_process_image_command_line contains \"RegisterByXml\" and action_process_image_command_line contains \"T1053_005_WMI.xml\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Invoke-CimMethod*\" CommandLine=\"*PS_ScheduledTask*\" CommandLine=\"*RegisterByXml*\" CommandLine=\"*T1053_005_WMI.xml*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "e895677d-4f06-49ab-91b6-ae3742d0a2ba",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"SOFTWARE\\\\ATOMIC-T1053.005\" and RegistryValueData has \"cGluZyAxMjcuMC4wLjE=\" | project Timestamp, DeviceName, RegistryKey, RegistryValueData, InitiatingProcessFileName\n| union (DeviceProcessEvents | where FileName =~ \"schtasks.exe\" | where ProcessCommandLine has \"ATOMIC-T1053.005\" and ProcessCommandLine has \"FromBase64String\" and ProcessCommandLine has \"ATOMIC-T1053.005\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.REGISTRY, ENUM.PROCESS) | filter (action_registry_key_name contains \"ATOMIC-T1053.005\" and action_registry_data contains \"cGluZyAxMjcuMC4wLjE=\") or (action_process_image_name = \"schtasks.exe\" and action_process_image_command_line contains \"ATOMIC-T1053.005\" and action_process_image_command_line contains \"FromBase64String\") | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=13 TargetObject=\"*ATOMIC-T1053.005*\" Details=\"*cGluZyAxMjcuMC4wLjE=*\") OR (EventCode=1 CommandLine=\"*ATOMIC-T1053.005*\" CommandLine=\"*FromBase64String*\") | table _time, host, User, CommandLine, TargetObject, Details"
+  },
+  {
+    "GUID": "cd925593-fbb4-486d-8def-16cbdf944bf4",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-CimMethod\" and ProcessCommandLine has \"PS_ScheduledTask\" and ProcessCommandLine has \"RegisterByXml\" and ProcessCommandLine has \"T1053_05_SCTASK_HIDDEN_ATTRIB.xml\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-CimMethod\" and action_process_image_command_line contains \"PS_ScheduledTask\" and action_process_image_command_line contains \"T1053_05_SCTASK_HIDDEN_ATTRIB.xml\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Invoke-CimMethod*\" CommandLine=\"*PS_ScheduledTask*\" CommandLine=\"*T1053_05_SCTASK_HIDDEN_ATTRIB.xml*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "dda6fc7b-c9a6-4c18-b98d-95ec6542af6d",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-ScheduledTaskAction\" and ProcessCommandLine has \"AtomicTaskModifed\" and ProcessCommandLine has \"Set-ScheduledTask\" and ProcessCommandLine has \"Notepad.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"AtomicTaskModifed\" and action_process_image_command_line contains \"Set-ScheduledTask\" and action_process_image_command_line contains \"Notepad.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*AtomicTaskModifed*\" CommandLine=\"*Set-ScheduledTask*\" CommandLine=\"*Notepad.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "704333ca-cc12-4bcf-9916-101844881f54",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"PsExec.exe\", \"GhostTask.exe\") | where ProcessCommandLine has \"GhostTask.exe\" and ProcessCommandLine has \"lilghostie\" and ProcessCommandLine has \"notepad.exe\" and ProcessCommandLine has \"logon\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName\n| union (DeviceRegistryEvents | where RegistryKey has @\"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.PROCESS, ENUM.REGISTRY) | filter (action_process_image_name in (\"PsExec.exe\", \"GhostTask.exe\") and action_process_image_command_line contains \"lilghostie\") or (action_registry_key_name contains \"CurrentVersion\\\\Schedule\\\\TaskCache\\\\Tree\") | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_registry_key_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" ((EventCode=1 (Image=\"*\\\\PsExec.exe\" OR Image=\"*\\\\GhostTask.exe\") CommandLine=\"*lilghostie*\" CommandLine=\"*notepad.exe*\" CommandLine=\"*logon*\") OR (EventCode=13 TargetObject=\"*CurrentVersion\\\\Schedule\\\\TaskCache\\\\Tree*\")) | table _time, host, User, CommandLine, TargetObject"
+  },
+  {
+    "GUID": "8fcfa3d5-ea7d-4e1c-bd3e-3c4ed315b7d2",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Software\\Classes\\mscfile\\shell\\open\\command\" and RegistryValueData has \"calc.exe\"\n| union (DeviceProcessEvents | where FileName =~ \"schtasks.exe\" | where ProcessCommandLine has \"CompMgmtBypass\" and ProcessCommandLine has \"compmgmt.msc\" and ProcessCommandLine has \"/SC ONLOGON\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.REGISTRY, ENUM.PROCESS) | filter (action_registry_key_name contains \"mscfile\\\\shell\\\\open\\\\command\" and action_registry_data contains \"calc.exe\") or (action_process_image_name = \"schtasks.exe\" and action_process_image_command_line contains \"CompMgmtBypass\" and action_process_image_command_line contains \"compmgmt.msc\") | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" ((EventCode=13 TargetObject=\"*mscfile\\\\shell\\\\open\\\\command*\" Details=\"*calc.exe*\") OR (EventCode=1 Image=\"*\\\\schtasks.exe\" CommandLine=\"*CompMgmtBypass*\" CommandLine=\"*compmgmt.msc*\")) | table _time, host, User, CommandLine, TargetObject, Details"
+  },
+  {
+    "GUID": "02124c37-767e-4b76-9383-c9fc366d9d4c",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Software\\Classes\\mscfile\\shell\\open\\command\" and RegistryValueData has \"calc.exe\"\n| union (DeviceProcessEvents | where FileName =~ \"schtasks.exe\" | where ProcessCommandLine has \"EventViewerBypass\" and ProcessCommandLine has \"eventvwr.msc\" and ProcessCommandLine has \"/SC ONLOGON\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.REGISTRY, ENUM.PROCESS) | filter (action_registry_key_name contains \"mscfile\\\\shell\\\\open\\\\command\" and action_registry_data contains \"calc.exe\") or (action_process_image_name = \"schtasks.exe\" and action_process_image_command_line contains \"EventViewerBypass\" and action_process_image_command_line contains \"eventvwr.msc\") | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" ((EventCode=13 TargetObject=\"*mscfile\\\\shell\\\\open\\\\command*\" Details=\"*calc.exe*\") OR (EventCode=1 Image=\"*\\\\schtasks.exe\" CommandLine=\"*EventViewerBypass*\" CommandLine=\"*eventvwr.msc*\")) | table _time, host, User, CommandLine, TargetObject, Details"
+  }
+]

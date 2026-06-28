@@ -1,0 +1,98 @@
+[
+  {
+    "GUID": "57ba4ce9-ee7a-4f27-9928-3c70c489b59d",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"javascript:\" and ProcessCommandLine has \"mshtml\" and ProcessCommandLine has \"RunHTMLApplication\" and ProcessCommandLine has \"GetObject\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"javascript:\" and action_process_image_command_line contains \"mshtml\" and action_process_image_command_line contains \"RunHTMLApplication\" and action_process_image_command_line contains \"GetObject\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*javascript:*\" CommandLine=\"*mshtml*\" CommandLine=\"*RunHTMLApplication*\" CommandLine=\"*GetObject*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "638730e7-7aed-43dc-bf8c-8117f805f5bb",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"vbscript:\" and ProcessCommandLine has \"mshtml\" and ProcessCommandLine has \"RunHTMLApplication\" and ProcessCommandLine has \"WScript.Shell\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"vbscript:\" and action_process_image_command_line contains \"mshtml\" and action_process_image_command_line contains \"RunHTMLApplication\" and action_process_image_command_line contains \"WScript.Shell\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*vbscript:*\" CommandLine=\"*mshtml*\" CommandLine=\"*RunHTMLApplication*\" CommandLine=\"*WScript.Shell*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "32d1cf1b-cbc2-4c09-8d05-07ec5c83a821",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"vbscript:\" and ProcessCommandLine has \"mshtml\" and ProcessCommandLine has \"#135\" and ProcessCommandLine has \"WScript.Shell\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"vbscript:\" and action_process_image_command_line contains \"mshtml\" and action_process_image_command_line contains \"#135\" and action_process_image_command_line contains \"WScript.Shell\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*vbscript:*\" CommandLine=\"*mshtml*\" CommandLine=\"*#135*\" CommandLine=\"*WScript.Shell*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "d91cae26-7fc1-457b-a854-34c8aad48c89",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"advpack.dll\" and ProcessCommandLine has \"LaunchINFSection\" and ProcessCommandLine has \"T1218.011.inf\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"advpack.dll\" and action_process_image_command_line contains \"LaunchINFSection\" and action_process_image_command_line contains \"T1218.011.inf\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*advpack.dll*\" CommandLine=\"*LaunchINFSection*\" CommandLine=\"*T1218.011.inf*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5e46a58e-cbf6-45ef-a289-ed7754603df9",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"ieadvpack.dll\" and ProcessCommandLine has \"LaunchINFSection\" and ProcessCommandLine has \"T1218.011.inf\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"ieadvpack.dll\" and action_process_image_command_line contains \"LaunchINFSection\" and action_process_image_command_line contains \"T1218.011.inf\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*ieadvpack.dll*\" CommandLine=\"*LaunchINFSection*\" CommandLine=\"*T1218.011.inf*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "41fa324a-3946-401e-bbdd-d7991c628125",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"syssetup.dll\" and ProcessCommandLine has \"SetupInfObjectInstallAction\" and ProcessCommandLine has \"DefaultInstall\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"syssetup.dll\" and action_process_image_command_line contains \"SetupInfObjectInstallAction\" and action_process_image_command_line contains \"DefaultInstall\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*syssetup.dll*\" CommandLine=\"*SetupInfObjectInstallAction*\" CommandLine=\"*DefaultInstall*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "71d771cd-d6b3-4f34-bc76-a63d47a10b19",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"setupapi.dll\" and ProcessCommandLine has \"InstallHinfSection\" and ProcessCommandLine has \"DefaultInstall\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"setupapi.dll\" and action_process_image_command_line contains \"InstallHinfSection\" and action_process_image_command_line contains \"DefaultInstall\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*setupapi.dll*\" CommandLine=\"*InstallHinfSection*\" CommandLine=\"*DefaultInstall*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "22cfde89-befe-4e15-9753-47306b37a6e3",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"url.dll\" and ProcessCommandLine has_any (\"OpenURL\", \"FileProtocolHandler\") and ProcessCommandLine has_any (\"index.hta\", \"akteullen.vbs\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"url.dll\" and (action_process_image_command_line contains \"OpenURL\" or action_process_image_command_line contains \"FileProtocolHandler\") and (action_process_image_command_line contains \"index.hta\" or action_process_image_command_line contains \"akteullen.vbs\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*url.dll*\" (CommandLine=\"*OpenURL*\" OR CommandLine=\"*FileProtocolHandler*\") (CommandLine=\"*index.hta*\" OR CommandLine=\"*akteullen.vbs*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9f5d081a-ee5a-42f9-a04e-b7bdc487e676",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"pcwutl.dll\" and ProcessCommandLine has \"LaunchApplication\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"pcwutl.dll\" and action_process_image_command_line contains \"LaunchApplication\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*pcwutl.dll*\" CommandLine=\"*LaunchApplication*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ae3a8605-b26e-457c-b6b3-2702fd335bac",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"StartW\" and ProcessCommandLine has \".png\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"StartW\" and action_process_image_command_line contains \".png\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*StartW*\" CommandLine=\"*.png*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9fd5a74b-ba89-482a-8a3e-a5feaa3697b0",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"AllTheThingsx64.dll\" and ProcessCommandLine has \",#2\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"AllTheThingsx64.dll\" and action_process_image_command_line contains \",#2\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*AllTheThingsx64.dll*\" CommandLine=\"*,#2*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "e4c04b6f-c492-4782-82c7-3bf75eb8077e",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"shell32.dll\" and ProcessCommandLine has \"Control_RunDLL\" and ProcessCommandLine has \"calc.dll\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"shell32.dll\" and action_process_image_command_line contains \"Control_RunDLL\" and action_process_image_command_line contains \"calc.dll\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*shell32.dll*\" CommandLine=\"*Control_RunDLL*\" CommandLine=\"*calc.dll*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "83a95136-a496-423c-81d3-1c6750133917",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"desk.cpl\" and ProcessCommandLine has \"InstallScreenSaver\" and ProcessCommandLine has \"not_an_scr.scr\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"desk.cpl\" and action_process_image_command_line contains \"InstallScreenSaver\" and action_process_image_command_line contains \"not_an_scr.scr\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*desk.cpl*\" CommandLine=\"*InstallScreenSaver*\" CommandLine=\"*not_an_scr.scr*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "2d5029f0-ae20-446f-8811-e7511b58e8b6",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \".init\" and ProcessCommandLine has \"krnl\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \".init\" and action_process_image_command_line contains \"krnl\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*.init*\" CommandLine=\"*krnl*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f3ad3c5b-1db1-45c1-81bf-d3370ebab6c8",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"url.dll\" and ProcessCommandLine has \"FileProtocolHandler\" and ProcessCommandLine has \"calc.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"url.dll\" and action_process_image_command_line contains \"FileProtocolHandler\" and action_process_image_command_line contains \"calc.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*url.dll*\" CommandLine=\"*FileProtocolHandler*\" CommandLine=\"*calc.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "8a7f56ee-10e7-444c-a139-0109438288eb",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" | where ProcessCommandLine has \"zipfldr.dll\" and ProcessCommandLine has \"RouteTheCall\" and ProcessCommandLine has \"calc.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"zipfldr.dll\" and action_process_image_command_line contains \"RouteTheCall\" and action_process_image_command_line contains \"calc.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*zipfldr.dll*\" CommandLine=\"*RouteTheCall*\" CommandLine=\"*calc.exe*\" | table _time, host, User, CommandLine"
+  }
+]

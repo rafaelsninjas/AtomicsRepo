@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "cecfea7a-5f03-4cdd-8bc8-6f7c22862440",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"pcalua.exe\" | where ProcessCommandLine has \"-a\" and ProcessCommandLine has_any (\"calc.exe\", \"System32\\\\calc.exe\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"pcalua.exe\" | filter action_process_image_command_line contains \"-a\" and action_process_image_command_line contains \"calc.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\pcalua.exe\" CommandLine=\"*-a*\" CommandLine=\"*calc.exe*\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "8b34a448-40d9-4fc3-a8c8-4bb286faf7dc",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"forfiles.exe\" | where ProcessCommandLine has_all (\"/p\", \"/m\", \"notepad.exe\", \"/c\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"forfiles.exe\" | filter action_process_image_command_line contains \"/m\" and action_process_image_command_line contains \"notepad.exe\" and action_process_image_command_line contains \"/c\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\forfiles.exe\" CommandLine=\"*\\/m*notepad.exe*\" CommandLine=\"*\\/c*\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "cf3391e0-b482-4b02-87fc-ca8362269b29",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"conhost.exe\" | where ProcessCommandLine has \"notepad.exe\" and InitiatingProcessFileName !~ \"explorer.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"conhost.exe\" | filter action_process_image_command_line contains \"notepad.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\conhost.exe\" CommandLine=\"*notepad.exe*\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "0fd14730-6226-4f5e-8d67-43c65f1be940",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"scriptrunner.exe\" | where ProcessCommandLine has_all (\"-appvscript\", \"calc.exe\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"scriptrunner.exe\" | filter action_process_image_command_line contains \"-appvscript\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\Scriptrunner.exe\" CommandLine=\"*-appvscript*\" CommandLine=\"*calc.exe*\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "de323a93-2f18-4bd5-ba60-d6fca6aeff76",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"CurrentVersion\\\\Explorer\\\\RunMRU\" | project Timestamp, DeviceName, AccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessFileName, InitiatingProcessCommandLine\n| union (DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Set-Clipboard\", \"SendKeys\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-Clipboard\" or action_process_image_command_line contains \"SendKeys\" or action_process_image_command_line contains \"RunMRU\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\powershell.exe\" (CommandLine=\"*Set-Clipboard*\" OR CommandLine=\"*SendKeys*\")) OR (EventCode=13 TargetObject=\"*RunMRU*\") | table _time, host, User, CommandLine, TargetObject, Details"
+  }
+]

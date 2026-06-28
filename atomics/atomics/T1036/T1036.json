@@ -1,0 +1,19 @@
+{
+  "ID": "T1036",
+  "Title": "Masquerading",
+  "Description": "This technique disguises files, processes, or other artifacts to appear legitimate in order to evade defenses and analysts.",
+  "atomic_tests": [
+    {
+      "title": "System File Copied to Unusual Location",
+      "auto_generated_guid": "51005ac7-52e2-45e0-bdab-d17c6d4916cd",
+      "description": "Copies a system executable from System32 to a non-system directory and runs it from there, mimicking suspicious masquerading behavior.",
+      "command": "copy-item \"$env:windir\\System32\\cmd.exe\" -destination \"$env:allusersprofile\\cmd.exe\"\nstart-process \"$env:allusersprofile\\cmd.exe\"\nsleep -s 5 \nstop-process -name \"cmd\" | out-null"
+    },
+    {
+      "title": "Malware Masquerading and Execution from Zip File",
+      "auto_generated_guid": "4449c89b-ec82-43a4-89c1-91e2f1abeecc",
+      "description": "Extracts a zip file containing a README.cmd script that renames a disguised .pdf file to .dll and executes it, replicating a BazarLoader technique.",
+      "command": "Expand-Archive -Path \"PathToAtomicsFolder\\..\\ExternalPayloads\\T1036.zip\" -DestinationPath \"$env:userprofile\\Downloads\\T1036\" -Force\ncd \"$env:userprofile\\Downloads\\T1036\"\ncmd /c \"$env:userprofile\\Downloads\\T1036\\README.cmd\" >$null 2>$null"
+    }
+  ]
+}

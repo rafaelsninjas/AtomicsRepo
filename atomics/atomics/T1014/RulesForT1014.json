@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "dfb50072-e45a-4c75-a17e-a484809c8553",
+    "Defender": "DeviceProcessEvents | where FileName == \"insmod\" and ProcessCommandLine has \".ko\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"insmod\" and action_process_image_command_line contains \".ko\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (CommandLine=\"*insmod*\" CommandLine=\"*.ko*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "75483ef8-f10f-444a-bf02-62eb0e48db6f",
+    "Defender": "DeviceProcessEvents | where FileName == \"modprobe\" and ProcessCommandLine has \"T1014\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"modprobe\" and action_process_image_command_line contains \"T1014\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*modprobe*T1014*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "1338bf0c-fd0c-48c0-9e65-329f18e2c0d3",
+    "Defender": "DeviceFileEvents | where FolderPath has \"libprocesshider.so\" or FileName == \"ld.so.preload\" | project Timestamp, DeviceName, ActionType, FolderPath, FileName, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type = ENUM.AGENT_OS_LINUX and (action_file_path contains \"libprocesshider.so\" or action_file_path contains \"ld.so.preload\") | fields agent_hostname, actor_effective_username, action_file_path, actor_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (file_path=\"*libprocesshider.so*\" OR file_path=\"*ld.so.preload*\" OR CommandLine=\"*evil_script.py*\") | table _time, host, user, file_path, CommandLine"
+  },
+  {
+    "GUID": "0b996469-48c6-46e2-8155-a17f8b6c2247",
+    "Defender": "DeviceProcessEvents | where FileName == \"modprobe\" and ProcessCommandLine has \"diamorphine\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_command_line contains \"diamorphine\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (CommandLine=\"*modprobe*diamorphine*\" OR CommandLine=\"*kill -31*\" OR CommandLine=\"*kill -63*\") | table _time, host, user, CommandLine"
+  }
+]

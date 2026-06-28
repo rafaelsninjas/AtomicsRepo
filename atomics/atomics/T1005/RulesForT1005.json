@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "d3d9af44-b8ad-4375-8b0a-4bff4b7e419c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-ChildItem\" and ProcessCommandLine has \"Compress-Archive\" and ProcessCommandLine has \"data.zip\" and ProcessCommandLine has_any (\".doc\", \".docx\", \".txt\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Compress-Archive\" and action_process_image_command_line contains \"data.zip\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Compress-Archive*\" CommandLine=\"*data.zip*\" CommandLine=\"*Get-ChildItem*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "00cbb875-7ae4-4cf1-b638-e543fd825300",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"curl\", \"bash\", \"sqlite_dump.sh\") | where ProcessCommandLine has \"gta.db\" or ProcessCommandLine has \"sqlite_dump.sh\" or (ProcessCommandLine has \"strings\" and ProcessCommandLine has \"SQLite format 3\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"sqlite_dump.sh\" or action_process_image_command_line contains \"gta.db\" or action_process_image_command_line contains \"SQLite format 3\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (CommandLine=\"*gta.db*\" OR CommandLine=\"*sqlite_dump.sh*\" OR CommandLine=\"*SQLite format 3*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "cfb6d400-a269-4c06-a347-6d88d584d5f7",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"osascript\" | where ProcessCommandLine has \"NoteStore.sqlite\" and ProcessCommandLine has \"group.com.apple.notes\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC and action_process_image_name = \"osascript\" | filter action_process_image_command_line contains \"NoteStore.sqlite\" and action_process_image_command_line contains \"group.com.apple.notes\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery:results\" OR sourcetype=\"macos:unifiedlog\" CommandLine=\"*osascript*\" CommandLine=\"*NoteStore.sqlite*\" CommandLine=\"*group.com.apple.notes*\" | table _time, host, user, CommandLine"
+  }
+]

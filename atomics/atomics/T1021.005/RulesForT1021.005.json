@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "8a930abe-841c-4d4f-a877-72e9fe90b9ea",
+    "Defender": "DeviceProcessEvents | where FileName == \"kickstart\" or ProcessCommandLine has \"ARDAgent.app\" | where ProcessCommandLine has \"-activate\" and ProcessCommandLine has \"-configure\" and ProcessCommandLine has \"-allowAccessFor\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_command_line contains \"ARDAgent.app\" and action_process_image_command_line contains \"kickstart\" and action_process_image_command_line contains \"-activate\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\" OR sourcetype=\"unix:syslog\") CommandLine=\"*ARDAgent.app*\" CommandLine=\"*kickstart*\" CommandLine=\"*-activate*\" | table _time, host, user, CommandLine"
+  }
+]

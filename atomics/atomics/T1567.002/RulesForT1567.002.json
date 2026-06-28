@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "8529ee44-279a-4a19-80bf-b846a40dda58",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rclone.exe\" | where ProcessCommandLine has_any (\"config create\", \"copy\") and ProcessCommandLine has \"mega\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rclone.exe\" | filter action_process_image_command_line contains \"mega\" and (action_process_image_command_line contains \"config create\" or action_process_image_command_line contains \"copy\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rclone.exe\" (CommandLine=\"*config create*mega*\" OR CommandLine=\"*copy*mega*\") | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "a4b74723-5cee-4300-91c3-5e34166909b4",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"rclone\", \"terraform\") | where ProcessCommandLine has_any (\"copy --max-size\", \"exfils3\", \"terraform apply\", \"terraform init\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"rclone\", \"terraform\") | filter action_process_image_command_line contains \"exfils3\" or action_process_image_command_line contains \"copy --max-size\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:audit\" OR sourcetype=\"osquery:results\") (process_name=\"rclone\" OR process_name=\"terraform\") (command_line=\"*copy --max-size*\" OR command_line=\"*exfils3*\" OR command_line=\"*terraform apply*\") | table _time, host, user, command_line"
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "GUID": "085fe567-ac84-47c7-ac4c-2688ce28265b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cat\" | where ProcessCommandLine has \"/etc/pam.d/common-password\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cat\" | filter action_process_image_command_line contains \"/etc/pam.d/common-password\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"bash_history\" (process_name=cat OR command=\"*cat*\") \"/etc/pam.d/common-password\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "a7893624-a3d7-4aed-9676-80498f31820f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cat\" | where ProcessCommandLine has \"/etc/pam.d/passwd\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cat\" | filter action_process_image_command_line contains \"/etc/pam.d/passwd\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"bash_history\" (process_name=cat OR command=\"*cat*\") \"/etc/pam.d/passwd\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "78a12e65-efff-4617-bc01-88f17d71315d",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cat\" | where ProcessCommandLine has \"/etc/security/pwquality.conf\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cat\" | filter action_process_image_command_line contains \"/etc/security/pwquality.conf\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"bash_history\" (process_name=cat OR command=\"*cat*\") \"/etc/security/pwquality.conf\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "6ce12552-0adb-4f56-89ff-95ce268f6358",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cat\" | where ProcessCommandLine has_any (\"/etc/pam.d/system-auth\", \"/etc/security/pwquality.conf\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cat\" | filter action_process_image_command_line contains \"/etc/pam.d/system-auth\" or action_process_image_command_line contains \"/etc/security/pwquality.conf\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"bash_history\" (process_name=cat OR command=\"*cat*\") (\"*system-auth*\" OR \"*pwquality.conf*\") | table _time, host, user, command"
+  },
+  {
+    "GUID": "7c86c55c-70fa-4a05-83c9-3aa19b145d1a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cat\" | where ProcessCommandLine has \"/etc/login.defs\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cat\" | filter action_process_image_command_line contains \"/etc/login.defs\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"bash_history\" (process_name=cat OR command=\"*cat*\") \"/etc/login.defs\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "4588d243-f24e-4549-b2e3-e627acc089f6",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" | where ProcessCommandLine has \"accounts\" and not(ProcessCommandLine has \"/domain\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"accounts\" and not action_process_image_command_line contains \"/domain\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*accounts*\" NOT CommandLine=\"*domain*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "46c2c362-2679-4ef5-aec9-0e958e135be4",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" | where ProcessCommandLine has_all (\"accounts\", \"/domain\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"accounts\" and action_process_image_command_line contains \"/domain\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*accounts*\" CommandLine=\"*\\/domain*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "4b7fa042-9482-45e1-b348-4b756b2a0742",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"pwpolicy\" | where ProcessCommandLine has \"getaccountpolicies\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"pwpolicy\" | filter action_process_image_command_line contains \"getaccountpolicies\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\" process_name=pwpolicy command=\"*getaccountpolicies*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "3177f4da-3d4b-4592-8bdc-aa23d0b2e843",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"PowerView.ps1\", \"Get-DomainPolicy\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"PowerView.ps1\" and action_process_image_command_line contains \"Get-DomainPolicy\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*PowerView.ps1*\" CommandLine=\"*Get-DomainPolicy*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b2698b33-984c-4a1c-93bb-e4ba72a0babb",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"get-addefaultdomainpasswordpolicy\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-ADDefaultDomainPasswordPolicy\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-ADDefaultDomainPasswordPolicy*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "510cc97f-56ac-4cd3-a198-d3218c23d889",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"secedit.exe\" | where ProcessCommandLine has_all (\"/export\", \"/areas\", \"SECURITYPOLICY\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"secedit.exe\" | filter action_process_image_command_line contains \"/export\" and action_process_image_command_line contains \"SECURITYPOLICY\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\secedit.exe\" CommandLine=\"*\\/export*\" CommandLine=\"*SECURITYPOLICY*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "15330820-d405-450b-bd08-16b5be5be9f4",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"aws\" or ProcessCommandLine has \"aws iam\" | where ProcessCommandLine has \"get-account-password-policy\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"aws\" | filter action_process_image_command_line contains \"get-account-password-policy\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"aws:cloudtrail\" eventName=GetAccountPasswordPolicy | table _time, eventSource, eventName, userIdentity.arn, sourceIPAddress"
+  }
+]

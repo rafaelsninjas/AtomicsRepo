@@ -1,0 +1,13 @@
+{
+  "ID": "T1564.008",
+  "Title": "Hide Artifacts: Email Hiding Rules",
+  "Description": "Technique for concealing malicious or suspicious email activity by creating mailbox/inbox rules that automatically hide, delete, or move incoming messages.",
+  "atomic_tests": [
+    {
+      "title": "New-Inbox Rule to Hide E-mail in M365",
+      "auto_generated_guid": "30f7d3d1-78e2-4bf0-9efa-a175b5fce2a9",
+      "description": "Connects to Exchange Online and creates an inbox rule that automatically deletes emails matching specific subject or body keywords.",
+      "command": "Import-Module ExchangeOnlineManagement\n$password = ConvertTo-SecureString -String \"#{auth_password}\" -AsPlainText -Force\n$credential = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList \"#{auth_username}\", $password\nConnect-ExchangeOnline -Credential $credential -ErrorAction:SilentlyContinue\nNew-InboxRule -Mailbox #{target_mailbox} -Name #{mail_rulename} -SubjectOrBodyContainsWords (\"phish\",\"malware\",\"hacked\") -Confirm:$false -DeleteMessage:$true\n"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "7e91138a-8e74-456d-a007-973d67a0bb80",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/proc/\" and FolderPath has \"/mem\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_file_path contains \"/proc/\" and action_file_path contains \"/mem\" | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (CommandLine=\"*pgrep -n -f*\" OR CommandLine=\"*proc/*/maps*\" OR CommandLine=\"*proc/*/mem*\") CommandLine=\"*dd if=/proc/*\" CommandLine=\"*of=*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "fa37b633-e097-4415-b2b8-c5bf4c86e423",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/proc/\" and (FolderPath has \"/mem\" or FolderPath has \"/map\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_file_path contains \"/proc/\" and (action_file_path contains \"/map\" or action_file_path contains \"/mem\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*proc/*/map*\" CommandLine=\"*dd if=/proc/*\" CommandLine=\"*strings*\" CommandLine=\"*grep -i PASS*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "437b2003-a20d-4ed8-834c-4964f24eec63",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"python\", \"python2\", \"python3\") | where ProcessCommandLine has \"dump_heap.py\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name in (\"python\", \"python2\", \"python3\") | filter action_process_image_command_line contains \"dump_heap.py\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (CommandLine=\"*python*\" OR CommandLine=\"*python3*\") CommandLine=\"*dump_heap.py*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a27418de-bdce-4ebd-b655-38f04842bf0c",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"mimipenguin\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"mimipenguin\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*mimipenguin*\" | table _time, host, user, CommandLine"
+  }
+]

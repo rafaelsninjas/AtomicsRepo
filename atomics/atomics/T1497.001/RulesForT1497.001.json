@@ -1,0 +1,50 @@
+[
+  {
+    "GUID": "dfbd1a21-540d-4574-9731-e852bd6fe840",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"systemd-detect-virt\", \"dmidecode\") | where ProcessCommandLine has \"systemd-detect-virt\" or (ProcessCommandLine has \"dmidecode\" and ProcessCommandLine matches regex \"(?i)manufacturer|product|vendor\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"systemd-detect-virt\" or (action_process_image_name = \"dmidecode\" and action_process_image_command_line contains \"egrep\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" (process_name=\"systemd-detect-virt\" OR (process_name=\"dmidecode\" AND CommandLine=\"*egrep*manufacturer*\")) | table _time, host, user, process_name, CommandLine"
+  },
+  {
+    "GUID": "e129d73b-3e03-4ae9-bf1e-67fc8921e0fd",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sysctl\" and ProcessCommandLine has \"hw.hv_vendor\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"sysctl\" and action_process_image_command_line contains \"hw.hv_vendor\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" process_name=\"sysctl\" CommandLine=\"*hw.hv_vendor*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "502a7dc4-9d6f-4d28-abf2-f0e84692562d",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-WmiObject\" and ProcessCommandLine has \"MSAcpi_ThermalZoneTemperature\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-WmiObject\" and action_process_image_command_line contains \"MSAcpi_ThermalZoneTemperature\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-WmiObject*\" CommandLine=\"*MSAcpi_ThermalZoneTemperature*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a960185f-aef6-4547-8350-d1ce16680d09",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ioreg\" and ProcessCommandLine has \"-l\" and ProcessCommandLine matches regex \"(?i)Manufacturer|Vendor Name\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"ioreg\" and action_process_image_command_line contains \"-l\" | filter action_process_image_command_line contains \"Manufacturer\" or action_process_image_command_line contains \"Vendor Name\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"macos:unifiedlog\" process_name=\"ioreg\" CommandLine=\"*-l*\" (CommandLine=\"*Manufacturer*\" OR CommandLine=\"*Vendor Name*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "4a41089a-48e0-47aa-82cb-5b81a463bc78",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-WmiObject\" and ProcessCommandLine has \"Win32_ComputerSystem\" and ProcessCommandLine has_any (\"Manufacturer\", \"Model\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-WmiObject\" and action_process_image_command_line contains \"Win32_ComputerSystem\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-WmiObject*\" CommandLine=\"*Win32_ComputerSystem*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "6beae646-eb4c-4730-95be-691a4094408c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sysctl\" and ProcessCommandLine has \"hw.model\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"sysctl\" and action_process_image_command_line contains \"hw.model\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"macos:unifiedlog\" process_name=\"sysctl\" CommandLine=\"*hw.model*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "2b73cd9b-b2fb-4357-b9d7-c73c41d9e945",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"csrutil\" and ProcessCommandLine has \"status\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"csrutil\" and action_process_image_command_line contains \"status\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"macos:unifiedlog\" process_name=\"csrutil\" CommandLine=\"*status*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "e04d2e89-de15-4d90-92f9-a335c7337f0f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"system_profiler\" and ProcessCommandLine has \"SPHardwareDataType\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"system_profiler\" and action_process_image_command_line contains \"SPHardwareDataType\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"macos:unifiedlog\" process_name=\"system_profiler\" CommandLine=\"*SPHardwareDataType*\" | table _time, host, user, CommandLine"
+  }
+]

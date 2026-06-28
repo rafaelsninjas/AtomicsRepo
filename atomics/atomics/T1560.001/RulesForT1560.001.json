@@ -1,0 +1,74 @@
+[
+  {
+    "GUID": "02ea31cb-3b4c-4a2d-9bf1-e4e70ebcf5d0",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"WinRAR\" and FileName =~ \"Rar.exe\" | where ProcessCommandLine has \"a -r\" and ProcessCommandLine has \"T1560.001-data.rar\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"Rar.exe\" | filter action_process_image_command_line contains \"a -r\" and action_process_image_command_line contains \"T1560.001-data.rar\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\Rar.exe\" CommandLine=\"*a -r*\" CommandLine=\"*T1560.001-data.rar*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "8dd61a55-44c6-43cc-af0c-8bdda276860c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"Rar.exe\" | where ProcessCommandLine has \"a -hp\" and ProcessCommandLine has \"hello.rar\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"Rar.exe\" | filter action_process_image_command_line contains \"a -hp\" and action_process_image_command_line contains \"hello.rar\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\Rar.exe\" CommandLine=\"*a -hp*\" CommandLine=\"*hello.rar*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "01df0353-d531-408d-a0c5-3161bf822134",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"winzip64.exe\" or FolderPath has \"WinZip\" | where ProcessCommandLine has \"-min -a -s\" and ProcessCommandLine has \"archive.zip\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"winzip64.exe\" | filter action_process_image_command_line contains \"-min -a -s\" and action_process_image_command_line contains \"archive.zip\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\winzip64.exe\" CommandLine=\"*-min -a -s*\" CommandLine=\"*archive.zip*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "d1334303-59cb-4a03-8313-b3e24d02c198",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"7z.exe\" | where ProcessCommandLine has \"u archive.7z\" and ProcessCommandLine has \"-pblue\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"7z.exe\" | filter action_process_image_command_line contains \"u archive.7z\" and action_process_image_command_line contains \"-pblue\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\7z.exe\" CommandLine=\"*u archive.7z*\" CommandLine=\"*-pblue*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c51cec55-28dd-4ad2-9461-1eacbc82c3a0",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"zip\" | where ProcessCommandLine has \"data.zip\" and (ProcessCommandLine has \"/var/log/wtmp\" or ProcessCommandLine has \"/var/log/btmp\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"zip\" | filter action_process_image_command_line contains \"data.zip\" and (action_process_image_command_line contains \"wtmp\" or action_process_image_command_line contains \"btmp\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"*zip*\" CommandLine=\"*data.zip*\" (CommandLine=\"*wtmp*\" OR CommandLine=\"*btmp*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "cde3c2af-3485-49eb-9c1f-0ed60e9cc0af",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"gzip\" | where ProcessCommandLine has \"-k\" and ProcessCommandLine has \"victim-gzip.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"gzip\" | filter action_process_image_command_line contains \"-k\" and action_process_image_command_line contains \"victim-gzip.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"*gzip*\" CommandLine=\"*-k*\" CommandLine=\"*victim-gzip.txt*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "7af2b51e-ad1c-498c-aca8-d3290c19535a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"tar\" | where ProcessCommandLine has \"-cvzf\" and ProcessCommandLine has \"data.tar.gz\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"tar\" | filter action_process_image_command_line contains \"-cvzf\" and action_process_image_command_line contains \"data.tar.gz\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"*tar*\" CommandLine=\"*-cvzf*\" CommandLine=\"*data.tar.gz*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "0286eb44-e7ce-41a0-b109-3da516e05a5f",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"zip\", \"gpg\") | where ProcessCommandLine has_all (\"--password\", \"T1560\") or ProcessCommandLine has_all (\"--batch\", \"--passphrase-fd\", \"T1560.zip.gpg\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"zip\", \"gpg\") | filter (action_process_image_command_line contains \"--password\" and action_process_image_command_line contains \"T1560\") or (action_process_image_command_line contains \"--passphrase-fd\" and action_process_image_command_line contains \"T1560.zip.gpg\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") (CommandLine=\"*zip --password*T1560*\" OR (CommandLine=\"*gpg*\" CommandLine=\"*--passphrase-fd*\" CommandLine=\"*T1560.zip.gpg*\")) | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a743e3a6-e8b2-4a30-abe7-ca85d201b5d3",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"zip\", \"openssl\", \"base64\") | where ProcessCommandLine has_all (\"zip -r\", \"t1560_data.zip\") or ProcessCommandLine has_all (\"openssl enc\", \"-aes-256-cbc\", \"t1560_data.enc\") or ProcessCommandLine has \"t1560_data.enc\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"zip\", \"openssl\", \"base64\") | filter (action_process_image_command_line contains \"zip -r\" and action_process_image_command_line contains \"t1560_data.zip\") or (action_process_image_command_line contains \"-aes-256-cbc\" and action_process_image_command_line contains \"t1560_data.enc\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") ((CommandLine=\"*zip -r*\" CommandLine=\"*t1560_data.zip*\") OR (CommandLine=\"*openssl enc*\" CommandLine=\"*-aes-256-cbc*\" CommandLine=\"*t1560_data.enc*\")) | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "36c62584-d360-41d6-886f-d194654be7c2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"plink.exe\" | where ProcessCommandLine has \"-ssh\" and ProcessCommandLine has_any (\"esxi_get_loghost.txt\", \"esxi_remove_loghost.txt\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"plink.exe\" | filter action_process_image_command_line contains \"-ssh\" and (action_process_image_command_line contains \"esxi_get_loghost.txt\" or action_process_image_command_line contains \"esxi_remove_loghost.txt\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\plink.exe\" CommandLine=\"*-ssh*\" (CommandLine=\"*esxi_get_loghost.txt*\" OR CommandLine=\"*esxi_remove_loghost.txt*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "2a7bc405-9555-4f49-ace2-b2ae2941d629",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"makecab.exe\" | where ProcessCommandLine has \"sam.hiv\" and ProcessCommandLine has \"art.zip\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"makecab.exe\" | filter action_process_image_command_line contains \"sam.hiv\" and action_process_image_command_line contains \"art.zip\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\makecab.exe\" CommandLine=\"*sam.hiv*\" CommandLine=\"*art.zip*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "05e8942e-f04f-460a-b560-f7781257feec",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"AppDataCopy\", \"AppDataBackup.zip\", \"CreateFromDirectory\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"AppDataCopy\" and action_process_image_command_line contains \"AppDataBackup.zip\" and action_process_image_command_line contains \"CreateFromDirectory\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*AppDataCopy*\" CommandLine=\"*AppDataBackup.zip*\" CommandLine=\"*CreateFromDirectory*\" | table _time, host, User, CommandLine"
+  }
+]

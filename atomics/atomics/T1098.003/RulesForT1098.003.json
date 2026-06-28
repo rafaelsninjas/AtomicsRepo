@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "4d77f913-56f5-4a14-b4b1-bf7bb24298ad",
+    "Defender": "CloudAppEvents | where ActionType in (\"Add member to role.\", \"AddMsolRoleMember\") | where RawEventData has \"Company Administrator\" | project Timestamp, AccountDisplayName, ActionType, RawEventData",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.GENERIC_EVENT and event_log_data contains \"Add-MsolRoleMember\" | filter event_log_data contains \"Company Administrator\" | fields event_timestamp, actor_effective_username, event_log_data",
+    "Splunk": "index=o365 sourcetype=\"o365:management:activity\" Operation=\"Add member to role.\" ModifiedProperties{}.NewValue=\"*Company Administrator*\" | table _time, UserId, Operation, ModifiedProperties"
+  },
+  {
+    "GUID": "14f3af20-61f1-45b8-ad31-4637815f3f44",
+    "Defender": "CloudAppEvents | where ActionType in (\"Reset user password.\", \"Update user.\", \"Add member to role.\") | where RawEventData has_any (\"Company Administrator\", \"Global Reader\") | project Timestamp, AccountDisplayName, ActionType, RawEventData",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.GENERIC_EVENT and (event_log_data contains \"Set-AzureADUserPassword\" or event_log_data contains \"Add-MsolRoleMember\") | filter event_log_data contains \"Company Administrator\" or event_log_data contains \"Global Reader\" | fields event_timestamp, actor_effective_username, event_log_data",
+    "Splunk": "index=o365 sourcetype=\"o365:management:activity\" (Operation=\"Reset user password.\" OR Operation=\"Add member to role.\") ModifiedProperties{}.NewValue=\"*Company Administrator*\" OR ModifiedProperties{}.NewValue=\"*Global Reader*\" | table _time, UserId, Operation, ModifiedProperties"
+  }
+]

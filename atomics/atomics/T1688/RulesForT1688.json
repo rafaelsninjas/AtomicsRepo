@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "2a78362e-b79a-4482-8e24-be397bce4d85",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"bcdedit.exe\" | where ProcessCommandLine has_all (\"/set\", \"safeboot\", \"network\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"bcdedit.exe\" | filter action_process_image_command_line contains \"/set\" and action_process_image_command_line contains \"safeboot\" and action_process_image_command_line contains \"network\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\bcdedit.exe\" CommandLine=\"*safeboot network*\" | table _time, host, User, CommandLine"
+  }
+]

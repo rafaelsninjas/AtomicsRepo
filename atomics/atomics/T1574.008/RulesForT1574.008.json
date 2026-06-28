@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "1561de08-0b4b-498e-8261-e922f3494aae",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"csc.exe\" and ProcessCommandLine has \"Get-Variable.exe\" and ProcessCommandLine has \"WindowsApps\" | project Timestamp, DeviceName, InitiatingProcessAccountName, ProcessCommandLine | union (DeviceFileEvents | where FolderPath has @\"\\AppData\\Local\\Microsoft\\WindowsApps\\Get-Variable.exe\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, ActionType, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter (event_type = ENUM.PROCESS and action_process_image_name = \"csc.exe\" and action_process_image_command_line contains \"Get-Variable.exe\" and action_process_image_command_line contains \"WindowsApps\") or (event_type = ENUM.FILE and action_file_path contains \"\\\\WindowsApps\\\\Get-Variable.exe\") | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_file_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\csc.exe\" CommandLine=\"*Get-Variable.exe*\" CommandLine=\"*WindowsApps*\") OR (EventCode=11 TargetFilename=\"*\\\\WindowsApps\\\\Get-Variable.exe\") | table _time, host, User, Image, CommandLine, TargetFilename"
+  }
+]

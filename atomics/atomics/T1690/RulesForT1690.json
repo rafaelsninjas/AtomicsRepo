@@ -1,0 +1,74 @@
+[
+  {
+    "GUID": "4eafdb45-0f79-4d66-aa86-a3e2c08791f5",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"HISTCONTROL=ignoreboth\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"HISTCONTROL=ignoreboth\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype IN (\"linux_secure\",\"osquery:results\",\"mac:unifiedlog\") command=\"*export HISTCONTROL=ignoreboth*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "cada55b4-8251-4c60-819e-8ec1b33c9306",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"HISTSIZE=0\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"HISTSIZE=0\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" command=\"*export HISTSIZE=0*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "468566d5-83e5-40c1-b338-511e1659628d",
+    "Defender": "DeviceFileEvents | where FolderPath has \".bash_profile\" and FileName has \".bash_profile\" | where InitiatingProcessCommandLine has \"HISTCONTROL=ignoreboth\" | project Timestamp, DeviceName, AccountName, FolderPath, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path contains \".bash_profile\" | filter causality_actor_process_command_line contains \"HISTCONTROL=ignoreboth\" | fields agent_hostname, actor_effective_username, action_file_path, causality_actor_process_command_line",
+    "Splunk": "index=* sourcetype IN (\"linux_secure\",\"mac:unifiedlog\") command=\"*HISTCONTROL=ignoreboth*\" (\"echo export\" OR \".bash_profile\") | table _time, host, user, command"
+  },
+  {
+    "GUID": "878794f7-c511-4199-a950-8c28b3ed8e5b",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has_all (\"HISTFILE\", \"echo\") and ProcessCommandLine has \"history -c\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"HISTFILE\" and action_process_image_command_line contains \"history -c\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" command=\"*HISTFILE*\" command=\"*history -c*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "10ab786a-028e-4465-96f6-9e83ca6c5f24",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has_any (\"HISTCONTROL=\\\"ignoreboth\\\"\", \"HISTCONTROL=\\\"erasedups\\\"\") and ProcessCommandLine has \"history -c\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter (action_process_image_command_line contains \"HISTCONTROL=\\\"ignoreboth\\\"\" or action_process_image_command_line contains \"HISTCONTROL=\\\"erasedups\\\"\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" (command=\"*HISTCONTROL=*ignoreboth*\" OR command=\"*HISTCONTROL=*erasedups*\") command=\"*history -c*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "5cafd6c1-2f43-46eb-ac47-a5301ba0a618",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"HISTFILESIZE=0\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"HISTFILESIZE=0\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" command=\"*export HISTFILESIZE=0*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "386d3850-2ce7-4508-b56b-c0558922c814",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"HISTSIZE=0\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"HISTSIZE=0\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" command=\"*export HISTSIZE=0*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "b3dacb6c-a9e3-44ec-bf87-38db60c5cad1",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"HISTFILE=\\\"/dev/null\\\"\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"HISTFILE=\\\"/dev/null\\\"\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" command=\"*export HISTFILE=*/dev/null*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "f7308845-6da8-468e-99f2-4271f2f5bb67",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"HISTFILE=\\\"/dev/null\\\"\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"HISTFILE=\\\"/dev/null\\\"\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" command=\"*export HISTFILE=*/dev/null*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "f12acddb-7502-4ce6-a146-5b62c59592f1",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"HISTIGNORE=\" and ProcessCommandLine has_any (\"ls*:rm*:ssh*\", \"HISTIGNORE='*'\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"HISTIGNORE=\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" command=\"*export HISTIGNORE=*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "1329d5ab-e10e-4e5e-93d1-4d907eb656e5",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit\" and RegistryValueName == \"ProcessCreationIncludeCmdLine_Enabled\" and RegistryValueData == \"0\" | union (DeviceProcessEvents | where FileName =~ \"reg.exe\" | where ProcessCommandLine has_all (\"ProcessCreationIncludeCmdLine_Enabled\", \"/d 0\")) | project Timestamp, DeviceName, AccountName, ProcessCommandLine, RegistryKey, RegistryValueData",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"ProcessCreationIncludeCmdLine_Enabled\" and action_process_image_command_line contains \"/d 0\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*ProcessCreationIncludeCmdLine_Enabled*\" CommandLine=\"*/d 0*\") OR (EventCode=13 TargetObject=\"*ProcessCreationIncludeCmdLine_Enabled*\" Details=\"DWORD (0x00000000)\") | table _time, host, User, CommandLine, TargetObject, Details"
+  },
+  {
+    "GUID": "95f5c72f-6dfe-45f3-a8c1-d8faa07176fa",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") | where ProcessCommandLine has_all (\"New-ItemProperty\", \"ProcessCreationIncludeCmdLine_Enabled\") and ProcessCommandLine has \"-Value 0\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-ItemProperty\" and action_process_image_command_line contains \"ProcessCreationIncludeCmdLine_Enabled\" and action_process_image_command_line contains \"-Value 0\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*New-ItemProperty*\" CommandLine=\"*ProcessCreationIncludeCmdLine_Enabled*\" CommandLine=\"*-Value 0*\" | table _time, host, User, CommandLine"
+  }
+]

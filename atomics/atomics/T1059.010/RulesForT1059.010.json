@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "7b5d350e-f758-43cc-a761-8e3f6b052a03",
+    "Defender": "DeviceProcessEvents | where FileName has_any (\"AutoHotKeyU64.exe\", \"AutoHotKey.exe\", \"AutoHotKeyU32.exe\") or ProcessCommandLine has \"calc.ahk\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name contains \"AutoHotKey\" or action_process_image_command_line contains \"calc.ahk\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*AutoHotKey*.exe\" OR CommandLine=\"*calc.ahk*\") | table _time, host, User, Image, CommandLine"
+  }
+]

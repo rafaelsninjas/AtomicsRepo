@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "687dcb93-9656-4853-9c36-9977315e9d23",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"insmod\" | where ProcessCommandLine has \"insmod\" and ProcessCommandLine has \"T1547006.ko\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"insmod\" | filter action_process_image_command_line contains \"T1547006.ko\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") comm=insmod CommandLine=\"*T1547006.ko*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "f4391089-d3a5-4dd1-ab22-0419527f2672",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"kextload\",\"kextunload\",\"kmutil\") | where ProcessCommandLine has \"SoftRAID.kext\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC and action_process_image_name in (\"kextload\",\"kextunload\",\"kmutil\") | filter action_process_image_command_line contains \"SoftRAID.kext\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery_results\" OR sourcetype=\"macos_secure\" (process_name=kextload OR process_name=kextunload OR process_name=kmutil) CommandLine=\"*SoftRAID.kext*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "f0007753-beb3-41ea-9948-760785e4c1e5",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"T1547006_iokit_loader\" or ProcessCommandLine has \"KextManagerLoadKextWithURL\" or ProcessCommandLine has \"SoftRAID.kext\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC and (action_process_image_name = \"T1547006_iokit_loader\" or action_process_image_command_line contains \"SoftRAID.kext\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery_results\" OR sourcetype=\"macos_secure\" (process_name=\"T1547006_iokit_loader\" OR CommandLine=\"*SoftRAID.kext*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "e5cb5564-cc7b-4050-86e8-f2d9eec1941f",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"system32\\Com\" and FileName =~ \"comadmin.dat\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name = \"comadmin.dat\" and action_file_path contains \"system32\\\\Com\" | fields agent_hostname, actor_effective_username, action_file_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*system32\\\\Com\\\\comadmin.dat\" | table _time, host, User, TargetFilename"
+  }
+]

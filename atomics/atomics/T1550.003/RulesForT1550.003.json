@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "dbf38128-7ba7-4776-bedf-cc2eed432098",
+    "Defender": "DeviceProcessEvents | where FileName has \"mimikatz\" | where ProcessCommandLine has \"kerberos::ptt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"mimikatz\" | filter action_process_image_command_line contains \"kerberos::ptt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*mimikatz*\" CommandLine=\"*kerberos::ptt*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a2fc4ec5-12c6-4fb4-b661-961f23f359cb",
+    "Defender": "DeviceProcessEvents | where FileName has \"rubeus\" | where ProcessCommandLine has \"asktgt\" or ProcessCommandLine has \"asktgs\" or ProcessCommandLine has \"/ptt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName has \"PsExec\" and ProcessCommandLine has \"rubeus\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_name contains \"rubeus\" or action_process_image_name contains \"PsExec\" | filter action_process_image_command_line contains \"asktgt\" or action_process_image_command_line contains \"asktgs\" or action_process_image_command_line contains \"/ptt\" or action_process_image_command_line contains \"rubeus\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*rubeus*\" OR (Image=\"*PsExec.exe\" CommandLine=\"*rubeus*\")) (CommandLine=\"*asktgt*\" OR CommandLine=\"*asktgs*\" OR CommandLine=\"*/ptt*\" OR CommandLine=\"*purge*\") | table _time, host, User, CommandLine"
+  }
+]

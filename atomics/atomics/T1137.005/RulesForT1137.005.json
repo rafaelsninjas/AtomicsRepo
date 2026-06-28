@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "ffadc988-b682-4a68-bd7e-4803666be637",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Outlook.Application\", \"GetNamespace\", \"DefaultStore.GetRules\") and ProcessCommandLine has_any (\"DeletePermanently\", \"Conditions.Subject\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Outlook.Application\" and action_process_image_command_line contains \"DeletePermanently\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Outlook.Application*\" CommandLine=\"*DeletePermanently*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "bddfd8d4-7687-4971-b611-50a537ab3ab4",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Outlook.Application\", \"DefaultStore.GetRules\", \"Conditions.From\") and ProcessCommandLine has \"Recipients.Add\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Conditions.From\" and action_process_image_command_line contains \"DeletePermanently\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Conditions.From*\" CommandLine=\"*DeletePermanently*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b0bd3d76-a57c-4699-83f4-8cd798dd09bd",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Outlook.Application\", \"rule.Actions.Forward\", \"Recipients.Add\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Actions.Forward\" and action_process_image_command_line contains \"Recipients.Add\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Actions.Forward*\" CommandLine=\"*Recipients.Add*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5ff5249a-5807-480e-ab52-c430497a8a25",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Outlook.Application\", \"GetNamespace(\\\"MAPI\\\")\", \"DefaultStore.GetRules\") and ProcessCommandLine has \"rules.Count\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"DefaultStore.GetRules\" and action_process_image_command_line contains \"rules.Count\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*DefaultStore.GetRules*\" CommandLine=\"*rules.Count*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "cb814cf8-24f2-41dc-a1cd-1c2073276d4a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"T1137005_hidden_rule_create.ps1\", \"-ExecutionPolicy Bypass\") or (ProcessCommandLine has \"Encoding]::Unicode.GetString\" and ProcessCommandLine has \"rules.Create\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"T1137005_hidden_rule_create.ps1\" or (action_process_image_command_line contains \"Unicode.GetString\" and action_process_image_command_line contains \"rules.Create\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" (CommandLine=\"*T1137005_hidden_rule_create.ps1*\" OR (CommandLine=\"*Unicode.GetString*\" CommandLine=\"*rules.Create*\")) | table _time, host, User, CommandLine"
+  }
+]

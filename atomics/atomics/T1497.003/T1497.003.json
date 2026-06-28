@@ -1,0 +1,13 @@
+{
+  "ID": "T1497.003",
+  "Title": "Time Based Evasion",
+  "Description": "Adversaries delay execution of malicious actions to evade time-bound or short-lived sandbox and analysis environments.",
+  "atomic_tests": [
+    {
+      "title": "Delay execution with ping",
+      "auto_generated_guid": "8b87dd03-8204-478c-bac3-3959f6528de3",
+      "description": "Uses the ping command to introduce a delay before executing a malicious payload.",
+      "command": "  ping -c #{ping_count} 8.8.8.8 > /dev/null\n  #{evil_command}\n"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "ce4fc678-364f-4282-af16-2fb4c78005ce",
+    "Defender": "DeviceFileEvents | where FileName has \"T1547.009_modified_shortcut.url\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName, InitiatingProcessFileName | union (DeviceProcessEvents | where ProcessCommandLine has \"T1547.009_modified_shortcut.url\" or (InitiatingProcessCommandLine has \"InternetShortcut\" and InitiatingProcessCommandLine has \"calc.exe\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter (event_type = ENUM.FILE and action_file_name contains \"T1547.009_modified_shortcut.url\") or (event_type = ENUM.PROCESS and action_process_image_command_line contains \"T1547.009_modified_shortcut.url\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 TargetFilename=\"*T1547.009_modified_shortcut.url\") OR (EventCode=1 CommandLine=\"*T1547.009_modified_shortcut.url*\") | table _time, host, User, TargetFilename, CommandLine"
+  },
+  {
+    "GUID": "cfdc954d-4bb0-4027-875b-a1893ce406f2",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"Start Menu\\Programs\\Startup\" and FileName =~ \"T1547.009.lnk\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name = \"T1547.009.lnk\" and action_file_path contains \"Startup\" | fields agent_hostname, actor_effective_username, action_file_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*Startup\\\\T1547.009.lnk\" | table _time, host, User, TargetFilename"
+  }
+]

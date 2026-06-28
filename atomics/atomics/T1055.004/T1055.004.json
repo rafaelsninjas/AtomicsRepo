@@ -1,0 +1,25 @@
+{
+  "ID": "T1055.004",
+  "Title": "Process Injection: Asynchronous Procedure Call",
+  "Description": "Adversaries inject malicious code into the address space of another process by queueing it to execute via an asynchronous procedure call (APC), allowing the code to run under the context of a separate, often legitimate, process.",
+  "atomic_tests": [
+    {
+      "title": "Process Injection via C#",
+      "auto_generated_guid": "611b39b7-e243-4c81-87a4-7145a90358b1",
+      "description": "Runs a compiled C# binary that exercises five process injection techniques including standard process injection, APC injection into an existing process, APC injection into a new process, IAT injection, and thread hijacking.",
+      "command": "\"#{exe_binary}\""
+    },
+    {
+      "title": "EarlyBird APC Queue Injection in Go",
+      "auto_generated_guid": "73785dd2-323b-4205-ab16-bb6f06677e14",
+      "description": "Creates a process in a suspended state, queues a UserAPC pointing to allocated shellcode via QueueUserAPC, then resumes the thread so NtTestAlert triggers early execution of the shellcode before AV/EDR hooks can detect it.",
+      "command": "$PathToAtomicsFolder\\T1055.004\\bin\\x64\\EarlyBird.exe -program \"#{spawn_process_path}\" -debug\n"
+    },
+    {
+      "title": "Remote Process Injection with Go using NtQueueApcThreadEx WinAPI",
+      "auto_generated_guid": "4cc571b1-f450-414a-850f-879baf36aa06",
+      "description": "Allocates memory for shellcode, copies it in, changes the page permissions to execute/read, and queues a Special User APC on the current thread via the undocumented NtQueueApcThreadEx WinAPI to execute it locally.",
+      "command": "$PathToAtomicsFolder\\T1055.004\\bin\\x64\\NtQueueApcThreadEx.exe -debug\n"
+    }
+  ]
+}

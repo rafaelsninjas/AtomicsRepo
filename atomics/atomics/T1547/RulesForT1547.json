@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "cb01b3da-b0e7-4e24-bf6d-de5223526785",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"pnputil.exe\" | where ProcessCommandLine has \"/add-driver\" and ProcessCommandLine has \"usbstor.inf\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"pnputil.exe\" | filter action_process_image_command_line contains \"/add-driver\" and action_process_image_command_line contains \"usbstor.inf\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\pnputil.exe\" CommandLine=\"*\\/add-driver*\" CommandLine=\"*usbstor.inf*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5cb0b071-8a5a-412f-839d-116beb2ed9f7",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"pnputil.exe\" | where ProcessCommandLine has \"-i\" and ProcessCommandLine has \"-a\" and ProcessCommandLine has \"acpipmi.inf\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"pnputil.exe\" | filter action_process_image_command_line contains \"-i\" and action_process_image_command_line contains \"-a\" and action_process_image_command_line contains \"acpipmi.inf\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\pnputil.exe\" CommandLine=\"*-i*-a*acpipmi.inf*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "fdd45306-74f6-4ade-9a97-0a4895961228",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Software\\Microsoft\\Terminal Server Client\\Default\\Addins\" | where RegistryValueName =~ \"Name\" and RegistryValueData has \"amsi.dll\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Terminal Server Client\\\\Default\\\\Addins\" | filter action_registry_value_name = \"Name\" and action_registry_data contains \"amsi.dll\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Terminal Server Client\\\\Default\\\\Addins*\" Details=\"*amsi.dll*\" | table _time, host, User, TargetObject, Details"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "e184b6bd-fb28-48aa-9a59-13012e33d7dc",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"PING.EXE\" and ProcessCommandLine has \"-n 4\" and ProcessCommandLine has \"8.8.8.8\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"PING.EXE\" and action_process_image_command_line contains \"-n 4\" and action_process_image_command_line contains \"8.8.8.8\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\PING.EXE\" CommandLine=\"*-n 4*8.8.8.8*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "be8f4019-d8b6-434c-a814-53123cdcc11e",
+    "Defender": "DeviceProcessEvents | where FileName == \"ping\" and ProcessCommandLine has \"-c 4\" and ProcessCommandLine has \"8.8.8.8\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type in (ENUM.AGENT_OS_LINUX, ENUM.AGENT_OS_MAC) and action_process_image_name = \"ping\" and action_process_image_command_line contains \"-c 4\" and action_process_image_command_line contains \"8.8.8.8\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\") CommandLine=\"*ping -c 4 8.8.8.8*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "f8160cde-4e16-4c8b-8450-6042d5363eb0",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") and ProcessCommandLine has \"Test-NetConnection\" and ProcessCommandLine has \"-ComputerName\" and not(ProcessCommandLine has \"-CommonTCPPort\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") and action_process_image_command_line contains \"Test-NetConnection\" and action_process_image_command_line contains \"-ComputerName\" and not action_process_image_command_line contains \"-CommonTCPPort\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Test-NetConnection*-ComputerName*\" NOT CommandLine=\"*-CommonTCPPort*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7c35779d-42ec-42ab-a283-6255b28e9d68",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") and ProcessCommandLine has \"Test-NetConnection\" and ProcessCommandLine has \"-CommonTCPPort HTTP\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") and action_process_image_command_line contains \"Test-NetConnection\" and action_process_image_command_line contains \"-CommonTCPPort HTTP\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Test-NetConnection*-CommonTCPPort HTTP*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "d9c32b3b-7916-45ad-aca5-6c902da80319",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") and ProcessCommandLine has \"Test-NetConnection\" and ProcessCommandLine has \"-CommonTCPPort SMB\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") and action_process_image_command_line contains \"Test-NetConnection\" and action_process_image_command_line contains \"-CommonTCPPort SMB\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Test-NetConnection*-CommonTCPPort SMB*\" | table _time, host, User, CommandLine"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "43e92449-ff60-46e9-83a3-1a38089df94d",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Install-TransportAgent\" and ProcessCommandLine has \"TransportAgentFactory\" and ProcessCommandLine has \"Enable-TransportAgent\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Install-TransportAgent\" and action_process_image_command_line contains \"TransportAgentFactory\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Install-TransportAgent*\" CommandLine=\"*TransportAgentFactory*\" | table _time, host, User, CommandLine"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "ca23bfb2-023f-49c5-8802-e66997de462d",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"msxsl.exe\" | where ProcessCommandLine has \"msxslxmlfile.xml\" and ProcessCommandLine has \"msxslscript.xsl\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"msxsl.exe\" | filter action_process_image_command_line contains \"msxslxmlfile.xml\" and action_process_image_command_line contains \"msxslscript.xsl\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\msxsl.exe\" CommandLine=\"*msxslxmlfile.xml*\" CommandLine=\"*msxslscript.xsl*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a7c3ab07-52fb-49c8-ab6d-e9c6d4a0a985",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"msxsl.exe\" | where ProcessCommandLine has \"http\" and ProcessCommandLine has_any (\"msxslxmlfile.xml\", \"msxslscript.xsl\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"msxsl.exe\" | filter action_process_image_command_line contains \"http\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\msxsl.exe\" CommandLine=\"*http*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "1b237334-3e21-4a0c-8178-b8c996124988",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" | where ProcessCommandLine has \"/FORMAT:\" and ProcessCommandLine has \"wmicscript.xsl\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" | filter action_process_image_command_line contains \"/FORMAT:\" and action_process_image_command_line contains \"wmicscript.xsl\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*/FORMAT:*\" CommandLine=\"*wmicscript.xsl*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7f5be499-33be-4129-a560-66021f379b9b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" | where ProcessCommandLine has \"/FORMAT:\" and ProcessCommandLine has \"http\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" | filter action_process_image_command_line contains \"/FORMAT:\" and action_process_image_command_line contains \"http\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*/FORMAT:*\" CommandLine=\"*http*\" | table _time, host, User, CommandLine"
+  }
+]

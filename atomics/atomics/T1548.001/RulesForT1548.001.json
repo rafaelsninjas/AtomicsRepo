@@ -1,0 +1,62 @@
+[
+  {
+    "GUID": "896dfe97-ae43-4101-8e96-9a7996555d80",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"sudo\", \"chown\", \"chmod\", \"make\") | where ProcessCommandLine has \"/tmp/hello\" and (ProcessCommandLine has \"chown root\" or ProcessCommandLine has \"chmod u+s\" or ProcessCommandLine has \"make /tmp/hello\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name in (\"sudo\", \"chown\", \"chmod\", \"make\")) | filter action_process_image_command_line contains \"/tmp/hello\" and (action_process_image_command_line contains \"chown root\" or action_process_image_command_line contains \"chmod u+s\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") (CommandLine=\"*chown root /tmp/hello*\" OR CommandLine=\"*chmod u+s /tmp/hello*\" OR CommandLine=\"*make /tmp/hello*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "dd580455-d84b-481b-b8b0-ac96f3b1dc4c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"chown\", \"chmod\", \"make\") | where ProcessCommandLine has \"/tmp/hello\" and (ProcessCommandLine has \"chown root /tmp/hello\" or ProcessCommandLine has \"chmod u+s /tmp/hello\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"/tmp/hello\" and (action_process_image_command_line contains \"chown root /tmp/hello\" or action_process_image_command_line contains \"chmod u+s /tmp/hello\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") (CommandLine=\"*chown root /tmp/hello*\" OR CommandLine=\"*chmod u+s /tmp/hello*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "759055b3-3885-4582-a8ec-c00c9d64dd79",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"chmod\", \"chown\", \"touch\") | where ProcessCommandLine has \"chmod u+xs\" or (ProcessCommandLine has \"chown root\" and ProcessCommandLine has \"evilBinary\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"chmod u+xs\" or (action_process_image_command_line contains \"chown root\" and action_process_image_command_line contains \"evilBinary\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") (CommandLine=\"*chmod u+xs*\" OR (CommandLine=\"*chown root*\" AND CommandLine=\"*evilBinary*\")) | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "9be9b827-ff47-4e1b-bef8-217db6fb7283",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"chmod\", \"chown\", \"touch\") | where ProcessCommandLine has \"chmod u+xs\" and ProcessCommandLine has \"evilBinary\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"chmod u+xs\" and action_process_image_command_line contains \"evilBinary\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*chmod u+xs*evilBinary*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "db55f666-7cba-46c6-9fe6-205a05c3242c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"chmod\", \"chown\", \"touch\") | where ProcessCommandLine has \"chmod g+xs\" and ProcessCommandLine has \"evilBinary\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"chmod g+xs\" and action_process_image_command_line contains \"evilBinary\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*chmod g+xs*evilBinary*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "1f73af33-62a8-4bf1-bd10-3bea931f2c0d",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"chmod\", \"chown\", \"touch\") | where ProcessCommandLine has \"chmod g+xs\" and ProcessCommandLine has \"evilBinary\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"chmod g+xs\" and action_process_image_command_line contains \"evilBinary\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*chmod g+xs*evilBinary*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "db53959c-207d-4000-9e7a-cd8eb417e072",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"setcap\", \"make\") | where ProcessCommandLine has \"cap_setuid=ep\" and ProcessCommandLine has \"/tmp/cap\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"setcap\" and action_process_image_command_line contains \"cap_setuid=ep\" and action_process_image_command_line contains \"/tmp/cap\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*setcap cap_setuid=ep /tmp/cap*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "1ac3272f-9bcf-443a-9888-4b1d3de785c1",
+    "Defender": "DeviceProcessEvents | where FileName == \"setcap\" | where ProcessCommandLine has \"cap_setuid=ep\" and ProcessCommandLine has \"evilBinary\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"setcap\" and action_process_image_command_line contains \"cap_setuid=ep\" and action_process_image_command_line contains \"evilBinary\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*setcap cap_setuid=ep*evilBinary*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "8e36da01-cd29-45fd-be72-8a0fcaad4481",
+    "Defender": "DeviceProcessEvents | where FileName == \"find\" | where ProcessCommandLine has \"/usr/bin\" and ProcessCommandLine has \"-perm -4000\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"find\" and action_process_image_command_line contains \"/usr/bin\" and action_process_image_command_line contains \"-perm -4000\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*find /usr/bin -perm -4000*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "3fb46e17-f337-4c14-9f9a-a471946533e2",
+    "Defender": "DeviceProcessEvents | where FileName == \"find\" | where ProcessCommandLine has \"/usr/bin\" and ProcessCommandLine has \"-perm -2000\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"find\" and action_process_image_command_line contains \"/usr/bin\" and action_process_image_command_line contains \"-perm -2000\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*find /usr/bin -perm -2000*\" | table _time, host, user, CommandLine"
+  }
+]

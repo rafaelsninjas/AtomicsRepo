@@ -1,0 +1,25 @@
+{
+  "ID": "T1546.011",
+  "Title": "Event Triggered Execution: Application Shimming",
+  "Description": "This technique achieves persistence and privilege escalation by installing or placing malicious Application Compatibility Shim Database (.sdb) files and related registry entries so attacker code executes whenever the targeted application runs.",
+  "atomic_tests": [
+    {
+      "title": "Application Shim Installation",
+      "auto_generated_guid": "9ab27e22-ee62-4211-962b-d36d9a0e6a18",
+      "description": "Installs a custom shim database file using sdbinst.exe to establish application shimming persistence.",
+      "command": "sdbinst.exe \"#{file_path}\"\n"
+    },
+    {
+      "title": "New shim database files created in the default shim database directory",
+      "auto_generated_guid": "aefd6866-d753-431f-a7a4-215ca7e3f13d",
+      "description": "Copies a custom shim database file into the default Windows shim database directories used for application compatibility patches.",
+      "command": "Copy-Item \"$PathToAtomicsFolder\\T1546.011\\bin\\T1546.011CompatDatabase.sdb\" C:\\Windows\\apppatch\\Custom\\T1546.011CompatDatabase.sdb\nCopy-Item \"$PathToAtomicsFolder\\T1546.011\\bin\\T1546.011CompatDatabase.sdb\" C:\\Windows\\apppatch\\Custom\\Custom64\\T1546.011CompatDatabase.sdb\n"
+    },
+    {
+      "title": "Registry key creation and/or modification events for SDB",
+      "auto_generated_guid": "9b6a06f9-ab5e-4e8d-8289-1df4289db02f",
+      "description": "Creates registry values under AppCompatFlags Custom and InstalledSDB keys mimicking locations FIN7 used to register malicious shim database patches.",
+      "command": "New-ItemProperty -Path HKLM:\"\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Custom\" -Name \"AtomicRedTeamT1546.011\" -Value \"AtomicRedTeamT1546.011\"\nNew-ItemProperty -Path HKLM:\"\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\InstalledSDB\" -Name \"AtomicRedTeamT1546.011\" -Value \"AtomicRedTeamT1546.011\"\n"
+    }
+  ]
+}

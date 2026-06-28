@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "f151ee37-9e2b-47e6-80e4-550b9f999b7a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Start-Process\" and ProcessCommandLine has \"-WindowStyle\" and ProcessCommandLine has \"hidden\" and ProcessCommandLine has \"calc.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"-WindowStyle\" and action_process_image_command_line contains \"hidden\" and action_process_image_command_line contains \"calc.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*-WindowStyle*hidden*\" CommandLine=\"*calc.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0ad9ab92-c48c-4f08-9b20-9633277c4646",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"chrome.exe\", \"msedge.exe\", \"firefox.exe\") | where ProcessCommandLine has \"--headless\" and ProcessCommandLine has \"--disable-gpu\" and ProcessCommandLine has \"mockbin.org\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"chrome.exe\", \"msedge.exe\", \"firefox.exe\") | filter action_process_image_command_line contains \"--headless\" and action_process_image_command_line contains \"mockbin.org\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\chrome.exe\" OR Image=\"*\\\\msedge.exe\" OR Image=\"*\\\\firefox.exe\") CommandLine=\"*--headless*\" CommandLine=\"*mockbin.org*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5510d22f-2595-4911-8456-4d630c978616",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"conhost.exe\" | where ProcessCommandLine has \"--headless\" and ProcessCommandLine has \"calc.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"conhost.exe\" | filter action_process_image_command_line contains \"--headless\" and action_process_image_command_line contains \"calc.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\conhost.exe\" CommandLine=\"*--headless*calc.exe*\" | table _time, host, User, CommandLine"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "391f5298-b12d-4636-8482-35d9c17d53a8",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"python\", \"python3\") | where ProcessCommandLine has \"import gzip\" and ProcessCommandLine has \"GzipFile\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"python\", \"python3\") | filter action_process_image_command_line contains \"gzip\" and action_process_image_command_line contains \"GzipFile\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"syslog\" (process=\"python*\") (\"import gzip\" OR \"GzipFile\") | table _time, host, user, process_exec"
+  },
+  {
+    "GUID": "c75612b2-9de0-4d7c-879c-10d7b077072d",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"python\", \"python3\") | where ProcessCommandLine has \"import bz2\" and ProcessCommandLine has \"bz2.compress\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"python\", \"python3\") | filter action_process_image_command_line contains \"bz2.compress\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"syslog\" (process=\"python*\") (\"import bz2\" OR \"bz2.compress\") | table _time, host, user, process_exec"
+  },
+  {
+    "GUID": "001a042b-859f-44d9-bf81-fd1c4e2200b0",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"python\", \"python3\") | where ProcessCommandLine has \"from zipfile import ZipFile\" and ProcessCommandLine has \"mode='w'\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"python\", \"python3\") | filter action_process_image_command_line contains \"ZipFile\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"syslog\" (process=\"python*\") (\"zipfile\" AND \"ZipFile\") | table _time, host, user, process_exec"
+  },
+  {
+    "GUID": "e86f1b4b-fcc1-4a2a-ae10-b49da01458db",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"python\", \"python3\") | where ProcessCommandLine has \"import tarfile\" and ProcessCommandLine has \"tarfile.open\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"python\", \"python3\") | filter action_process_image_command_line contains \"tarfile.open\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"syslog\" (process=\"python*\") (\"import tarfile\" OR \"tarfile.open\") | table _time, host, user, process_exec"
+  }
+]

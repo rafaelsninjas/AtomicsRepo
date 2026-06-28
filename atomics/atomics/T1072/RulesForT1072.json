@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "b4988cad-6ed2-434d-ace5-ea2670782129",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"Radmin Viewer 3\" and FileName =~ \"Radmin.exe\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"Radmin.exe\" and action_process_image_path contains \"Radmin Viewer 3\" | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\Radmin Viewer 3\\\\Radmin.exe\" | table _time, host, User, Image, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "e447b83b-a698-4feb-bed1-a7aaf45c3443",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"Admin Arsenal\\\\PDQ Deploy\" and FileName =~ \"PDQDeployConsole.exe\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"PDQDeployConsole.exe\" and action_process_image_path contains \"Admin Arsenal\" | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\Admin Arsenal\\\\PDQ Deploy\\\\PDQDeployConsole.exe\" | table _time, host, User, Image, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "2169e8b0-2ee7-44cb-8a6e-d816a5db7d8a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"choco.exe\" and ProcessCommandLine has_all (\"install\", \"-y\", \"7zip\") | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"choco.exe\" and action_process_image_command_line contains \"install\" and action_process_image_command_line contains \"7zip\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\choco.exe\" OR OriginalFileName=\"choco.exe\") CommandLine=\"*install*\" CommandLine=\"*-y*\" CommandLine=\"*7zip*\" | table _time, host, User, CommandLine, ParentImage"
+  }
+]

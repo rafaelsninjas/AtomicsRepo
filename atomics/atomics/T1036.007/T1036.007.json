@@ -1,0 +1,13 @@
+{
+  "ID": "T1036.007",
+  "Title": "Masquerading: Double File Extension",
+  "Description": "This technique appends an executable extension after a legitimate-looking file extension to disguise a malicious file as a document or image.",
+  "atomic_tests": [
+    {
+      "title": "File Extension Masquerading",
+      "auto_generated_guid": "c7fa0c3b-b57f-4cba-9118-863bf4e653fc",
+      "description": "Copies executables and scripts to filenames with double extensions (e.g. .docx.exe, .xls.vbs) to masquerade as documents or images, then runs them.",
+      "command": "copy \"#{exe_path}\" %temp%\\T1036.007_masquerading.docx.exe /Y\ncopy \"#{exe_path}\" %temp%\\T1036.007_masquerading.pdf.exe /Y\ncopy \"#{exe_path}\" %temp%\\T1036.007_masquerading.ps1.exe /Y\ncopy \"#{vbs_path}\" %temp%\\T1036.007_masquerading.xls.vbs /Y\ncopy \"#{vbs_path}\" %temp%\\T1036.007_masquerading.xlsx.vbs /Y\ncopy \"#{vbs_path}\" %temp%\\T1036.007_masquerading.png.vbs /Y\ncopy \"#{ps1_path}\" %temp%\\T1036.007_masquerading.doc.ps1 /Y\ncopy \"#{ps1_path}\" %temp%\\T1036.007_masquerading.pdf.ps1 /Y\ncopy \"#{ps1_path}\" %temp%\\T1036.007_masquerading.rtf.ps1 /Y\n%temp%\\T1036.007_masquerading.docx.exe\n%temp%\\T1036.007_masquerading.pdf.exe\n%temp%\\T1036.007_masquerading.ps1.exe\n%temp%\\T1036.007_masquerading.xls.vbs\n%temp%\\T1036.007_masquerading.xlsx.vbs\n%temp%\\T1036.007_masquerading.png.vbs\nC:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -File %temp%\\T1036.007_masquerading.doc.ps1\nC:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -File %temp%\\T1036.007_masquerading.pdf.ps1\nC:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -File %temp%\\T1036.007_masquerading.rtf.ps1"
+    }
+  ]
+}

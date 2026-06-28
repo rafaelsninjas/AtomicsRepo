@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "6581e4a7-42e3-43c5-a0d2-5a0d62f9702a",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"CapabilityAccessManager\\\\ConsentStore\\\\webcam\\\\NonPackaged\" and RegistryValueName in (\"LastUsedTimeStart\", \"LastUsedTimeStop\") | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"CapabilityAccessManager\\\\ConsentStore\\\\webcam\\\\NonPackaged\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*CapabilityAccessManager\\\\ConsentStore\\\\webcam\\\\NonPackaged*\" (TargetObject=\"*LastUsedTimeStart*\" OR TargetObject=\"*LastUsedTimeStop*\") | table _time, host, TargetObject, Details"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "ID": "T1552.003",
+  "Title": "Unsecured Credentials: Bash History",
+  "Description": "This technique covers searching local shell history files (e.g. bash or sh history) for sensitive strings such as passwords or SSH-related commands that users may have inadvertently typed and left recorded on disk.",
+  "atomic_tests": [
+    {
+      "title": "Search Through Bash History",
+      "auto_generated_guid": "3cfde62b-7c33-4b26-a61e-755d6131c8ce",
+      "description": "Searches the bash history file for credential-related commands and writes matches to an output file.",
+      "command": "cat #{bash_history_filename} | grep #{bash_history_grep_args} > #{output_file}\n"
+    },
+    {
+      "title": "Search Through sh History",
+      "auto_generated_guid": "d87d3b94-05b4-40f2-a80f-99864ffa6803",
+      "description": "Searches the sh history file for credential-related commands and writes matches to an output file.",
+      "command": "cat #{sh_history_filename} | grep #{sh_history_grep_args} > #{output_file}\n"
+    }
+  ]
+}

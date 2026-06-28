@@ -1,0 +1,50 @@
+[
+  {
+    "GUID": "09480053-2f98-4854-be6e-71ae5f672224",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" and ProcessCommandLine has_all (\"use\", \"IPC$\") | where ProcessCommandLine has \"/user:\" | summarize Attempts = count() by DeviceName, AccountName, bin(Timestamp, 5m) | where Attempts > 3",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"IPC$\" and action_process_image_command_line contains \"/user:\" | comp count() as attempts by agent_hostname, actor_effective_username | filter attempts > 3",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*use*IPC$*\" CommandLine=\"*/user:*\" | stats count by host, User | where count > 3"
+  },
+  {
+    "GUID": "c2969434-672b-4ec8-8df0-bbb91f40e250",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"LdapDirectoryIdentifier\", \"LdapConnection\") and ProcessCommandLine has_any (\"NTLM\", \"Kerberos\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"LdapDirectoryIdentifier\" and action_process_image_command_line contains \"LdapConnection\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*LdapDirectoryIdentifier*\" CommandLine=\"*LdapConnection*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5a51ef57-299e-4d62-8e11-2d440df55e69",
+    "Defender": "CloudAppEvents | where ActionType in (\"UserLoginFailed\", \"Connect-AzureAD\") | where Application has \"Azure Active Directory\" | summarize FailedAttempts = count() by AccountObjectId, bin(Timestamp, 10m) | where FailedAttempts > 2",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.GENERIC_EVENT and event_log_data contains \"Connect-AzureAD\" | comp count() as attempts by actor_effective_username | filter attempts > 2",
+    "Splunk": "index=azuread sourcetype=\"azure:aad:signin\" ResultType!=0 | stats count by UserPrincipalName | where count > 2"
+  },
+  {
+    "GUID": "59dbeb1a-79a7-4c2a-baf4-46d0f4c761c4",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"kerbrute.exe\" and ProcessCommandLine has \"bruteuser\" | where ProcessCommandLine has \"--dc\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"kerbrute.exe\" | filter action_process_image_command_line contains \"bruteuser\" and action_process_image_command_line contains \"--dc\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\kerbrute.exe\" CommandLine=\"*bruteuser*\" CommandLine=\"*--dc*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ba1bf0b6-f32b-4db0-b7cc-d78cacc76700",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has_all (\"useradd\", \"-G sudo\", \"password123\") or ProcessCommandLine has \"sudo_bruteforce.sh\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"useradd\" and action_process_image_command_line contains \"sudo\" and action_process_image_command_line contains \"password123\" or action_process_image_command_line contains \"sudo_bruteforce.sh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") (CommandLine=\"*useradd*-G sudo*password123*\" OR CommandLine=\"*sudo_bruteforce.sh*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "4097bc00-5eeb-4d56-aaf9-287d60351d95",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has_all (\"useradd\", \"-G wheel\", \"password123\") or ProcessCommandLine has \"sudo_bruteforce.sh\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"useradd\" and action_process_image_command_line contains \"wheel\" and action_process_image_command_line contains \"password123\" or action_process_image_command_line contains \"sudo_bruteforce.sh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") (CommandLine=\"*useradd*-G wheel*password123*\" OR CommandLine=\"*sudo_bruteforce.sh*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "abcde488-e083-4ee7-bc85-a5684edd7541",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has_all (\"pw adduser\", \"art\", \"-g wheel\") or ProcessCommandLine has \"sudo_bruteforce.sh\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"pw adduser\" and action_process_image_command_line contains \"wheel\" or action_process_image_command_line contains \"sudo_bruteforce.sh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" (CommandLine=\"*pw adduser*art*-g wheel*\" OR CommandLine=\"*pw usermod art*\" OR CommandLine=\"*sudo_bruteforce.sh*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "ed6c2c87-bba6-4a28-ac6e-c8af3d6c2ab5",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"plink.exe\" and ProcessCommandLine has_all (\"-ssh\", \"-l root\", \"-pw\") | summarize Attempts = count() by DeviceName, AccountName, bin(Timestamp, 5m) | where Attempts >= 5",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"plink.exe\" | filter action_process_image_command_line contains \"-ssh\" and action_process_image_command_line contains \"-l root\" and action_process_image_command_line contains \"-pw\" | comp count() as attempts by agent_hostname | filter attempts >= 5",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\plink.exe\" CommandLine=\"*-ssh*-l root*-pw*\" | stats count by host, User | where count >= 5"
+  }
+]

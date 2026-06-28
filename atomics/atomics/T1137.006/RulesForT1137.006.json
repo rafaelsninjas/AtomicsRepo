@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "441b1a0f-a771-428a-8af0-e99e4698cda3",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Excel.Application\", \"RegisterXLL\") and ProcessCommandLine has_any (\"excelxll_x64.xll\", \"excelxll_x86.xll\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"RegisterXLL\" and action_process_image_command_line contains \".xll\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*RegisterXLL*\" CommandLine=\"*.xll*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9c307886-9fef-41d5-b344-073a0f5b2f5f",
+    "Defender": "(DeviceFileEvents | where FolderPath has \"\\\\AppData\\\\Roaming\\\\Microsoft\\\\AddIns\\\\notepad.xll\" | project Timestamp, DeviceName, FolderPath, InitiatingProcessFileName) | union (DeviceRegistryEvents | where RegistryKey has \"Software\\\\Microsoft\\\\Office\" and RegistryKey has \"Excel\\\\Options\" and RegistryValueName == \"OPEN\" and RegistryValueData has \"notepad.xll\" | project Timestamp, DeviceName, RegistryKey, RegistryValueData, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.REGISTRY) | filter (action_file_path contains \"AddIns\\\\notepad.xll\") or (action_registry_key_name contains \"Excel\\\\Options\" and action_registry_data contains \"notepad.xll\") | fields agent_hostname, actor_effective_username, action_file_path, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 TargetFilename=\"*\\\\AddIns\\\\notepad.xll\") OR (EventCode=13 TargetObject=\"*Excel\\\\Options*OPEN*\" Details=\"*notepad.xll*\") | table _time, host, EventCode, TargetFilename, TargetObject, Details"
+  },
+  {
+    "GUID": "95408a99-4fa7-4cd6-a7ef-cb65f86351cf",
+    "Defender": "DeviceFileEvents | where FolderPath has \"\\\\AppData\\\\Roaming\\\\Microsoft\\\\Word\\\\Startup\\\\notepad.wll\" | project Timestamp, DeviceName, FolderPath, ActionType, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE | filter action_file_path contains \"Word\\\\Startup\\\\notepad.wll\" | fields agent_hostname, actor_effective_username, action_file_path, actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*\\\\Word\\\\Startup\\\\notepad.wll\" | table _time, host, TargetFilename, Image"
+  },
+  {
+    "GUID": "082141ed-b048-4c86-99c7-2b8da5b5bf48",
+    "Defender": "DeviceFileEvents | where FolderPath has \"\\\\AppData\\\\Roaming\\\\Microsoft\\\\Excel\\\\XLSTART\\\\notepad.xlam\" | project Timestamp, DeviceName, FolderPath, ActionType, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE | filter action_file_path contains \"Excel\\\\XLSTART\\\\notepad.xlam\" | fields agent_hostname, actor_effective_username, action_file_path, actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*\\\\Excel\\\\XLSTART\\\\notepad.xlam\" | table _time, host, TargetFilename, Image"
+  },
+  {
+    "GUID": "f89e58f9-2b49-423b-ac95-1f3e7cfd8277",
+    "Defender": "(DeviceFileEvents | where FolderPath has \"\\\\AppData\\\\Roaming\\\\Microsoft\\\\AddIns\\\\notepad.ppam\" | project Timestamp, DeviceName, FolderPath, InitiatingProcessFileName) | union (DeviceRegistryEvents | where RegistryKey has \"Software\\\\Microsoft\\\\Office\" and RegistryKey has \"PowerPoint\\\\AddIns\\\\notepad\" and RegistryValueName in (\"Autoload\", \"Path\") | project Timestamp, DeviceName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.REGISTRY) | filter (action_file_path contains \"AddIns\\\\notepad.ppam\") or (action_registry_key_name contains \"PowerPoint\\\\AddIns\\\\notepad\") | fields agent_hostname, actor_effective_username, action_file_path, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 TargetFilename=\"*\\\\AddIns\\\\notepad.ppam\") OR (EventCode=13 TargetObject=\"*PowerPoint\\\\AddIns\\\\notepad*\") | table _time, host, EventCode, TargetFilename, TargetObject, Details"
+  }
+]

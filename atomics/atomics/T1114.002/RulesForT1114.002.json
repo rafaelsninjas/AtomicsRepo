@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "36657d95-d9d6-4fbf-8a31-f4085607bafd",
+    "Defender": "CloudAppEvents | where ApplicationId == \"00000003-0000-0000-c000-000000000000\" or Application == \"Microsoft Graph\" | where ActionType in (\"Add application.\", \"Add service principal.\", \"Add app role assignment to service principal.\") or RawEventData has \"T1114.002 Atomic Test\" | project Timestamp, AccountDisplayName, ActionType, RawEventData",
+    "Cortex": "dataset = msft_graph_activity_logs | filter action_app_name contains \"T1114.002 Atomic Test\" or http_request_path contains \"/messages\" | fields _time, identity_orig, http_request_path, http_method",
+    "Splunk": "index=o365 (sourcetype=\"o365:management:activity\") (Operation=\"Add application.\" OR Operation=\"Add service principal.\" OR Operation=\"Add app role assignment to service principal.\" OR ObjectId=\"*Mail.Read*\") | table _time, UserId, Operation, ObjectId"
+  }
+]

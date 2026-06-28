@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "275d963d-3f36-476c-8bef-a2a3960ee6eb",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cscript.exe\", \"wscript.exe\") and ProcessCommandLine has \"SyncAppvPublishingServer.vbs\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_command_line contains \"SyncAppvPublishingServer.vbs\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*SyncAppvPublishingServer.vbs*\" | table _time, host, User, ParentImage, CommandLine"
+  },
+  {
+    "GUID": "2a8f2d3c-3dec-4262-99dd-150cb2a4d63a",
+    "Defender": "DeviceProcessEvents | where (FileName in~ (\"cscript.exe\") and ProcessCommandLine has \"manage-bde.wsf\") or (FileName in~ (\"cmd.exe\") and ProcessCommandLine has_all (\"set\", \"comspec=\")) | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_command_line contains \"manage-bde.wsf\" or action_process_image_command_line contains \"comspec=\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (CommandLine=\"*manage-bde.wsf*\" OR CommandLine=\"*comspec=*\") | table _time, host, User, Image, CommandLine"
+  }
+]

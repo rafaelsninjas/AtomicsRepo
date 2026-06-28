@@ -1,0 +1,13 @@
+{
+  "ID": "T1595.003",
+  "Title": "Active Scanning: Wordlist Scanning",
+  "Description": "Adversaries probe victim infrastructure by scanning for common directories and file paths using wordlists, in order to discover hidden resources prior to targeting.",
+  "atomic_tests": [
+    {
+      "title": "Web Server Wordlist Scan",
+      "auto_generated_guid": "89a83c3e-0b39-4c80-99f5-c2aa084098bd",
+      "description": "Scans a target web server with a wordlist of common directories and file paths and writes the results to an output file.",
+      "command": "Import-Module \"PathToAtomicsFolder/T1595.003/src/WebServerScan.ps1\"\nInvoke-WordlistScan -Target \"#{target}\" -Wordlist \"#{wordlist}\" -Timeout \"#{request_timeout}\" -OutputFile \"#{output_file}\"\nWrite-Host \"Scan complete. Results saved to: #{output_file}\"\n"
+    }
+  ]
+}

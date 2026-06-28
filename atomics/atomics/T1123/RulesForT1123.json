@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "9c3ad250-b185-4444-b5a9-d69218a10c95",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Get-AudioDevice\" and ProcessCommandLine has \"-Recording\" and ProcessCommandLine has \"Set-AudioDevice\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-AudioDevice\" and action_process_image_command_line contains \"Set-AudioDevice\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-AudioDevice*\" CommandLine=\"*Set-AudioDevice*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7a21cce2-6ada-4f7c-afd9-e1e9c481e44a",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"CapabilityAccessManager\\\\ConsentStore\\\\microphone\\\\NonPackaged\" and RegistryValueName in (\"LastUsedTimeStart\", \"LastUsedTimeStop\") | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"CapabilityAccessManager\\\\ConsentStore\\\\microphone\\\\NonPackaged\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*CapabilityAccessManager\\\\ConsentStore\\\\microphone\\\\NonPackaged*\" (TargetObject=\"*LastUsedTimeStart*\" OR TargetObject=\"*LastUsedTimeStop*\") | table _time, host, TargetObject, Details"
+  },
+  {
+    "GUID": "c7a0bb71-70ce-4a53-b115-881f241b795b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sh\" or ProcessCommandLine has \"T1123.sh\" | where ProcessCommandLine has \"T1123.m4a\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_command_line contains \"T1123.sh\" or action_process_image_command_line contains \"T1123.m4a\" or action_process_image_command_line contains \"QuickTime\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery_result\" OR sourcetype=\"mac:unified_log\" (CommandLine=\"*T1123.sh*\" OR CommandLine=\"*T1123.m4a*\" OR process_name=\"QuickTime Player\") | table _time, host, user, CommandLine"
+  }
+]

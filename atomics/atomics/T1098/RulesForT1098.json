@@ -1,0 +1,104 @@
+[
+  {
+    "GUID": "5598f7cb-cf43-455e-883a-f6008c5d46af",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Rename-LocalUser\" and ProcessCommandLine has \"HaHa_\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Rename-LocalUser\" and action_process_image_command_line contains \"HaHa_\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Rename-LocalUser*\" CommandLine=\"*HaHa_*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a55a22e9-a3d3-42ce-bd48-2653adb8f7a9",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-ADUser\" and ProcessCommandLine has \"Add-ADGroupMember\" and ProcessCommandLine has \"Domain Admins\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-ADUser\" and action_process_image_command_line contains \"Add-ADGroupMember\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*New-ADUser*\" CommandLine=\"*Add-ADGroupMember*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "8822c3b0-d9f9-4daf-a043-49f110a31122",
+    "Defender": "CloudAuditEvents | where ActionType in (\"CreateGroup\", \"AddUserToGroup\") | where AdditionalFields has \"atomicredteam\" | project Timestamp, ActionType, InitiatingUserOrApp, AdditionalFields",
+    "Cortex": "dataset = aws_raw_logs | filter event_name in (\"CreateGroup\", \"AddUserToGroup\") | filter raw_log contains \"atomicredteam\" | fields _time, event_name, user_identity, raw_log",
+    "Splunk": "index=aws sourcetype=\"aws:cloudtrail\" (eventName=\"CreateGroup\" OR eventName=\"AddUserToGroup\") requestParameters.groupName=\"atomicredteam\" | table _time, userIdentity.arn, eventName, requestParameters"
+  },
+  {
+    "GUID": "0e65ae27-5385-46b4-98ac-607a8ee82261",
+    "Defender": "CloudAuditEvents | where ActionType == \"Add member to role\" | where AdditionalFields has \"Global Reader\" or AdditionalFields has \"SuperUser\" | project Timestamp, ActionType, InitiatingUserOrApp, AdditionalFields",
+    "Cortex": "dataset = azure_ad_raw_logs | filter operation_name = \"Add member to role\" | filter raw_log contains \"Global Reader\" or raw_log contains \"SuperUser\" | fields _time, operation_name, initiated_by, raw_log",
+    "Splunk": "index=azuread sourcetype=\"azure:aad:audit\" OperationName=\"Add member to role\" (TargetResources{}.modifiedProperties{}.newValue=\"*Global Reader*\" OR TargetResources{}.userPrincipalName=\"*SuperUser*\") | table _time, InitiatedBy.user.userPrincipalName, OperationName, TargetResources"
+  },
+  {
+    "GUID": "92c40b3f-c406-4d1f-8d2b-c039bf5009e4",
+    "Defender": "CloudAuditEvents | where ActionType == \"Add member to role\" | where AdditionalFields has \"SuperSP\" and AdditionalFields has \"Global Reader\" | project Timestamp, ActionType, InitiatingUserOrApp, AdditionalFields",
+    "Cortex": "dataset = azure_ad_raw_logs | filter operation_name = \"Add member to role\" | filter raw_log contains \"SuperSP\" and raw_log contains \"Global Reader\" | fields _time, operation_name, initiated_by, raw_log",
+    "Splunk": "index=azuread sourcetype=\"azure:aad:audit\" OperationName=\"Add member to role\" TargetResources{}.displayName=\"SuperSP\" | table _time, InitiatedBy.user.userPrincipalName, OperationName, TargetResources"
+  },
+  {
+    "GUID": "1a94b3fc-b080-450a-b3d8-6d9b57b472ea",
+    "Defender": "CloudAuditEvents | where ActionType == \"Create role assignment\" | where AdditionalFields has \"SuperUser\" or AdditionalFields has \"Reader\" | project Timestamp, ActionType, InitiatingUserOrApp, AdditionalFields",
+    "Cortex": "dataset = azure_raw_logs | filter operation_name = \"Create role assignment\" | filter raw_log contains \"SuperUser\" | fields _time, operation_name, caller, raw_log",
+    "Splunk": "index=azure sourcetype=\"azure:monitor:activity\" operationName=\"Microsoft.Authorization/roleAssignments/write\" properties.message=\"*SuperUser*\" | table _time, caller, operationName, resourceId"
+  },
+  {
+    "GUID": "c8f4bc29-a151-48da-b3be-4680af56f404",
+    "Defender": "CloudAuditEvents | where ActionType == \"Create role assignment\" | where AdditionalFields has \"SuperSP\" | project Timestamp, ActionType, InitiatingUserOrApp, AdditionalFields",
+    "Cortex": "dataset = azure_raw_logs | filter operation_name = \"Create role assignment\" | filter raw_log contains \"SuperSP\" | fields _time, operation_name, caller, raw_log",
+    "Splunk": "index=azure sourcetype=\"azure:monitor:activity\" operationName=\"Microsoft.Authorization/roleAssignments/write\" properties.message=\"*SuperSP*\" | table _time, caller, operationName, resourceId"
+  },
+  {
+    "GUID": "94ea9cc3-81f9-4111-8dde-3fb54f36af4b",
+    "Defender": "CloudAuditEvents | where ActionType == \"Add app role assignment to service principal\" | where AdditionalFields has \"test_app\" or AdditionalFields has \"DirectoryRecommendations.Read.All\" | project Timestamp, ActionType, InitiatingUserOrApp, AdditionalFields",
+    "Cortex": "dataset = azure_ad_raw_logs | filter operation_name = \"Add app role assignment to service principal\" | filter raw_log contains \"test_app\" or raw_log contains \"DirectoryRecommendations.Read.All\" | fields _time, operation_name, initiated_by, raw_log",
+    "Splunk": "index=azuread sourcetype=\"azure:aad:audit\" OperationName=\"Add app role assignment to service principal\" TargetResources{}.displayName=\"test_app\" | table _time, InitiatedBy.user.userPrincipalName, OperationName, TargetResources"
+  },
+  {
+    "GUID": "d5b886d9-d1c7-4b6e-a7b0-460041bf2823",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ntdsutil.exe\" | where ProcessCommandLine has \"set dsrm password\" and ProcessCommandLine has \"sync from domain account\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"ntdsutil.exe\" | filter action_process_image_command_line contains \"set dsrm password\" and action_process_image_command_line contains \"sync from domain account\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\ntdsutil.exe\" CommandLine=\"*set dsrm password*\" CommandLine=\"*sync from domain account*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "fc5f9414-bd67-4f5f-a08e-e5381e29cbd1",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Set-ADAccountPassword\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-ADAccountPassword\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Set-ADAccountPassword*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "68190529-069b-4ffc-a942-919704158065",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Set-ADAccountPassword\" and ProcessCommandLine has \"UpperLowerLong\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-ADAccountPassword\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Set-ADAccountPassword*\" CommandLine=\"*UpperLowerLong*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7d984ef2-2db2-4cec-b090-e637e1698f61",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Set-ADAccountPassword\" and ProcessCommandLine has \"noSpecialChar\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-ADAccountPassword\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Set-ADAccountPassword*\" CommandLine=\"*noSpecialChar*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b299c120-44a7-4d68-b8e2-8ba5a28511ec",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Set-ADAccountPassword\" and ProcessCommandLine has \"lower-long-special\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-ADAccountPassword\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Set-ADAccountPassword*\" CommandLine=\"*lower-long-special*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "945da11e-977e-4dab-85d2-f394d03c5887",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Set-ADAccountPassword\" and ProcessCommandLine has \"UPPER-LONG-SPECIAL\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-ADAccountPassword\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Set-ADAccountPassword*\" CommandLine=\"*UPPER-LONG-SPECIAL*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "784d1349-5a26-4d20-af5e-d6af53bae460",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Set-ADAccountPassword\" and ProcessCommandLine has \"onlyUPandLowChars\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-ADAccountPassword\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Set-ADAccountPassword*\" CommandLine=\"*onlyUPandLowChars*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "81959d03-c51f-49a1-bb24-23f1ec885578",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Set-ADAccountPassword\" and ProcessCommandLine has \"Spring$((Get-Date).Year)\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-ADAccountPassword\" and action_process_image_command_line contains \"Spring\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Set-ADAccountPassword*\" CommandLine=\"*Spring*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7ece1dea-49f1-4d62-bdcc-5801e3292510",
+    "Defender": "CloudAuditEvents | where ActionType == \"google.iam.admin.v1.DeleteServiceAccountKey\" | where AdditionalFields has \"atomic-service-account\" | project Timestamp, ActionType, InitiatingUserOrApp, AdditionalFields",
+    "Cortex": "dataset = gcp_raw_logs | filter event_type = \"google.iam.admin.v1.DeleteServiceAccountKey\" | filter raw_log contains \"atomic-service-account\" | fields _time, event_type, actor_user, raw_log",
+    "Splunk": "index=gcp sourcetype=\"google:gcp:pubsub:audit\" protoPayload.methodName=\"google.iam.admin.v1.DeleteServiceAccountKey\" protoPayload.resourceName=\"*atomic-service-account*\" | table _time, protoPayload.authenticationInfo.principalEmail, protoPayload.methodName, protoPayload.resourceName"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "ID": "T1055.015",
+  "Title": "Process Injection: ListPlanting",
+  "Description": "This technique injects and executes shellcode in a remote process by abusing a Window with a ListView control, writing code to its memory and triggering execution via window messages, without using traditional thread creation APIs.",
+  "atomic_tests": [
+    {
+      "title": "Process injection ListPlanting",
+      "auto_generated_guid": "4f3c7502-b111-4dfe-8a6e-529307891a59",
+      "description": "Injects shellcode into a remote RegEdit process using the ListPlanting technique, writing to memory via NtWriteVirtualMemory and executing it through PostMessage on a ListView control.",
+      "command": "Start-Process \"#{exe_binary}\"\nStart-Sleep -Seconds 7\nGet-Process -Name Notepad -ErrorAction SilentlyContinue | Stop-Process -Force"
+    }
+  ]
+}

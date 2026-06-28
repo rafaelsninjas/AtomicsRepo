@@ -1,0 +1,13 @@
+{
+  "ID": "T1027.006",
+  "Title": "HTML Smuggling",
+  "Description": "This technique embeds a malicious payload inside an HTML file so it is decoded and assembled in the browser, evading network-based detection.",
+  "atomic_tests": [
+    {
+      "title": "HTML Smuggling Remote Payload",
+      "auto_generated_guid": "30cbeda4-08d9-42f1-8685-197fad677734",
+      "description": "Opens an HTML file that smuggles and downloads a remote ISO payload without requiring user interaction.",
+      "command": "& \"PathToAtomicsFolder\\T1027.006\\bin\\T1027_006_remote.html\""
+    }
+  ]
+}

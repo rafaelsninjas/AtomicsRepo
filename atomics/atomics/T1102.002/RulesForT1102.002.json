@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "ec9ab81c-8053-4957-8c66-0218381ab564",
+    "Defender": "DeviceNetworkEvents | where RemoteUrl has \"paste.rs\" | where InitiatingProcessCommandLine has_all (\"curl\", \"-X POST\") or InitiatingProcessCommandLine has \"paste.rs\" | project Timestamp, DeviceName, AccountName, RemoteUrl, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"curl\" | filter action_process_image_command_line contains \"paste.rs\" and (action_process_image_command_line contains \"-X POST\" or action_process_image_command_line contains \"--data-binary\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*curl*\" CommandLine=\"*paste.rs*\" (CommandLine=\"*-X POST*\" OR CommandLine=\"*--data-binary*\") | table _time, host, user, CommandLine"
+  }
+]

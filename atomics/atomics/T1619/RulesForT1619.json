@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "3c7094f8-71ec-4917-aeb8-a633d7ec4ef5",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"aws\", \"aws.exe\") | where ProcessCommandLine has \"aws s3 ls\" or (ProcessCommandLine has \"aws s3api list-objects-v2\" and ProcessCommandLine has \"--bucket\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"aws\", \"aws.exe\") | filter action_process_image_command_line contains \"s3 ls\" or (action_process_image_command_line contains \"s3api list-objects-v2\" and action_process_image_command_line contains \"--bucket\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"WinHostMon\") (CommandLine=\"*aws s3 ls*\" OR (CommandLine=\"*aws s3api list-objects-v2*\" AND CommandLine=\"*--bucket*\")) | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "070322a4-2c60-4c50-8ffb-c450a34fe7bf",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\", \"az.exe\", \"az\") | where ProcessCommandLine has \"az login\" or (ProcessCommandLine has \"az storage account list\" and ProcessCommandLine has \"allowSharedKeyAccess\") or ProcessCommandLine has_any (\"az storage share list\", \"az storage container list\", \"az storage blob list\", \"az storage table list\", \"az storage queue list\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\", \"az.exe\", \"az\") | filter action_process_image_command_line contains \"az login\" or action_process_image_command_line contains \"az storage account list\" or action_process_image_command_line contains \"az storage account show-connection-string\" or action_process_image_command_line contains \"az storage share list\" or action_process_image_command_line contains \"az storage container list\" or action_process_image_command_line contains \"az storage blob list\" or action_process_image_command_line contains \"az storage table list\" or action_process_image_command_line contains \"az storage queue list\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\" OR Image=\"*\\\\az.exe\") (CommandLine=\"*az login*\" OR CommandLine=\"*az storage account list*\" OR CommandLine=\"*az storage account show-connection-string*\" OR CommandLine=\"*az storage share list*\" OR CommandLine=\"*az storage container list*\" OR CommandLine=\"*az storage blob list*\" OR CommandLine=\"*az storage table list*\" OR CommandLine=\"*az storage queue list*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "146af1f1-b74e-4aa7-9895-505eb559b4b0",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"invoke-webrequest\" and ProcessCommandLine has \".blob.core.windows.net\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter lowercase(action_process_image_command_line) contains \"invoke-webrequest\" and action_process_image_command_line contains \".blob.core.windows.net\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*invoke-webrequest*\" CommandLine=\"*.blob.core.windows.net*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "3dab4bcc-667f-4459-aea7-4162dd2d6590",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-EnumerateAzureBlobs\" and ProcessCommandLine has_all (\"-base\", \"-permutations\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-EnumerateAzureBlobs\" and action_process_image_command_line contains \"-permutations\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Invoke-EnumerateAzureBlobs*\" CommandLine=\"*-permutations*\" | table _time, host, User, CommandLine"
+  }
+]

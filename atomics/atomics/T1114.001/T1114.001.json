@@ -1,0 +1,13 @@
+{
+  "ID": "T1114.001",
+  "Title": "Email Collection: Local Email Collection",
+  "Description": "Adversaries search through local email client installations to extract stored messages and harvest sensitive information from a user's mailbox.",
+  "atomic_tests": [
+    {
+      "title": "Email Collection with PowerShell Get-Inbox",
+      "auto_generated_guid": "3f1b5096-0139-4736-9b78-19bcb02bb1cb",
+      "description": "Searches a local Outlook installation, extracts mail, and saves the contents to a CSV file for later exfiltration.",
+      "command": "powershell -executionpolicy bypass -command \"#{file_path}\\Get-Inbox.ps1\" -file #{output_file}\n"
+    }
+  ]
+}

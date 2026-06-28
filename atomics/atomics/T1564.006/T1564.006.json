@@ -1,0 +1,25 @@
+{
+  "ID": "T1564.006",
+  "Title": "Run Virtual Instance",
+  "Description": "Technique for hiding malicious activity by running it inside a virtual machine instance, evading host-based security tooling and detection.",
+  "atomic_tests": [
+    {
+      "title": "Register Portable Virtualbox",
+      "auto_generated_guid": "c59f246a-34f8-4e4d-9276-c295ef9ba0dd",
+      "description": "Re-registers and reinstalls a portable VirtualBox installation, including its services and drivers, to prepare it for use without a full installer.",
+      "command": "\"C:\\Program Files\\Oracle\\VirtualBox\\VBoxSVC.exe\" /reregserver\nregsvr32 /S \"C:\\Program Files\\Oracle\\VirtualBox\\VboxC.dll\"\nrundll32 \"C:\\Program Files\\Oracle\\VirtualBox\\VBoxRT.dll,RTR3Init\"\nsc create VBoxDRV binpath= \"C:\\Program Files\\Oracle\\VirtualBox\\drivers\\VboxDrv.sys\" type= kernel start= auto error= normal displayname= PortableVBoxDRV\nsc start VBoxDRV\n"
+    },
+    {
+      "title": "Create and start VirtualBox virtual machine",
+      "auto_generated_guid": "88b81702-a1c0-49a9-95b2-2dd53d755767",
+      "description": "Creates and starts a new VirtualBox virtual machine using VBoxManage.",
+      "command": "\"#{vboxmanage_exe}\" createvm --name \"#{vm_name}\" --register\n\"#{vboxmanage_exe}\" modifyvm \"#{vm_name}\" --firmware efi\n\"#{vboxmanage_exe}\" startvm \"#{vm_name}\"\n"
+    },
+    {
+      "title": "Create and start Hyper-V virtual machine",
+      "auto_generated_guid": "fb8d4d7e-f5a4-481c-8867-febf13f8b6d3",
+      "description": "Creates and starts a new Generation 2 Hyper-V virtual machine with Secure Boot disabled.",
+      "command": "$VM = \"#{vm_name}\"\nNew-VM -Name $VM -Generation 2\nSet-VMFirmware $VM -EnableSecureBoot Off\nStart-VM $VM"
+    }
+  ]
+}

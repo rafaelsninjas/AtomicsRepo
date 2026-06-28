@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "435057fb-74b1-410e-9403-d81baf194f75",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"crontab\" | where ProcessCommandLine has \"-l\" or ProcessCommandLine has \"/tmp/persistevil\" or ProcessCommandLine has \"/tmp/notevil\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type in (ENUM.AGENT_OS_LINUX, ENUM.AGENT_OS_MAC) and action_process_image_name = \"crontab\" | filter action_process_image_command_line contains \"/tmp/persistevil\" or action_process_image_command_line contains \"/tmp/notevil\" or action_process_image_command_line contains \"-l\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osx_secure\" OR sourcetype=\"sysmon:linux\") (CommandLine=\"*crontab -l*\" OR CommandLine=\"*/tmp/persistevil*\" OR CommandLine=\"*/tmp/notevil*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "b7d42afa-9086-4c8a-b7b0-8ea3faa6ebb0",
+    "Defender": "DeviceFileEvents | where FolderPath has_any (\"/etc/cron.daily/\", \"/etc/cron.hourly/\", \"/etc/cron.monthly/\", \"/etc/cron.weekly/\") and FolderPath has \"persistevil\" | project Timestamp, DeviceName, FolderPath, FileName, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type in (ENUM.AGENT_OS_LINUX, ENUM.AGENT_OS_MAC) | filter (action_file_path contains \"/etc/cron.daily/\" or action_file_path contains \"/etc/cron.hourly/\" or action_file_path contains \"/etc/cron.monthly/\" or action_file_path contains \"/etc/cron.weekly/\") and action_file_path contains \"persistevil\" | fields agent_hostname, actor_effective_username, action_file_path",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osx_secure\" OR sourcetype=\"sysmon:linux\") (CommandLine=\"*/etc/cron.daily/persistevil*\" OR CommandLine=\"*/etc/cron.hourly/persistevil*\" OR CommandLine=\"*/etc/cron.monthly/persistevil*\" OR CommandLine=\"*/etc/cron.weekly/persistevil*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "078e69eb-d9fb-450e-b9d0-2e118217c846",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/etc/cron.d/\" and FolderPath has \"persistevil\" | project Timestamp, DeviceName, FolderPath, FileName, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_file_path contains \"/etc/cron.d/\" and action_file_path contains \"persistevil\" | fields agent_hostname, actor_effective_username, action_file_path",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*/etc/cron.d/persistevil*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "2d943c18-e74a-44bf-936f-25ade6cccab4",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/var/spool/cron/crontabs/\" and FolderPath has \"persistevil\" | project Timestamp, DeviceName, FolderPath, FileName, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_file_path contains \"/var/spool/cron/crontabs/\" and action_file_path contains \"persistevil\" | fields agent_hostname, actor_effective_username, action_file_path",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*/var/spool/cron/crontabs/persistevil*\" | table _time, host, user, CommandLine"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "89a83c3e-0b39-4c80-99f5-c2aa084098bd",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"WebServerScan.ps1\" and ProcessCommandLine has \"Invoke-WordlistScan\" and ProcessCommandLine has \"-Wordlist\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-WordlistScan\" and action_process_image_command_line contains \"WebServerScan.ps1\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-WordlistScan*\" CommandLine=\"*WebServerScan.ps1*\" | table _time, host, User, CommandLine"
+  }
+]

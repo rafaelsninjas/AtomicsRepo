@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "58bd8c8d-3a1a-4467-a69c-439c75469b07",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-Process\" and ProcessCommandLine has \"ProcessName\" and ProcessCommandLine has_any (\"-match \\\"dbg\\\"\", \"-match \\\"debug\\\"\") or ProcessCommandLine has \"[System.Diagnostics.Debugger]::IsAttached\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter (action_process_image_command_line contains \"Get-Process\" and action_process_image_command_line contains \"ProcessName\" and (action_process_image_command_line contains \"dbg\" or action_process_image_command_line contains \"debug\")) or action_process_image_command_line contains \"System.Diagnostics.Debugger\" and action_process_image_command_line contains \"IsAttached\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") ((CommandLine=\"*Get-Process*\" CommandLine=\"*ProcessName*\" (CommandLine=\"*dbg*\" OR CommandLine=\"*debug*\")) OR (CommandLine=\"*System.Diagnostics.Debugger*\" CommandLine=\"*IsAttached*\")) | table _time, host, User, CommandLine"
+  }
+]

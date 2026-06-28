@@ -1,0 +1,13 @@
+{
+  "ID": "T1059.010",
+  "Title": "Command and Scripting Interpreter: AutoHotKey & AutoIT",
+  "Description": "Adversaries abuse AutoHotKey or AutoIT script interpreters to execute malicious scripts as an alternative to standard command-line shells, evading detections focused on conventional interpreters.",
+  "atomic_tests": [
+    {
+      "title": "AutoHotKey script execution",
+      "auto_generated_guid": "7b5d350e-f758-43cc-a761-8e3f6b052a03",
+      "description": "Launches the AutoHotKey executable to run an AutoHotKey script that displays a message box and opens the calculator.",
+      "command": "Start-Process -FilePath \"#{autohotkey_path}\" -ArgumentList \"#{script_path}\"\n"
+    }
+  ]
+}

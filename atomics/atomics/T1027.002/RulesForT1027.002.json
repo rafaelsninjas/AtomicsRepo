@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "11c46cd8-e471-450e-acb8-52a1216ae6a4",
+    "Defender": "DeviceProcessEvents | where FileName == \"packed_bin\" and FolderPath has \"/tmp/\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"packed_bin\" and action_process_image_path contains \"/tmp/\" | fields agent_hostname, actor_effective_username, action_process_image_path",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (process_name=\"packed_bin\" OR CommandLine=\"*/tmp/packed_bin*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "f06197f8-ff46-48c2-a0c6-afc1b50665e1",
+    "Defender": "DeviceProcessEvents | where FileName == \"packed_bin\" and FolderPath has \"/tmp/\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"packed_bin\" and action_process_image_path contains \"/tmp/\" | fields agent_hostname, actor_effective_username, action_process_image_path",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (process_name=\"packed_bin\" OR CommandLine=\"*/tmp/packed_bin*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "b16ef901-00bb-4dda-b4fc-a04db5067e20",
+    "Defender": "DeviceProcessEvents | where FileName == \"packed_bin\" and FolderPath has \"/tmp/\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_name = \"packed_bin\" and action_process_image_path contains \"/tmp/\" | fields agent_hostname, actor_effective_username, action_process_image_path",
+    "Splunk": "index=* (sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\") (process_name=\"packed_bin\" OR CommandLine=\"*/tmp/packed_bin*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "4d46e16b-5765-4046-9f25-a600d3e65e4d",
+    "Defender": "DeviceProcessEvents | where FileName == \"packed_bin\" and FolderPath has \"/tmp/\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_name = \"packed_bin\" and action_process_image_path contains \"/tmp/\" | fields agent_hostname, actor_effective_username, action_process_image_path",
+    "Splunk": "index=* (sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\") (process_name=\"packed_bin\" OR CommandLine=\"*/tmp/packed_bin*\") | table _time, host, user, CommandLine"
+  }
+]

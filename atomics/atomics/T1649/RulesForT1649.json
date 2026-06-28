@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "eb121494-82d1-4148-9e2b-e624e03fbf3d",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Export-Certificate\" and ProcessCommandLine has \"Cert:\\\\CurrentUser\\\\My\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName\n| union (DeviceFileEvents | where FolderPath has_any (\"\\\\T1649\\\\certs\", \"\\\\T1649\\\\atomic_certs.zip\") and ActionType in (\"FileCreated\", \"FileModified\") | project Timestamp, DeviceName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Export-Certificate\" and action_process_image_command_line contains \"Cert:\\CurrentUser\\My\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Export-Certificate*\" CommandLine=\"*Cert:\\\\CurrentUser\\\\My*\" | table _time, host, User, CommandLine"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "979356b9-b588-4e49-bba4-c35517c484f5",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"aws\" and ProcessCommandLine has \"--no-sign-request\" and ProcessCommandLine has \"s3\" and ProcessCommandLine has \"cp\" and ProcessCommandLine has \"--recursive\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"aws\" | filter action_process_image_command_line contains \"--no-sign-request\" and action_process_image_command_line contains \"s3 cp\" and action_process_image_command_line contains \"--recursive\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos_secure\") CommandLine=\"*aws*\" CommandLine=\"*--no-sign-request*\" CommandLine=\"*s3 cp*\" CommandLine=\"*--recursive*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "67374845-b4c8-4204-adcc-9b217b65d4f1",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"az.exe\", \"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_any (\"storage file download-batch\", \"storage blob download-batch\") and ProcessCommandLine has \"--connection-string\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"az.exe\", \"powershell.exe\", \"pwsh.exe\") | filter (action_process_image_command_line contains \"storage file download-batch\" or action_process_image_command_line contains \"storage blob download-batch\") and action_process_image_command_line contains \"--connection-string\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\az.exe\" OR Image=\"*\\\\powershell.exe\") (CommandLine=\"*storage file download-batch*\" OR CommandLine=\"*storage blob download-batch*\") CommandLine=\"*--connection-string*\" | table _time, host, User, CommandLine"
+  }
+]

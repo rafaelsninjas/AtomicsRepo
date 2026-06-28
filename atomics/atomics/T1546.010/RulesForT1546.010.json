@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "a58d9386-3080-4242-ab5f-454c16503d18",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has \"import\" and ProcessCommandLine has \"T1546.010\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine | union (DeviceRegistryEvents | where RegistryKey has @\"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows\" and RegistryValueName =~ \"AppInit_DLLs\" and RegistryValueData has_any (\"T1546.010.dll\", \"T1546.010x86.dll\") | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryValueData)",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.PROCESS, ENUM.REGISTRY) | filter (action_process_image_name = \"reg.exe\" and action_process_image_command_line contains \"import\" and action_process_image_command_line contains \"T1546.010\") or (action_registry_key_name contains \"CurrentVersion\\\\Windows\" and action_registry_value_name = \"AppInit_DLLs\" and (action_registry_data contains \"T1546.010.dll\" or action_registry_data contains \"T1546.010x86.dll\")) | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" ((EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*import*\" CommandLine=\"*T1546.010*\") OR (EventCode=13 TargetObject=\"*CurrentVersion\\\\Windows*\" TargetObject=\"*AppInit_DLLs*\" (Details=\"*T1546.010.dll*\" OR Details=\"*T1546.010x86.dll*\"))) | table _time, host, User, CommandLine, TargetObject, Details"
+  }
+]

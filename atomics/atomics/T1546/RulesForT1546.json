@@ -1,0 +1,56 @@
+[
+  {
+    "GUID": "aca9ae16-7425-4b6d-8c30-cad306fdbd5b",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SYSTEM\\CurrentControlSet\\Services\\WinSock2\\Parameters\" and RegistryValueName =~ \"AutodialDLL\" and RegistryValueData has \"AltWinSock2DLL.dll\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY | filter action_registry_key_name contains \"WinSock2\\\\Parameters\" and action_registry_value_name = \"AutodialDLL\" and action_registry_data contains \"AltWinSock2DLL.dll\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*WinSock2\\\\Parameters\\\\AutodialDLL*\" Details=\"*AltWinSock2DLL.dll*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "a574dafe-a903-4cce-9701-14040f4f3532",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"New-ItemProperty\", \"Command Processor\", \"AutoRun\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceRegistryEvents | where RegistryKey has @\"Software\\Microsoft\\Command Processor\" and RegistryValueName =~ \"AutoRun\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-ItemProperty\" and action_process_image_command_line contains \"Command Processor\" and action_process_image_command_line contains \"AutoRun\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*New-ItemProperty*\" CommandLine=\"*Command Processor*\" CommandLine=\"*AutoRun*\") OR (EventCode=13 TargetObject=\"*Software\\\\Microsoft\\\\Command Processor\\\\AutoRun*\") | table _time, host, User, CommandLine, TargetObject, Details"
+  },
+  {
+    "GUID": "36b8dbf9-59b1-4e9b-a3bb-36e80563ef01",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"HKCU:\\Software\\Microsoft\\Command Processor\", \"New-ItemProperty\", \"AutoRun\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine | union (DeviceRegistryEvents | where RegistryKey has @\"Software\\Microsoft\\Command Processor\" and RegistryValueName =~ \"AutoRun\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"HKCU:\\\\Software\\\\Microsoft\\\\Command Processor\" and action_process_image_command_line contains \"New-ItemProperty\" and action_process_image_command_line contains \"AutoRun\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*HKCU:\\\\Software\\\\Microsoft\\\\Command Processor*\" CommandLine=\"*New-ItemProperty*\" CommandLine=\"*AutoRun*\") OR (EventCode=13 TargetObject=\"*Software\\\\Microsoft\\\\Command Processor\\\\AutoRun*\") | table _time, host, User, CommandLine, TargetObject, Details"
+  },
+  {
+    "GUID": "adae83d3-0df6-45e7-b2c3-575f91584577",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"New-CimSession\", \"Invoke-CimMethod\", \"Win32_Process\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-CimSession\" and action_process_image_command_line contains \"Invoke-CimMethod\" and action_process_image_command_line contains \"Win32_Process\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*New-CimSession*\" CommandLine=\"*Invoke-CimMethod*\" CommandLine=\"*Win32_Process*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "17d1a3cc-3373-495a-857a-e5dd005fb302",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has_all (\"Windows Error Reporting\\Hangs\", \"/v Debugger\", \"notepad.exe\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceRegistryEvents | where RegistryKey has @\"Windows Error Reporting\\Hangs\" and RegistryValueName =~ \"Debugger\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"Windows Error Reporting\\\\Hangs\" and action_process_image_command_line contains \"Debugger\" and action_process_image_command_line contains \"notepad.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*Windows Error Reporting\\\\Hangs*\" CommandLine=\"*Debugger*\" CommandLine=\"*notepad.exe*\") OR (EventCode=13 TargetObject=\"*Windows Error Reporting\\\\Hangs\\\\Debugger*\") | table _time, host, User, CommandLine, TargetObject, Details"
+  },
+  {
+    "GUID": "2db7852e-5a32-4ec7-937f-f4e027881700",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has_all (\"Terminal Server Client\", \"/v ClxDllPath\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceRegistryEvents | where RegistryKey has @\"Microsoft\\Terminal Server Client\" and RegistryValueName =~ \"ClxDllPath\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"Terminal Server Client\" and action_process_image_command_line contains \"ClxDllPath\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*Terminal Server Client*\" CommandLine=\"*ClxDllPath*\") OR (EventCode=13 TargetObject=\"*Terminal Server Client\\\\ClxDllPath*\") | table _time, host, User, CommandLine, TargetObject, Details"
+  },
+  {
+    "GUID": "b7fc4c3f-fe6e-479a-ba27-ef91b88536e3",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has_all (\"Terminal Server\\AddIns\\TestDVCPlugin\", \"/v Path\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceRegistryEvents | where RegistryKey has @\"Terminal Server\\AddIns\\TestDVCPlugin\" and RegistryValueName =~ \"Path\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"Terminal Server\\\\AddIns\\\\TestDVCPlugin\" and action_process_image_command_line contains \"/v Path\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*Terminal Server\\\\AddIns\\\\TestDVCPlugin*\" CommandLine=\"*/v Path*\") OR (EventCode=13 TargetObject=\"*Terminal Server\\\\AddIns\\\\TestDVCPlugin\\\\Path*\") | table _time, host, User, CommandLine, TargetObject, Details"
+  },
+  {
+    "GUID": "547a4736-dd1c-4b48-b4fe-e916190bb2e7",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"Windows\\Setup\\Scripts\\ErrorHandler.cmd\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"Setup.exe\" and FolderPath has @\"System32\\oobe\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.PROCESS) | filter (action_file_path contains \"Windows\\\\Setup\\\\Scripts\\\\ErrorHandler.cmd\") or (action_process_image_name = \"Setup.exe\" and action_process_image_path contains \"oobe\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 TargetFilename=\"*Windows\\\\Setup\\\\Scripts\\\\ErrorHandler.cmd*\") OR (EventCode=1 Image=\"*\\\\oobe\\\\Setup.exe\") | table _time, host, User, TargetFilename, Image, CommandLine"
+  },
+  {
+    "GUID": "f0027655-25ef-47b0-acaf-3d83d106156c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has_all (\"Office\\16.0\\Word\\Options\", \"/v STARTUP-PATH\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceRegistryEvents | where RegistryKey has @\"Office\\16.0\\Word\\Options\" and RegistryValueName =~ \"STARTUP-PATH\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"Office\\\\16.0\\\\Word\\\\Options\" and action_process_image_command_line contains \"STARTUP-PATH\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*Office\\\\16.0\\\\Word\\\\Options*\" CommandLine=\"*STARTUP-PATH*\") OR (EventCode=13 TargetObject=\"*Office\\\\16.0\\\\Word\\\\Options\\\\STARTUP-PATH*\") | table _time, host, User, CommandLine, TargetObject, Details"
+  }
+]

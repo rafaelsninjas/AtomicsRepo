@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "fb3d46c6-9480-4803-8d7d-ce676e1f1a9b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"xattr\" | where ProcessCommandLine has \"-d\" and ProcessCommandLine has \"com.apple.quarantine\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"xattr\" | filter action_process_image_command_line contains \"-d\" and action_process_image_command_line contains \"com.apple.quarantine\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery_process\" OR sourcetype=\"macos_secure\" process_name=xattr process=\"*-d*\" process=\"*com.apple.quarantine*\" | table _time, host, user, process"
+  }
+]

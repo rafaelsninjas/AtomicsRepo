@@ -1,0 +1,13 @@
+{
+  "ID": "T1221",
+  "Title": "Template Injection",
+  "Description": "This technique covers crafting a document file that references a remote malicious template, causing the application to load and execute the template's embedded code when the document is opened.",
+  "atomic_tests": [
+    {
+      "title": "WINWORD Remote Template Injection",
+      "auto_generated_guid": "1489e08a-82c7-44ee-b769-51b72d03521d",
+      "description": "Opens a .docx file that loads a remote macro-enabled .dotm template and executes its embedded code.",
+      "command": "start \"#{docx_file}\"\n"
+    }
+  ]
+}

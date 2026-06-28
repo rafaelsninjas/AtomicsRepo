@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "f592ba2a-e9e8-4d62-a459-ef63abd819fd",
+    "Defender": "DeviceProcessEvents | where InitiatingProcessFileName in~ (\"winword.exe\", \"excel.exe\") | where FileName in~ (\"cmd.exe\") and ProcessCommandLine has_all (\"/k\", \"calc.exe\") | project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and causality_actor_process_image_name in (\"winword.exe\", \"excel.exe\") | filter action_process_image_name = \"cmd.exe\" and action_process_image_command_line contains \"/k\" and action_process_image_command_line contains \"calc.exe\" | fields agent_hostname, actor_effective_username, causality_actor_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 ParentImage=\"*\\\\WINWORD.EXE\" Image=\"*\\\\cmd.exe\" CommandLine=\"*/k*calc.exe*\" | table _time, host, User, ParentImage, Image, CommandLine"
+  },
+  {
+    "GUID": "47c21fb6-085e-4b0d-b4d2-26d72c3830b3",
+    "Defender": "DeviceProcessEvents | where (FileName =~ \"cmd.exe\" and ProcessCommandLine has \"DDE_Document.docx\") or (InitiatingProcessFileName in~ (\"winword.exe\") and FileName in~ (\"powershell.exe\")) | project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_command_line contains \"DDE_Document.docx\" or (causality_actor_process_image_name = \"winword.exe\" and action_process_image_name = \"powershell.exe\")) | fields agent_hostname, actor_effective_username, causality_actor_process_image_name, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (CommandLine=\"*DDE_Document.docx*\" OR (ParentImage=\"*\\\\WINWORD.EXE\" Image=\"*\\\\powershell.exe\")) | table _time, host, User, ParentImage, Image, CommandLine"
+  },
+  {
+    "GUID": "cf91174c-4e74-414e-bec0-8d60a104d181",
+    "Defender": "DeviceProcessEvents | where InitiatingProcessFileName in~ (\"winword.exe\", \"excel.exe\") | where FileName in~ (\"cmd.exe\", \"powershell.exe\") and (ProcessCommandLine has \"calc.exe\" or ProcessCommandLine has_all (\"QUOTE\", \"WindowsPowerShell\") or ProcessCommandLine has \"DownloadString\" and ProcessCommandLine has \"download.ps1\") | project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and causality_actor_process_image_name in (\"winword.exe\", \"excel.exe\") and action_process_image_name in (\"cmd.exe\", \"powershell.exe\") | filter action_process_image_command_line contains \"calc.exe\" or action_process_image_command_line contains \"download.ps1\" or action_process_image_command_line contains \"DownloadString\" | fields agent_hostname, actor_effective_username, causality_actor_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 ParentImage=\"*\\\\WINWORD.EXE\" (Image=\"*\\\\cmd.exe\" OR Image=\"*\\\\powershell.exe\") (CommandLine=\"*calc.exe*\" OR CommandLine=\"*download.ps1*\" OR CommandLine=\"*DownloadString*\") | table _time, host, User, ParentImage, Image, CommandLine"
+  }
+]

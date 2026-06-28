@@ -1,0 +1,68 @@
+[
+  {
+    "GUID": "9c10dc6b-20bd-403a-8e67-50ef7d07ed4e",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"aws cloudtrail\" and (ProcessCommandLine has \"stop-logging\" or ProcessCommandLine has \"delete-trail\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"aws cloudtrail\" and (action_process_image_command_line contains \"stop-logging\" or action_process_image_command_line contains \"delete-trail\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=cloudtrail eventName IN (\"StopLogging\",\"DeleteTrail\",\"UpdateTrail\") | table _time, eventName, requestParameters.name, userIdentity.arn, sourceIPAddress"
+  },
+  {
+    "GUID": "5e09bed0-7d33-453b-9bf3-caea32bff719",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Connect-AzureAD\", \"Remove-AzEventHub\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Remove-AzEventHub\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=azure_activity operationName=\"Microsoft.EventHub/namespaces/eventhubs/delete\" OR operationName=\"*Remove-AzEventHub*\" | table _time, operationName, caller, resourceGroupName"
+  },
+  {
+    "GUID": "1ee572f3-056c-4632-a7fc-7e7c42b1543c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Connect-ExchangeOnline\", \"Set-AdminAuditLogConfig\", \"UnifiedAuditLogIngestionEnabled\") and ProcessCommandLine has \"$False\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-AdminAuditLogConfig\" and action_process_image_command_line contains \"UnifiedAuditLogIngestionEnabled\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=o365 OfficeWorkload=Exchange Operation=\"Set-AdminAuditLogConfig\" Parameters{}=\"*UnifiedAuditLogIngestionEnabled:False*\" | table _time, UserId, Operation, Parameters"
+  },
+  {
+    "GUID": "a27418de-bdce-4ebd-b655-38f11142bf0c",
+    "Defender": "DeviceProcessEvents | where FileName has \"stratus\" | where ProcessCommandLine has \"cloudtrail-event-selectors\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_name contains \"stratus\" and action_process_image_command_line contains \"cloudtrail-event-selectors\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=cloudtrail eventName=\"PutEventSelectors\" | table _time, eventName, requestParameters, userIdentity.arn, sourceIPAddress"
+  },
+  {
+    "GUID": "22d89a2f-d475-4895-b2d4-68626d49c029",
+    "Defender": "DeviceProcessEvents | where FileName has \"stratus\" | where ProcessCommandLine has \"cloudtrail-lifecycle-rule\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_name contains \"stratus\" and action_process_image_command_line contains \"cloudtrail-lifecycle-rule\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=cloudtrail eventName=\"PutBucketLifecycleConfiguration\" | table _time, eventName, requestParameters, userIdentity.arn, sourceIPAddress"
+  },
+  {
+    "GUID": "93c150f5-ad7b-4ee3-8992-df06dec2ac79",
+    "Defender": "DeviceProcessEvents | where FileName has \"stratus\" | where ProcessCommandLine has \"vpc-remove-flow-logs\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_name contains \"stratus\" and action_process_image_command_line contains \"vpc-remove-flow-logs\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=cloudtrail eventName=\"DeleteFlowLogs\" | table _time, eventName, requestParameters, userIdentity.arn, sourceIPAddress"
+  },
+  {
+    "GUID": "89422c87-b57b-4a04-a8ca-802bb9d06121",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"aws logs\" and ProcessCommandLine has \"delete-log-group\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"aws logs\" and action_process_image_command_line contains \"delete-log-group\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=cloudtrail eventName=\"DeleteLogGroup\" | table _time, eventName, requestParameters.logGroupName, userIdentity.arn, sourceIPAddress"
+  },
+  {
+    "GUID": "33ca84bc-4259-4943-bd36-4655dc420932",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"aws logs\" and (ProcessCommandLine has \"delete-log-stream\" or ProcessCommandLine has \"delete-log-group\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"aws logs\" and (action_process_image_command_line contains \"delete-log-stream\" or action_process_image_command_line contains \"delete-log-group\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=cloudtrail eventName IN (\"DeleteLogStream\",\"DeleteLogGroup\") | table _time, eventName, requestParameters.logGroupName, requestParameters.logStreamName, userIdentity.arn"
+  },
+  {
+    "GUID": "c9a2f6fe-7197-488c-af6d-10c782121ca6",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Connect-ExchangeOnline\", \"Set-MailboxAuditBypassAssociation\", \"AuditBypassEnabled\") and ProcessCommandLine has \"$true\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-MailboxAuditBypassAssociation\" and action_process_image_command_line contains \"AuditBypassEnabled\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=o365 OfficeWorkload=Exchange Operation=\"Set-MailboxAuditBypassAssociation\" Parameters{}=\"*AuditBypassEnabled:True*\" | table _time, UserId, Operation, Parameters"
+  },
+  {
+    "GUID": "d56152ec-01d9-42a2-877c-aac1f6ebe8e6",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"gcloud logging logs delete\" and ProcessCommandLine has \"cloudaudit.googleapis.com\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"gcloud logging logs delete\" and action_process_image_command_line contains \"cloudaudit.googleapis.com\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=gcp_logging protoPayload.methodName=\"google.logging.v2.LoggingServiceV2.DeleteLog\" | table _time, protoPayload.methodName, protoPayload.authenticationInfo.principalEmail, severity"
+  },
+  {
+    "GUID": "4608bc1b-e682-466b-a7d7-dbd76760db31",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"aws configservice\" and (ProcessCommandLine has \"stop-configuration-recorder\" or ProcessCommandLine has \"delete-delivery-channel\" or ProcessCommandLine has \"delete-configuration-recorder\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"aws configservice\" and (action_process_image_command_line contains \"stop-configuration-recorder\" or action_process_image_command_line contains \"delete-configuration-recorder\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=cloudtrail eventName IN (\"StopConfigurationRecorder\",\"DeleteDeliveryChannel\",\"DeleteConfigurationRecorder\") | table _time, eventName, requestParameters, userIdentity.arn, sourceIPAddress"
+  }
+]

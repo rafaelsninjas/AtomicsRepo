@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "55295ab0-a703-433b-9ca4-ae13807de12f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"PsExec.exe\" or ProcessCommandLine has \"PsExec\" | where ProcessCommandLine has_all (\"-accepteula\", \"reg save\", \"HKLM\\\\security\\\\policy\\\\secrets\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name contains \"PsExec\" or action_process_image_command_line contains \"PsExec\") | filter action_process_image_command_line contains \"-accepteula\" and action_process_image_command_line contains \"reg save\" and action_process_image_command_line contains \"HKLM\\security\\policy\\secrets\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*PsExec.exe\" OR CommandLine=\"*PsExec*\") CommandLine=\"*-accepteula*\" CommandLine=\"*reg save*\" CommandLine=\"*HKLM\\\\security\\\\policy\\\\secrets*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "2dfa3bff-9a27-46db-ab75-7faefdaca732",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-Expression\" and ProcessCommandLine has \"DownloadString\" and ProcessCommandLine has \"PowershellKerberos\" and ProcessCommandLine has \"dumper.ps1\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-Expression\" and action_process_image_command_line contains \"DownloadString\" and action_process_image_command_line contains \"dumper.ps1\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Invoke-Expression*\" CommandLine=\"*DownloadString*\" CommandLine=\"*dumper.ps1*\" | table _time, host, User, CommandLine"
+  }
+]

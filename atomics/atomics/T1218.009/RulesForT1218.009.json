@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "71bfbfac-60b1-4fc0-ac8b-2cedbbdcb112",
+    "Defender": "DeviceProcessEvents | where (FileName =~ \"csc.exe\" and ProcessCommandLine has \"System.EnterpriseServices.dll\" and ProcessCommandLine has \"/target:library\") or (FileName =~ \"regasm.exe\" and ProcessCommandLine has \"/U\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name in (\"csc.exe\", \"regasm.exe\")) | filter (action_process_image_name = \"csc.exe\" and action_process_image_command_line contains \"System.EnterpriseServices.dll\") or (action_process_image_name = \"regasm.exe\" and action_process_image_command_line contains \"/U\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 ((Image=\"*\\\\csc.exe\" CommandLine=\"*System.EnterpriseServices.dll*\" CommandLine=\"*/target:library*\") OR (Image=\"*\\\\regasm.exe\" CommandLine=\"*/U*\")) | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "fd3c1c6a-02d2-4b72-82d9-71c527abb126",
+    "Defender": "DeviceProcessEvents | where (FileName =~ \"csc.exe\" and ProcessCommandLine has \"System.EnterpriseServices.dll\" and ProcessCommandLine has \"/keyfile:\") or (FileName =~ \"regsvcs.exe\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name in (\"csc.exe\", \"regsvcs.exe\")) | filter (action_process_image_name = \"csc.exe\" and action_process_image_command_line contains \"System.EnterpriseServices.dll\" and action_process_image_command_line contains \"keyfile\") or (action_process_image_name = \"regsvcs.exe\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 ((Image=\"*\\\\csc.exe\" CommandLine=\"*System.EnterpriseServices.dll*\" CommandLine=\"*keyfile*\") OR Image=\"*\\\\regsvcs.exe\") | table _time, host, User, Image, CommandLine"
+  }
+]

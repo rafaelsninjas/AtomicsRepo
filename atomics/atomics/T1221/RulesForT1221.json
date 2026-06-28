@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "1489e08a-82c7-44ee-b769-51b72d03521d",
+    "Defender": "DeviceProcessEvents | where InitiatingProcessFileName =~ \"cmd.exe\" and ProcessCommandLine has \"start\" and ProcessCommandLine has \".docx\" | where FileName =~ \"winword.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessCommandLine, FolderPath\n| union (DeviceNetworkEvents | where InitiatingProcessFileName =~ \"winword.exe\" and RemoteUrl has \".dotm\" | project Timestamp, DeviceName, InitiatingProcessFileName, RemoteUrl)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"winword.exe\" | filter causality_actor_process_command_line contains \".docx\" or action_process_image_command_line contains \".docx\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\WINWORD.EXE*\" ParentCommandLine=\"*start*.docx*\") OR (EventCode=3 Image=\"*\\\\WINWORD.EXE*\") | table _time, host, User, Image, CommandLine, DestinationHostname"
+  }
+]

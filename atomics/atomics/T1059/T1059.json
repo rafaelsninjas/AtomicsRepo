@@ -1,0 +1,13 @@
+{
+  "ID": "T1059",
+  "Title": "Command and Scripting Interpreter",
+  "Description": "Adversaries abuse command and scripting interpreters to execute arbitrary commands, scripts, or binaries to perform malicious actions or automate execution on a system.",
+  "atomic_tests": [
+    {
+      "title": "AutoIt Script Execution",
+      "auto_generated_guid": "a9b93f17-31cb-435d-a462-5e838a2a6026",
+      "description": "Uses AutoIt to execute a script, launching the AutoIt3 executable against a specified .au3 script file.",
+      "command": "Start-Process -FilePath \"#{autoit_path}\" -ArgumentList \"#{script_path}\"\n"
+    }
+  ]
+}

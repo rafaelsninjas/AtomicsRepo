@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "f047c7de-a2d9-406e-a62b-12a09d9516f4",
+    "Defender": "DeviceFileEvents | where FileName has \"com.apple.loginwindow.plist\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath | union (DeviceProcessEvents | where ProcessCommandLine has \"LoginHook\" and ProcessCommandLine has \"AtomicRedTeam.sh\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.PROCESS) and agent_os_type = ENUM.AGENT_OS_MAC | filter action_file_name contains \"com.apple.loginwindow.plist\" or action_process_image_command_line contains \"LoginHook\" | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery\" OR sourcetype=\"macos:unified_log\") (file_path=\"*com.apple.loginwindow.plist*\" OR CommandLine=\"*LoginHook*AtomicRedTeam.sh*\") | table _time, host, user, file_path, CommandLine"
+  }
+]

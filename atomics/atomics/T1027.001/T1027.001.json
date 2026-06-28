@@ -1,0 +1,19 @@
+{
+  "ID": "T1027.001",
+  "Title": "Obfuscated Files or Information: Binary Padding",
+  "Description": "This technique appends extra data to a binary to change its hash and file size in order to evade signature-based detection.",
+  "atomic_tests": [
+    {
+      "title": "Pad Binary to Change Hash - Linux/macOS dd",
+      "auto_generated_guid": "ffe2346c-abd5-4b45-a713-bf5f1ebd573a",
+      "description": "Uses dd to append null bytes and random data to a binary in order to change its hash.",
+      "command": "dd if=/dev/zero bs=1 count=1 >> #{file_to_pad} #adds null bytes\ndd if=/dev/random bs=1 count=1 >> #{file_to_pad} #adds high-quality random data\ndd if=/dev/urandom bs=1 count=1 >> #{file_to_pad} #adds low-quality random data"
+    },
+    {
+      "title": "Pad Binary to Change Hash using truncate command - Linux/macOS",
+      "auto_generated_guid": "e22a9e89-69c7-410f-a473-e6c212cd2292",
+      "description": "Uses truncate to append a byte to a binary in order to change its hash.",
+      "command": "truncate -s +1 #{file_to_pad} #adds a byte to the file size"
+    }
+  ]
+}

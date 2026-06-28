@@ -1,0 +1,50 @@
+[
+  {
+    "GUID": "1d1abbd6-a3d3-4b2e-bef5-c59293f46eff",
+    "Defender": "DeviceProcessEvents | where (FileName in~ (\"python\", \"python.exe\", \"python2\", \"python2.exe\") and ProcessCommandLine has \"SimpleHTTPServer\" and ProcessCommandLine has \"1337\") or (FileName in~ (\"wget\", \"wget.exe\") and ProcessCommandLine has \"victim-file.txt\" and ProcessCommandLine has \":1337\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter (action_process_image_name in (\"python\", \"python2\") and action_process_image_command_line contains \"SimpleHTTPServer\" and action_process_image_command_line contains \"1337\") or (action_process_image_name = \"wget\" and action_process_image_command_line contains \"victim-file.txt\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") (CommandLine=\"*SimpleHTTPServer*1337*\" OR (CommandLine=\"*wget*\" AND CommandLine=\"*victim-file.txt*\" AND CommandLine=\"*:1337*\")) | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "dd4b4421-2e25-4593-90ae-7021947ad12e",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"System.Net.Networkinformation.ping\" and ProcessCommandLine has \"Get-Content\" and ProcessCommandLine has \"-Encoding Byte\" and ProcessCommandLine has \"-ReadCount 1024\" and ProcessCommandLine has \".Send(\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"System.Net.Networkinformation.ping\" and action_process_image_command_line contains \"Get-Content\" and action_process_image_command_line contains \"-Encoding Byte\" and action_process_image_command_line contains \".Send(\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*System.Net.Networkinformation.ping*\" CommandLine=\"*Get-Content*\" CommandLine=\"*-Encoding Byte*\" CommandLine=\"*.Send(*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c403b5a4-b5fc-49f2-b181-d1c80d27db45",
+    "Defender": "DeviceProcessEvents | where (FileName in~ (\"tshark\", \"tshark.exe\") and ProcessCommandLine has \"udp port 53\" and ProcessCommandLine has \"dns.qry.type == 1\") or (FileName in~ (\"xxd\") and ProcessCommandLine has \"-p\") or (FileName in~ (\"dig\") and ProcessCommandLine has \".domain\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter (action_process_image_name = \"tshark\" and action_process_image_command_line contains \"udp port 53\" and action_process_image_command_line contains \"dns.qry.name\") or (action_process_image_name = \"xxd\") or (action_process_image_name = \"dig\" and action_process_image_command_line contains \".domain\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") (CommandLine=\"*tshark*udp port 53*\" CommandLine=\"*dns.qry.name*\" OR (CommandLine=\"*xxd -p*\") OR (CommandLine=\"*dig *.domain*\")) | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "6aa58451-1121-4490-a8e9-1dada3f1c68c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-WebRequest\" and ProcessCommandLine has \"-Method POST\" and ProcessCommandLine has \"-Body\" and ProcessCommandLine has \"Get-Content\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-WebRequest\" and action_process_image_command_line contains \"-Method POST\" and action_process_image_command_line contains \"-Body\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Invoke-WebRequest*\" CommandLine=\"*-Method POST*\" CommandLine=\"*-Body*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ec3a835e-adca-4c7c-88d2-853b69c11bb9",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Send-MailMessage\" and ProcessCommandLine has \"-Attachments\" and ProcessCommandLine has \"-SmtpServer\" and ProcessCommandLine has \"T1048.003 Atomic Test\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Send-MailMessage\" and action_process_image_command_line contains \"-Attachments\" and action_process_image_command_line contains \"-SmtpServer\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Send-MailMessage*\" CommandLine=\"*-Attachments*\" CommandLine=\"*-SmtpServer*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "57799bc2-ad1e-4130-a793-fb0c385130ba",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"System.Net.WebClient\" and ProcessCommandLine has \"NetworkCredential\" and ProcessCommandLine has \"UploadFile\" and ProcessCommandLine has \"ftp://\" and ProcessCommandLine has \"*.7z\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"System.Net.WebClient\" and action_process_image_command_line contains \"NetworkCredential\" and action_process_image_command_line contains \"UploadFile\" and action_process_image_command_line contains \"ftp://\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*System.Net.WebClient*\" CommandLine=\"*NetworkCredential*\" CommandLine=\"*UploadFile*\" CommandLine=\"*ftp://*\" CommandLine=\"*.7z*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b854eb97-bf9b-45ab-a1b5-b94e4880c56b",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"rclone.exe\") | where ProcessCommandLine has \"config create\" and ProcessCommandLine has \"ftp\" or (ProcessCommandLine has \"copy\" and ProcessCommandLine has \"exfil.zip\" and ProcessCommandLine has \"ftpserver\" and ProcessCommandLine has \"--ftp-no-check-certificate\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rclone.exe\" | filter (action_process_image_command_line contains \"config create\" and action_process_image_command_line contains \"ftp\") or (action_process_image_command_line contains \"exfil.zip\" and action_process_image_command_line contains \"ftpserver\" and action_process_image_command_line contains \"--ftp-no-check-certificate\") | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_process_image_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rclone.exe\" (CommandLine=\"*config create*ftp*\" OR (CommandLine=\"*exfil.zip*\" CommandLine=\"*ftpserver*\" CommandLine=\"*--ftp-no-check-certificate*\")) | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "3ea1f938-f80a-4305-9aa8-431bc4867313",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"python3\", \"python3.9\") | where ProcessCommandLine has \"http.server\" and ProcessCommandLine has \"9090\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name in (\"python3\", \"python3.9\") and action_process_image_command_line contains \"http.server\" and action_process_image_command_line contains \"9090\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*python3*http.server*9090*\" | table _time, host, user, CommandLine"
+  }
+]

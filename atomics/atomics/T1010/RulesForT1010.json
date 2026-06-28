@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "fe94a1c3-3e22-4dc9-9fdf-3a8bdbc10dc4",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"csc.exe\" and ProcessCommandLine has \"T1010.cs\" and ProcessCommandLine has \"-out:\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"csc.exe\" | filter action_process_image_command_line contains \"T1010.cs\" and action_process_image_command_line contains \"-out:\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\csc.exe\" CommandLine=\"*T1010.cs*\" CommandLine=\"*-out:*T1010.exe*\" | table _time, host, User, CommandLine"
+  }
+]

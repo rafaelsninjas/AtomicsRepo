@@ -1,0 +1,55 @@
+{
+  "ID": "T1036.003",
+  "Title": "Masquerading: Rename System Utilities",
+  "Description": "This technique copies and renames a system utility so it executes under the name of a different, often trusted, process.",
+  "atomic_tests": [
+    {
+      "title": "Masquerading as Windows LSASS process",
+      "auto_generated_guid": "5ba5a3d1-cf3c-4499-968a-a93155d1f717",
+      "description": "Copies cmd.exe, renames it to lsass.exe, and launches it to masquerade as the LSASS process.",
+      "command": "copy %SystemRoot%\\System32\\cmd.exe %SystemRoot%\\Temp\\lsass.exe\n%SystemRoot%\\Temp\\lsass.exe /B"
+    },
+    {
+      "title": "Masquerading as FreeBSD or Linux crond process.",
+      "auto_generated_guid": "a315bfff-7a98-403b-b442-2ea1b255e556",
+      "description": "Copies the sh binary, renames it to crond, and executes it to masquerade as the cron daemon.",
+      "command": "cp /bin/sh /tmp/crond;\necho 'sleep 5' | /tmp/crond"
+    },
+    {
+      "title": "Masquerading - cscript.exe running as notepad.exe",
+      "auto_generated_guid": "3a2a578b-0a01-46e4-92e3-62e2859b42f0",
+      "description": "Copies cscript.exe, renames it to notepad.exe, and launches it from a non-standard path.",
+      "command": "copy %SystemRoot%\\System32\\cscript.exe %APPDATA%\\notepad.exe /Y\ncmd.exe /c %APPDATA%\\notepad.exe /B"
+    },
+    {
+      "title": "Masquerading - wscript.exe running as svchost.exe",
+      "auto_generated_guid": "24136435-c91a-4ede-9da1-8b284a1c1a23",
+      "description": "Copies wscript.exe, renames it to svchost.exe, and uses it to run a VBS script from a non-standard path.",
+      "command": "copy %SystemRoot%\\System32\\wscript.exe %APPDATA%\\svchost.exe /Y\ncmd.exe /c %APPDATA%\\svchost.exe \"PathToAtomicsFolder\\..\\ExternalPayloads\\T1036.003\\src\\T1036.003_masquerading.vbs\""
+    },
+    {
+      "title": "Masquerading - powershell.exe running as taskhostw.exe",
+      "auto_generated_guid": "ac9d0fc3-8aa8-4ab5-b11f-682cd63b40aa",
+      "description": "Copies powershell.exe, renames it to taskhostw.exe, and launches it from a non-standard path.",
+      "command": "copy %windir%\\System32\\windowspowershell\\v1.0\\powershell.exe %APPDATA%\\taskhostw.exe /Y\ncmd.exe /K %APPDATA%\\taskhostw.exe"
+    },
+    {
+      "title": "Masquerading - non-windows exe running as windows exe",
+      "auto_generated_guid": "bc15c13f-d121-4b1f-8c7d-28d95854d086",
+      "description": "Copies a non-Windows executable to a path with a Windows executable name and runs it, masquerading as a legitimate Windows binary.",
+      "command": "copy \"#{inputfile}\" #{outputfile}\ntry { $myT1036_003 = (Start-Process -PassThru -FilePath #{outputfile}).Id }\ncatch { $_; exit $_.Exception.HResult}\nStop-Process -ID $myT1036_003"
+    },
+    {
+      "title": "Masquerading - windows exe running as different windows exe",
+      "auto_generated_guid": "c3d24a39-2bfe-4c6a-b064-90cd73896cb0",
+      "description": "Copies a Windows executable and renames it as a different Windows executable, then runs it to masquerade as that binary.",
+      "command": "copy \"#{inputfile}\" #{outputfile}\n$myT1036_003 = (Start-Process -PassThru -FilePath #{outputfile}).Id\nStop-Process -ID $myT1036_003"
+    },
+    {
+      "title": "Malicious process Masquerading as LSM.exe",
+      "auto_generated_guid": "83810c46-f45e-4485-9ab6-8ed0e9e6ed7f",
+      "description": "Copies cmd.exe to C:\\lsm.exe and runs it from a non-standard path to masquerade as the LSM service.",
+      "command": "copy C:\\Windows\\System32\\cmd.exe C:\\lsm.exe\nC:\\lsm.exe /c echo T1036.003 > C:\\T1036.003.txt"
+    }
+  ]
+}

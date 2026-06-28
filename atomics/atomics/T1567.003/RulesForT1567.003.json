@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "c2e8ab6e-431e-460a-a2aa-3bc6a32022e3",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_all (\"Invoke-RestMethod\", \"pastebin.com/api/api_post.php\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine\n| union (DeviceNetworkEvents | where RemoteUrl has \"pastebin.com\" and InitiatingProcessFileName =~ \"powershell.exe\" | project Timestamp, DeviceName, AccountName, RemoteUrl, InitiatingProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"pastebin.com\" and action_process_image_command_line contains \"Invoke-RestMethod\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-RestMethod*\" CommandLine=\"*pastebin.com/api/api_post.php*\" | table _time, host, User, CommandLine\n| append [search index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=22 QueryName=\"*pastebin.com*\" | table _time, host, QueryName, Image]"
+  }
+]

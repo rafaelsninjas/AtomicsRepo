@@ -1,0 +1,73 @@
+{
+  "ID": "T1218.007",
+  "Title": "Signed Binary Proxy Execution: Msiexec",
+  "Description": "Adversaries abuse the signed Microsoft binary msiexec.exe, including via the WMI Win32_Product class, to proxy execution of embedded scripts, DLLs, and EXEs packaged in local or remote MSI files, bypassing application control protections.",
+  "atomic_tests": [
+    {
+      "title": "Msiexec.exe - Execute Local MSI file with embedded JScript",
+      "auto_generated_guid": "a059b6c4-e7d6-4b2e-bcd7-9b2b33191a04",
+      "description": "Executes a local MSI file containing embedded JScript code using msiexec.exe.",
+      "command": "#{msi_exe} /q /#{action} \"#{msi_payload}\"\n"
+    },
+    {
+      "title": "Msiexec.exe - Execute Local MSI file with embedded VBScript",
+      "auto_generated_guid": "8d73c7b0-c2b1-4ac1-881a-4aa644f76064",
+      "description": "Executes a local MSI file containing embedded VBScript code using msiexec.exe.",
+      "command": "#{msi_exe} /q /#{action} \"#{msi_payload}\"\n"
+    },
+    {
+      "title": "Msiexec.exe - Execute Local MSI file with an embedded DLL",
+      "auto_generated_guid": "628fa796-76c5-44c3-93aa-b9d8214fd568",
+      "description": "Executes a local MSI file containing an embedded DLL using msiexec.exe.",
+      "command": "#{msi_exe} /q /#{action} \"#{msi_payload}\"\n"
+    },
+    {
+      "title": "Msiexec.exe - Execute Local MSI file with an embedded EXE",
+      "auto_generated_guid": "ed3fa08a-ca18-4009-973e-03d13014d0e8",
+      "description": "Executes a local MSI file containing an embedded EXE using msiexec.exe.",
+      "command": "#{msi_exe} /q /#{action} \"#{msi_payload}\"\n"
+    },
+    {
+      "title": "WMI Win32_Product Class - Execute Local MSI file with embedded JScript",
+      "auto_generated_guid": "882082f0-27c6-4eec-a43c-9aa80bccdb30",
+      "description": "Executes a local MSI file containing embedded JScript code by invoking the WMI Win32_Product class via Invoke-CimMethod.",
+      "command": "Invoke-CimMethod -ClassName Win32_Product -MethodName #{action} -Arguments @{ PackageLocation = '#{msi_payload}' }\n"
+    },
+    {
+      "title": "WMI Win32_Product Class - Execute Local MSI file with embedded VBScript",
+      "auto_generated_guid": "cf470d9a-58e7-43e5-b0d2-805dffc05576",
+      "description": "Executes a local MSI file containing embedded VBScript code by invoking the WMI Win32_Product class via Invoke-CimMethod.",
+      "command": "Invoke-CimMethod -ClassName Win32_Product -MethodName #{action} -Arguments @{ PackageLocation = '#{msi_payload}' }\n"
+    },
+    {
+      "title": "WMI Win32_Product Class - Execute Local MSI file with an embedded DLL",
+      "auto_generated_guid": "32eb3861-30da-4993-897a-42737152f5f8",
+      "description": "Executes a local MSI file containing an embedded DLL by invoking the WMI Win32_Product class via Invoke-CimMethod.",
+      "command": "Invoke-CimMethod -ClassName Win32_Product -MethodName #{action} -Arguments @{ PackageLocation = '#{msi_payload}' }\n"
+    },
+    {
+      "title": "WMI Win32_Product Class - Execute Local MSI file with an embedded EXE",
+      "auto_generated_guid": "55080eb0-49ae-4f55-a440-4167b7974f79",
+      "description": "Executes a local MSI file containing an embedded EXE by invoking the WMI Win32_Product class via Invoke-CimMethod.",
+      "command": "Invoke-CimMethod -ClassName Win32_Product -MethodName #{action} -Arguments @{ PackageLocation = '#{msi_payload}' }\n"
+    },
+    {
+      "title": "Msiexec.exe - Execute the DllRegisterServer function of a DLL",
+      "auto_generated_guid": "0106ffa5-fab6-4c7d-82e3-e6b8867d5e5d",
+      "description": "Loads a DLL into msiexec.exe and invokes its DllRegisterServer function.",
+      "command": "#{msi_exe} /y \"#{dll_payload}\"\n"
+    },
+    {
+      "title": "Msiexec.exe - Execute the DllUnregisterServer function of a DLL",
+      "auto_generated_guid": "ab09ec85-4955-4f9c-b8e0-6851baf4d47f",
+      "description": "Loads a DLL into msiexec.exe and invokes its DllUnregisterServer function.",
+      "command": "#{msi_exe} /z \"#{dll_payload}\"\n"
+    },
+    {
+      "title": "Msiexec.exe - Execute Remote MSI file",
+      "auto_generated_guid": "44a4bedf-ffe3-452e-bee4-6925ab125662",
+      "description": "Downloads and executes a remote MSI file directly via msiexec.exe, where the MSI launches an embedded JScript payload that spawns PowerShell.",
+      "command": "#{msi_exe} /q /i \"#{msi_payload}\"\n"
+    }
+  ]
+}

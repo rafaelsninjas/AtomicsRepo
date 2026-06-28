@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "a7961770-beb5-4134-9674-83d7e1fa865c",
+    "Defender": "let regChanges = DeviceRegistryEvents | where RegistryKey has @\"SYSTEM\\CurrentControlSet\\Control\\Lsa\" and RegistryValueName == \"Notification Packages\"; let fileCopy = DeviceFileEvents | where FolderPath has @\"Windows\\System32\" and FileName has \"AtomicRedTeamPWFilter\"; regChanges | union fileCopy | project Timestamp, DeviceName, AccountName, ActionType, RegistryKey, RegistryValueName, FileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"CurrentControlSet\\\\Control\\\\Lsa\" and action_registry_value_name = \"Notification Packages\" | fields agent_hostname, actor_effective_username, action_registry_full_key, action_registry_data",
+    "Splunk": "index=* (sourcetype=\"WinRegistry\" RegistryKeyPath=\"*CurrentControlSet\\\\Control\\\\Lsa*\" RegistryValueName=\"Notification Packages\") OR (sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*System32*AtomicRedTeamPWFilter*\") | table _time, host, User, RegistryKeyPath, RegistryValueName, TargetFilename"
+  },
+  {
+    "GUID": "91580da6-bc6e-431b-8b88-ac77180005f2",
+    "Defender": "let regChanges = DeviceRegistryEvents | where RegistryKey has @\"SYSTEM\\CurrentControlSet\\Control\\Lsa\" and RegistryValueName == \"Authentication Packages\"; let fileCopy = DeviceFileEvents | where FolderPath has @\"Windows\\System32\" and FileName has \"AtomicRedTeamPWFilter\"; regChanges | union fileCopy | project Timestamp, DeviceName, AccountName, ActionType, RegistryKey, RegistryValueName, FileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"CurrentControlSet\\\\Control\\\\Lsa\" and action_registry_value_name = \"Authentication Packages\" | fields agent_hostname, actor_effective_username, action_registry_full_key, action_registry_data",
+    "Splunk": "index=* (sourcetype=\"WinRegistry\" RegistryKeyPath=\"*CurrentControlSet\\\\Control\\\\Lsa*\" RegistryValueName=\"Authentication Packages\") OR (sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*System32*AtomicRedTeamPWFilter*\") | table _time, host, User, RegistryKeyPath, RegistryValueName, TargetFilename"
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "ID": "T1526",
+  "Title": "Cloud Service Discovery",
+  "Description": "Adversaries enumerate cloud accounts and subscriptions to discover available services, resources, and configurations they can leverage for further compromise.",
+  "atomic_tests": [
+    {
+      "title": "Azure - Dump Subscription Data with MicroBurst",
+      "auto_generated_guid": "1e40bb1d-195e-401e-a86b-c192f55e005c",
+      "description": "Authenticates to Azure with provided credentials and runs the MicroBurst Get-AzDomainInfo script to enumerate all resources within an Azure subscription.",
+      "command": "import-module \"PathToAtomicsFolder\\..\\ExternalPayloads\\Get-AzDomainInfo.ps1\"\n$Password = ConvertTo-SecureString -String \"#{password}\" -AsPlainText -Force\n$Credential = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList \"#{username}\", $Password\nConnect-AzAccount -Credential $Credential | out-null\nGet-AzDomainInfo -folder #{output_directory} -subscription \"#{subscription_name}\" -verbose\n"
+    },
+    {
+      "title": "AWS - Enumerate common cloud services",
+      "auto_generated_guid": "aa8b9bcc-46fa-4a59-9237-73c7b93a980c",
+      "description": "Authenticates to AWS using supplied keys or profile and runs the AWSDiscovery script to enumerate common resources across specified regions.",
+      "command": "Import-Module \"PathToAtomicsFolder\\T1526\\src\\AWSDiscovery.ps1\"\n$access_key = \"#{access_key}\"\n$secret_key = \"#{secret_key}\"\n$session_token = \"#{session_token}\"\n$aws_profile = \"#{profile}\"\n$regions = \"#{regions}\"\nSet-AWSAuthentication -AccessKey $access_key -SecretKey $secret_key -SessionToken $session_token -AWSProfile $aws_profile\nGet-AWSDiscoveryData -Regions $regions -OutputDirectory \"#{output_directory}\"\nRemove-BlankFiles -OutputDirectory \"#{output_directory}\"\n"
+    },
+    {
+      "title": "Azure - Enumerate common cloud services",
+      "auto_generated_guid": "58f57c8f-db14-4e62-a4d3-5aaf556755d7",
+      "description": "Authenticates to Azure using a service principal's client ID, secret, and tenant ID, then runs the AzureDiscovery script to enumerate common resources in the subscription.",
+      "command": "Import-Module \"PathToAtomicsFolder\\T1526\\src\\AzureDiscovery.ps1\"\n$client_id = \"#{client_id}\"\n$client_secret = \"#{client_secret}\"\n$tenant_id = \"#{tenant_id}\"\n$environment = \"#{cloud}\"\nSet-AzureAuthentication -ClientID $client_id -ClientSecret $client_secret -TenantID $tenant_id -Environment $environment\nGet-AzureDiscoveryData -OutputDirectory \"#{output_directory}\" -Environment $environment\nRemove-BlankFiles -OutputDirectory \"#{output_directory}\"\n"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "ID": "T1218.002",
+  "Title": "Signed Binary Proxy Execution: Control Panel",
+  "Description": "This technique covers adversaries abusing control.exe to execute malicious Control Panel item (.cpl) files as a way to proxy execution through a trusted, signed Windows binary.",
+  "atomic_tests": [
+    {
+      "title": "Control Panel Items",
+      "auto_generated_guid": "037e9d8a-9e46-4255-8b33-2ae3b545ca6f",
+      "description": "Launches calc.exe by invoking control.exe against a malicious CPL file.",
+      "command": "control.exe \"#{cpl_file_path}\"\n"
+    }
+  ]
+}

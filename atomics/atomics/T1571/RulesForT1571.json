@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "21fe622f-8e53-4b31-ba83-6d333c2583f4",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Test-NetConnection\" and ProcessCommandLine has \"-port 8081\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Test-NetConnection\" and action_process_image_command_line contains \"-port 8081\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Test-NetConnection*\" CommandLine=\"*-port 8081*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5db21e1d-dd9c-4a50-b885-b1e748912767",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"telnet\" | where ProcessCommandLine has \"telnet\" and ProcessCommandLine has \"8081\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"telnet\" | filter action_process_image_command_line contains \"8081\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos_secure\") process_name=telnet command_line=\"*8081*\" | table _time, host, user, command_line"
+  }
+]

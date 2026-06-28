@@ -1,0 +1,103 @@
+{
+  "ID": "T1040",
+  "Title": "Network Sniffing",
+  "Description": "This technique captures network traffic on a host's interfaces using packet capture tools, raw sockets, or built-in OS facilities to passively collect data such as credentials or sensitive information in transit.",
+  "atomic_tests": [
+    {
+      "title": "Packet Capture Linux using tshark or tcpdump",
+      "auto_generated_guid": "7fe741f7-b265-4951-a7c7-320889083b3e",
+      "description": "Captures 5 packets on a network interface using tcpdump and tshark on Linux.",
+      "command": "tcpdump -c 5 -nnni #{interface}\ntshark -c 5 -i #{interface}"
+    },
+    {
+      "title": "Packet Capture FreeBSD using tshark or tcpdump",
+      "auto_generated_guid": "c93f2492-9ebe-44b5-8b45-36574cccfe67",
+      "description": "Captures 5 packets on a network interface using tcpdump and tshark on FreeBSD.",
+      "command": "tcpdump -c 5 -nnni #{interface}\ntshark -c 5 -i #{interface}"
+    },
+    {
+      "title": "Packet Capture macOS using tcpdump or tshark",
+      "auto_generated_guid": "9d04efee-eff5-4240-b8d2-07792b873608",
+      "description": "Captures 5 packets on a network interface using tcpdump and tshark on macOS.",
+      "command": "sudo tcpdump -c 5 -nnni #{interface}    \nif [ -x \"$(command -v tshark)\" ]; then sudo tshark -c 5 -i #{interface}; fi;"
+    },
+    {
+      "title": "Packet Capture Windows Command Prompt",
+      "auto_generated_guid": "a5b2f6a0-24b4-493e-9590-c699f75723ca",
+      "description": "Captures 5 packets on a network interface using tshark from the Windows command prompt.",
+      "command": "\"c:\\Program Files\\Wireshark\\tshark.exe\" -i #{interface} -c 5"
+    },
+    {
+      "title": "Windows Internal Packet Capture",
+      "auto_generated_guid": "b5656f67-d67f-4de8-8e62-b5581630f528",
+      "description": "Uses the built-in netsh trace facility to capture network traffic to an ETL file.",
+      "command": "netsh trace start capture=yes tracefile=%temp%\\trace.etl maxsize=10"
+    },
+    {
+      "title": "Windows Internal pktmon capture",
+      "auto_generated_guid": "c67ba807-f48b-446e-b955-e4928cd1bf91",
+      "description": "Uses the built-in pktmon.exe utility to capture network traffic to a log file.",
+      "command": "pktmon.exe start --etw  -f %TEMP%\\t1040.etl\nTIMEOUT /T 5 >nul 2>&1\npktmon.exe stop"
+    },
+    {
+      "title": "Windows Internal pktmon set filter",
+      "auto_generated_guid": "855fb8b4-b8ab-4785-ae77-09f5df7bff55",
+      "description": "Uses pktmon.exe to set a capture filter on a specific port.",
+      "command": "pktmon.exe filter add -p 445"
+    },
+    {
+      "title": "Packet Capture macOS using /dev/bpfN with sudo",
+      "auto_generated_guid": "e6fe5095-545d-4c8b-a0ae-e863914be3aa",
+      "description": "Opens a /dev/bpf device directly to capture packets on macOS for a few seconds.",
+      "command": "sudo #{program_path} -i #{ifname} -t 3"
+    },
+    {
+      "title": "Filtered Packet Capture macOS using /dev/bpfN with sudo",
+      "auto_generated_guid": "e2480aee-23f3-4f34-80ce-de221e27cd19",
+      "description": "Opens a /dev/bpf device on macOS, applies a UDP BPF filter, and captures packets for a few seconds.",
+      "command": "sudo #{program_path} -f -i #{ifname} -t 3"
+    },
+    {
+      "title": "Packet Capture FreeBSD using /dev/bpfN with sudo",
+      "auto_generated_guid": "e2028771-1bfb-48f5-b5e6-e50ee0942a14",
+      "description": "Opens a /dev/bpf device directly to capture packets on FreeBSD for a few seconds.",
+      "command": "sudo #{program_path} -i #{ifname} -t 3"
+    },
+    {
+      "title": "Filtered Packet Capture FreeBSD using /dev/bpfN with sudo",
+      "auto_generated_guid": "a3a0d4c9-c068-4563-a08d-583bd05b884c",
+      "description": "Opens a /dev/bpf device on FreeBSD, applies a UDP BPF filter, and captures packets for a few seconds.",
+      "command": "sudo #{program_path} -f -i #{ifname} -t 3"
+    },
+    {
+      "title": "Packet Capture Linux socket AF_PACKET,SOCK_RAW with sudo",
+      "auto_generated_guid": "10c710c9-9104-4d5f-8829-5b65391e2a29",
+      "description": "Uses a raw AF_PACKET/SOCK_RAW socket to capture packets on Linux for a few seconds.",
+      "command": "sudo #{program_path} -a -t 3"
+    },
+    {
+      "title": "Packet Capture Linux socket AF_INET,SOCK_RAW,TCP with sudo",
+      "auto_generated_guid": "7a0895f0-84c1-4adf-8491-a21510b1d4c1",
+      "description": "Uses a raw AF_INET/SOCK_RAW TCP socket to capture packets on Linux for a few seconds.",
+      "command": "sudo #{program_path} -4 -p 6 -t 3"
+    },
+    {
+      "title": "Packet Capture Linux socket AF_INET,SOCK_PACKET,UDP with sudo",
+      "auto_generated_guid": "515575ab-d213-42b1-aa64-ef6a2dd4641b",
+      "description": "Uses a raw AF_INET/SOCK_PACKET UDP socket to capture packets on Linux for a few seconds.",
+      "command": "sudo #{program_path} -4 -P -p 17 -t 3"
+    },
+    {
+      "title": "Packet Capture Linux socket AF_PACKET,SOCK_RAW with BPF filter for UDP with sudo",
+      "auto_generated_guid": "b1cbdf8b-6078-48f5-a890-11ea19d7f8e9",
+      "description": "Uses a raw AF_PACKET/SOCK_RAW socket with a UDP BPF filter to capture packets on Linux for a few seconds.",
+      "command": "sudo #{program_path} -a -f -t 3"
+    },
+    {
+      "title": "PowerShell Network Sniffing",
+      "auto_generated_guid": "9c15a7de-de14-46c3-bc2a-6d94130986ae",
+      "description": "Uses built-in PowerShell NetEventSession cmdlets to capture network traffic to an ETL file.",
+      "command": "New-NetEventSession -Name Capture007 -LocalFilePath \"$ENV:Temp\\sniff.etl\"\nAdd-NetEventPacketCaptureProvider -SessionName Capture007 -TruncationLength 100\nStart-NetEventSession -Name Capture007\nStop-NetEventSession -Name Capture007\nRemove-NetEventSession -Name Capture007"
+    }
+  ]
+}

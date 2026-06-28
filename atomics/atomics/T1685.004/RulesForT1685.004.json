@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "33a29ab1-cabb-407f-9448-269041bf2856",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"auditctl\" | where ProcessCommandLine has \"-D\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"auditctl\" and action_process_image_command_line contains \"-D\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*auditctl*-D*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "7906f0a6-b527-46ee-9026-6e81a9184e08",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"auditctl\" | where ProcessCommandLine has \"-e 0\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"auditctl\" and action_process_image_command_line contains \"-e 0\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*auditctl*-e 0*\" | table _time, host, user, CommandLine"
+  }
+]

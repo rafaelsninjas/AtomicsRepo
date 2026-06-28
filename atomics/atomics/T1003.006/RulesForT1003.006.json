@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "129efd28-8497-4c87-a1b0-73b9a870ca3e",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"mimikatz.exe\" or ProcessCommandLine has \"mimikatz\" | where ProcessCommandLine has \"lsadump::dcsync\" and ProcessCommandLine has \"/domain:\" and ProcessCommandLine has \"/user:krbtgt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name contains \"mimikatz\" or action_process_image_command_line contains \"mimikatz\") | filter action_process_image_command_line contains \"lsadump::dcsync\" and action_process_image_command_line contains \"/user:krbtgt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*mimikatz.exe\" OR CommandLine=\"*mimikatz*\") CommandLine=\"*lsadump::dcsync*\" CommandLine=\"*/user:krbtgt*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a0bced08-3fc5-4d8b-93b7-e8344739376e",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-ADReplAccount\" and ProcessCommandLine has \"-All\" and ProcessCommandLine has \"-Server\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-ADReplAccount\" and action_process_image_command_line contains \"-All\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-ADReplAccount*\" CommandLine=\"*-All*\" CommandLine=\"*-Server*\" | table _time, host, User, CommandLine"
+  }
+]

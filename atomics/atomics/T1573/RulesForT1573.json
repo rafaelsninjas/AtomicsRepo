@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "21caf58e-87ad-440c-a6b8-3ac259964003",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"SslStream\" and ProcessCommandLine has \"AuthenticateAsClient\" and ProcessCommandLine has \"TcpClient\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | join kind=inner (DeviceNetworkEvents | where RemoteIP == \"127.0.0.1\" and RemotePort == 443) on DeviceName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"SslStream\" and action_process_image_command_line contains \"AuthenticateAsClient\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*SslStream*\" CommandLine=\"*AuthenticateAsClient*\" | table _time, host, User, CommandLine"
+  }
+]

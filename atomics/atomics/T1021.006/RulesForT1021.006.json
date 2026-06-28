@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "9059e8de-3d7d-4954-a322-46161880b9cf",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Enable-PSRemoting\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Enable-PSRemoting\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Enable-PSRemoting*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5295bd61-bd7e-4744-9d52-85962a4cf2d6",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-Command\" and ProcessCommandLine has \"-ComputerName\" and ProcessCommandLine has \"ScriptBlock\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-Command\" and action_process_image_command_line contains \"-ComputerName\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Invoke-Command*\" CommandLine=\"*-ComputerName*\" CommandLine=\"*ScriptBlock*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "efe86d95-44c4-4509-ae42-7bfd9d1f5b3d",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"evil-winrm\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"evil-winrm\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*evil-winrm*\" | table _time, host, User, CommandLine"
+  }
+]

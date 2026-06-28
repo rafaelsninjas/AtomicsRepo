@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "9dd29a1f-1e16-4862-be83-913b10a88f6c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cscript.exe\") and ProcessCommandLine has \"pubprn.vbs\" and ProcessCommandLine has \"script:\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cscript.exe\" and action_process_image_command_line contains \"pubprn.vbs\" and action_process_image_command_line contains \"script:\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cscript.exe\" CommandLine=\"*pubprn.vbs*\" CommandLine=\"*script:*\" | table _time, host, User, CommandLine"
+  }
+]

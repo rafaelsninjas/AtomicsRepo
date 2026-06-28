@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "611b39b7-e243-4c81-87a4-7145a90358b1",
+    "Defender": "DeviceProcessEvents | where InitiatingProcessFileName =~ \"cmd.exe\" and (FileName =~ \"T1055.exe\" or ProcessCommandLine has \"T1055.exe\") | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and causality_actor_process_image_name = \"cmd.exe\" and (action_process_image_name = \"T1055.exe\" or action_process_image_command_line contains \"T1055.exe\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line, causality_actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 ParentImage=\"*\\\\cmd.exe\" (Image=\"*\\\\T1055.exe\" OR CommandLine=\"*T1055.exe*\") | table _time, host, User, Image, ParentImage, CommandLine"
+  },
+  {
+    "GUID": "73785dd2-323b-4205-ab16-bb6f06677e14",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"EarlyBird.exe\" or ProcessCommandLine has_all (\"EarlyBird.exe\", \"-program\", \"-debug\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"werfault.exe\" and ProcessCommandLine has \"\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"EarlyBird.exe\" or (action_process_image_command_line contains \"-program\" and action_process_image_command_line contains \"-debug\")) | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\EarlyBird.exe\" OR (CommandLine=\"*-program*\" AND CommandLine=\"*-debug*\")) | table _time, host, User, Image, CommandLine | append [search index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\werfault.exe\" | table _time, host, User, Image, ParentImage, CommandLine]"
+  },
+  {
+    "GUID": "4cc571b1-f450-414a-850f-879baf36aa06",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"NtQueueApcThreadEx.exe\" or ProcessCommandLine has_all (\"NtQueueApcThreadEx.exe\", \"-debug\") | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"NtQueueApcThreadEx.exe\" or (action_process_image_command_line contains \"NtQueueApcThreadEx.exe\" and action_process_image_command_line contains \"-debug\")) | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\NtQueueApcThreadEx.exe\" OR CommandLine=\"*NtQueueApcThreadEx.exe*-debug*\") | table _time, host, User, Image, CommandLine"
+  }
+]

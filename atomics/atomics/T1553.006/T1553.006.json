@@ -1,0 +1,13 @@
+{
+  "ID": "T1553.006",
+  "Title": "Subvert Trust Controls: Code Signing Policy Modification",
+  "Description": "This technique covers methods adversaries use to modify a system's code signing enforcement policy so that unsigned or maliciously signed code and drivers can execute.",
+  "atomic_tests": [
+    {
+      "title": "Code Signing Policy Modification",
+      "auto_generated_guid": "bb6b51e1-ab92-45b5-aeea-e410d06405f8",
+      "description": "Enables Windows test signing mode via bcdedit to allow execution of unsigned drivers.",
+      "command": "bcdedit /set testsigning on"
+    }
+  ]
+}

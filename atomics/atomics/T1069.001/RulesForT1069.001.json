@@ -1,0 +1,44 @@
+[
+  {
+    "GUID": "952931a4-af0b-4335-bbbe-73c8c5b327ae",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"dscacheutil\", \"dscl\", \"groups\", \"id\", \"getent\", \"cat\") | where ProcessCommandLine has_any (\"-q group\", \"-list /Groups\", \"group\", \"/etc/group\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type in (ENUM.AGENT_OS_LINUX, ENUM.AGENT_OS_MAC) | filter action_process_image_name in (\"dscacheutil\", \"dscl\", \"groups\", \"id\", \"getent\", \"cat\") and (action_process_image_command_line contains \"group\" or action_process_image_command_line contains \"/etc/group\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery\" OR sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (CommandLine=\"*dscacheutil -q group*\" OR CommandLine=\"*dscl . -list /Groups*\" OR CommandLine=\"*groups*\" OR CommandLine=\"*getent group*\" OR CommandLine=\"*/etc/group*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "1f454dd6-e134-44df-bebb-67de70fb6cd8",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" | where ProcessCommandLine has \"localgroup\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"localgroup\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*localgroup*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a580462d-2c19-4bc7-8b9a-57a41b7d3ba4",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_any (\"Get-LocalGroup\", \"Get-LocalGroupMember\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-LocalGroup\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" (CommandLine=\"*Get-LocalGroup*\" OR CommandLine=\"*Get-LocalGroupMember*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "e03ada14-0980-4107-aff1-7783b2b59bb1",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"SharpHound.exe\" or ProcessCommandLine has_all (\"CollectionMethod\", \"LocalAdmin\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"SharpHound.exe\" or action_process_image_command_line contains \"CollectionMethod LocalAdmin\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*SharpHound.exe\" OR CommandLine=\"*CollectionMethod*LocalAdmin*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7413be50-be8e-430f-ad4d-07bf197884b2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" | where ProcessCommandLine has_all (\"group\", \"get\", \"name\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" | filter action_process_image_command_line contains \"group get name\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*group get name*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "69119e58-96db-4110-ad27-954e48f3bb13",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_all (\"Get-WMIObject\", \"Win32_Group\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-WMIObject\" and action_process_image_command_line contains \"Win32_Group\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-WMIObject*Win32_Group*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "007d7aa4-8c4d-4f55-ba6a-7c965d51219c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"docker\" | where ProcessCommandLine has_any (\"build -t t1069\", \"run --name t1069_container\", \"exec t1069_container\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"docker\" and (action_process_image_command_line contains \"t1069\" or action_process_image_command_line contains \"test.sh\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*docker*\" (CommandLine=\"*t1069*\" OR CommandLine=\"*test.sh*\") | table _time, host, user, CommandLine"
+  }
+]

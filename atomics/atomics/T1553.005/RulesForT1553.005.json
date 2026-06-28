@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "002cca30-4778-4891-878a-aaffcfa502fa",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Mount-DiskImage\" and ProcessCommandLine has \".iso\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Mount-DiskImage\" and action_process_image_command_line contains \".iso\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Mount-DiskImage*\" CommandLine=\"*.iso*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "42f22b00-0242-4afc-a61b-0da05041f9cc",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Mount-DiskImage\", \"hello.exe\")\n| union (DeviceProcessEvents | where FileName =~ \"hello.exe\")\n| project Timestamp, DeviceName, AccountName, ProcessCommandLine, FileName, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_command_line contains \"Mount-DiskImage\" or action_process_image_name = \"hello.exe\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (CommandLine=\"*Mount-DiskImage*FeelTheBurn*\" OR (Image=\"*\\\\hello.exe\" CommandLine=\"*hello.exe*\")) | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "64b12afc-18b8-4d3f-9eab-7f6cae7c73f9",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Unblock-File\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Unblock-File\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Unblock-File*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c2587b8d-743d-4985-aa50-c83394eaeb68",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Mount-DiskImage\", \"document.lnk\") or ProcessCommandLine has \"c08afd90-f2a1-11d1-8455-00a0c91f3880\"\n| union (DeviceProcessEvents | where FileName in~ (\"cmd.exe\", \"rundll32.exe\") and ProcessCommandLine has \"AllTheThingsx64.dll\")\n| project Timestamp, DeviceName, AccountName, ProcessCommandLine, FileName, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_command_line contains \"document.lnk\" or action_process_image_command_line contains \"AllTheThingsx64.dll\" or action_process_image_command_line contains \"c08afd90-f2a1-11d1-8455-00a0c91f3880\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (CommandLine=\"*document.lnk*\" OR CommandLine=\"*AllTheThingsx64.dll*\" OR CommandLine=\"*c08afd90-f2a1-11d1-8455-00a0c91f3880*\") | table _time, host, User, Image, CommandLine"
+  }
+]

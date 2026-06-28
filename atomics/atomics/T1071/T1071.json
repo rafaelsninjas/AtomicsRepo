@@ -1,0 +1,13 @@
+{
+  "ID": "T1071",
+  "Title": "Application Layer Protocol",
+  "Description": "This technique covers adversaries using standard application layer protocols, such as Telnet, to blend command and control communications with normal network traffic.",
+  "atomic_tests": [
+    {
+      "title": "Telnet C2",
+      "auto_generated_guid": "3b0df731-030c-4768-b492-2a3216d90e53",
+      "description": "Establishes a Telnet connection from a client to a remote server to simulate command and control communication.",
+      "command": "#{client_path} #{server_ip} --port #{server_port}\n"
+    }
+  ]
+}

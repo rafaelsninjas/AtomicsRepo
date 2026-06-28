@@ -1,0 +1,98 @@
+[
+  {
+    "GUID": "7fe741f7-b265-4951-a7c7-320889083b3e",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"tcpdump\", \"tshark\") and ProcessCommandLine has_any (\"-i ens33\", \"-c 5\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name in (\"tcpdump\", \"tshark\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" (process=\"tcpdump\" OR process=\"tshark\") CommandLine=\"*-i ens33*\" | table _time, host, user, process, CommandLine"
+  },
+  {
+    "GUID": "c93f2492-9ebe-44b5-8b45-36574cccfe67",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"tcpdump\", \"tshark\") and ProcessCommandLine has \"-i em0\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name in (\"tcpdump\", \"tshark\") and action_process_image_command_line contains \"em0\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" (process=\"tcpdump\" OR process=\"tshark\") CommandLine=\"*-i em0*\" | table _time, host, user, process, CommandLine"
+  },
+  {
+    "GUID": "9d04efee-eff5-4240-b8d2-07792b873608",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"tcpdump\", \"tshark\") and ProcessCommandLine has \"en0A\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_name in (\"tcpdump\", \"tshark\") and action_process_image_command_line contains \"en0A\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery\" OR sourcetype=\"macos:unified_log\") (process=\"tcpdump\" OR process=\"tshark\") CommandLine=\"*en0A*\" | table _time, host, user, process, CommandLine"
+  },
+  {
+    "GUID": "a5b2f6a0-24b4-493e-9590-c699f75723ca",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"wireshark\\\\tshark.exe\" and ProcessCommandLine has \"Ethernet\" | project Timestamp, DeviceName, AccountName, FolderPath, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_path contains \"wireshark\" and action_process_image_name = \"tshark.exe\" | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wireshark\\\\tshark.exe\" CommandLine=\"*Ethernet*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b5656f67-d67f-4de8-8e62-b5581630f528",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"netsh.exe\" and ProcessCommandLine has \"trace start\" and ProcessCommandLine has \"capture=yes\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"netsh.exe\" | filter action_process_image_command_line contains \"trace start\" and action_process_image_command_line contains \"capture=yes\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\netsh.exe\" CommandLine=\"*trace start*capture=yes*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c67ba807-f48b-446e-b955-e4928cd1bf91",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"pktmon.exe\" and ProcessCommandLine has_any (\"start --etw\", \"stop\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"pktmon.exe\" | filter action_process_image_command_line contains \"start --etw\" or action_process_image_command_line contains \"stop\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\pktmon.exe\" CommandLine=\"*--etw*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "855fb8b4-b8ab-4785-ae77-09f5df7bff55",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"pktmon.exe\" and ProcessCommandLine has \"filter add\" and ProcessCommandLine has \"-p 445\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"pktmon.exe\" | filter action_process_image_command_line contains \"filter add\" and action_process_image_command_line contains \"-p 445\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\pktmon.exe\" CommandLine=\"*filter add*-p 445*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "e6fe5095-545d-4c8b-a0ae-e863914be3aa",
+    "Defender": "DeviceProcessEvents | where FileName has \"t1040_macos_pcapdemo\" and ProcessCommandLine has_all (\"-i\", \"-t\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_name contains \"t1040_macos_pcapdemo\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery\" OR sourcetype=\"macos:unified_log\") process=\"*t1040_macos_pcapdemo*\" | table _time, host, user, process, CommandLine"
+  },
+  {
+    "GUID": "e2480aee-23f3-4f34-80ce-de221e27cd19",
+    "Defender": "DeviceProcessEvents | where FileName has \"t1040_macos_pcapdemo\" and ProcessCommandLine has \"-f\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_name contains \"t1040_macos_pcapdemo\" and action_process_image_command_line contains \"-f\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery\" OR sourcetype=\"macos:unified_log\") process=\"*t1040_macos_pcapdemo*\" CommandLine=\"*-f*\" | table _time, host, user, process, CommandLine"
+  },
+  {
+    "GUID": "e2028771-1bfb-48f5-b5e6-e50ee0942a14",
+    "Defender": "DeviceProcessEvents | where FileName has \"t1040_freebsd_pcapdemo\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name contains \"t1040_freebsd_pcapdemo\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" process=\"*t1040_freebsd_pcapdemo*\" | table _time, host, user, process, CommandLine"
+  },
+  {
+    "GUID": "a3a0d4c9-c068-4563-a08d-583bd05b884c",
+    "Defender": "DeviceProcessEvents | where FileName has \"t1040_freebsd_pcapdemo\" and ProcessCommandLine has \"-f\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name contains \"t1040_freebsd_pcapdemo\" and action_process_image_command_line contains \"-f\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" process=\"*t1040_freebsd_pcapdemo*\" CommandLine=\"*-f*\" | table _time, host, user, process, CommandLine"
+  },
+  {
+    "GUID": "10c710c9-9104-4d5f-8829-5b65391e2a29",
+    "Defender": "DeviceProcessEvents | where FileName has \"t1040_linux_pcapdemo\" and ProcessCommandLine has \"-a\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name contains \"t1040_linux_pcapdemo\" and action_process_image_command_line contains \"-a\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" process=\"*t1040_linux_pcapdemo*\" CommandLine=\"*-a*\" | table _time, host, user, process, CommandLine"
+  },
+  {
+    "GUID": "7a0895f0-84c1-4adf-8491-a21510b1d4c1",
+    "Defender": "DeviceProcessEvents | where FileName has \"t1040_linux_pcapdemo\" and ProcessCommandLine has_all (\"-4\", \"-p 6\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name contains \"t1040_linux_pcapdemo\" and action_process_image_command_line contains \"-p 6\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" process=\"*t1040_linux_pcapdemo*\" CommandLine=\"*-4*-p 6*\" | table _time, host, user, process, CommandLine"
+  },
+  {
+    "GUID": "515575ab-d213-42b1-aa64-ef6a2dd4641b",
+    "Defender": "DeviceProcessEvents | where FileName has \"t1040_linux_pcapdemo\" and ProcessCommandLine has_all (\"-P\", \"-p 17\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name contains \"t1040_linux_pcapdemo\" and action_process_image_command_line contains \"-p 17\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" process=\"*t1040_linux_pcapdemo*\" CommandLine=\"*-P*-p 17*\" | table _time, host, user, process, CommandLine"
+  },
+  {
+    "GUID": "b1cbdf8b-6078-48f5-a890-11ea19d7f8e9",
+    "Defender": "DeviceProcessEvents | where FileName has \"t1040_linux_pcapdemo\" and ProcessCommandLine has_all (\"-a\", \"-f\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name contains \"t1040_linux_pcapdemo\" and action_process_image_command_line contains \"-a\" and action_process_image_command_line contains \"-f\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" process=\"*t1040_linux_pcapdemo*\" CommandLine=\"*-a*-f*\" | table _time, host, user, process, CommandLine"
+  },
+  {
+    "GUID": "9c15a7de-de14-46c3-bc2a-6d94130986ae",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") and ProcessCommandLine has_any (\"New-NetEventSession\", \"Add-NetEventPacketCaptureProvider\", \"Start-NetEventSession\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"NetEventSession\" or action_process_image_command_line contains \"NetEventPacketCaptureProvider\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*NetEventSession*\" | table _time, host, User, CommandLine"
+  }
+]

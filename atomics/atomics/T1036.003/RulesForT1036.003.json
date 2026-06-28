@@ -1,0 +1,50 @@
+[
+  {
+    "GUID": "5ba5a3d1-cf3c-4499-968a-a93155d1f717",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"lsass.exe\" and FolderPath has \"\\\\Temp\\\\\" and FolderPath !has \"\\\\System32\\\\\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"lsass.exe\" and action_process_image_path contains \"\\\\Temp\\\\\" and not(action_process_image_path contains \"system32\") | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\Temp\\\\lsass.exe\" | table _time, host, User, Image, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "a315bfff-7a98-403b-b442-2ea1b255e556",
+    "Defender": "DeviceProcessEvents | where FileName == \"crond\" and FolderPath has \"/tmp/crond\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"crond\" and action_process_image_path = \"/tmp/crond\" | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"syslog\" (process_path=\"/tmp/crond\" OR \"cp /bin/sh /tmp/crond\") | table _time, host, user, process_path, process"
+  },
+  {
+    "GUID": "3a2a578b-0a01-46e4-92e3-62e2859b42f0",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"notepad.exe\" and FolderPath has \"\\\\AppData\\\\Roaming\\\\\" and ProcessVersionInfoOriginalFileName =~ \"cscript.exe\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, ProcessVersionInfoOriginalFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"notepad.exe\" and action_process_image_path contains \"AppData\\\\Roaming\" | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\AppData\\\\Roaming\\\\notepad.exe\" OR (OriginalFileName=\"cscript.exe\" Image=\"*notepad.exe\") | table _time, host, User, Image, OriginalFileName, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "24136435-c91a-4ede-9da1-8b284a1c1a23",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"svchost.exe\" and FolderPath has \"\\\\AppData\\\\Roaming\\\\\" and ProcessVersionInfoOriginalFileName =~ \"wscript.exe\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, ProcessVersionInfoOriginalFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"svchost.exe\" and action_process_image_path contains \"AppData\\\\Roaming\" | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\AppData\\\\Roaming\\\\svchost.exe\" OR (OriginalFileName=\"wscript.exe\" Image=\"*svchost.exe\") | table _time, host, User, Image, OriginalFileName, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "ac9d0fc3-8aa8-4ab5-b11f-682cd63b40aa",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"taskhostw.exe\" and FolderPath has \"\\\\AppData\\\\Roaming\\\\\" and ProcessVersionInfoOriginalFileName =~ \"powershell.exe\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, ProcessVersionInfoOriginalFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"taskhostw.exe\" and action_process_image_path contains \"AppData\\\\Roaming\" | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\AppData\\\\Roaming\\\\taskhostw.exe\" OR (OriginalFileName=\"PowerShell.EXE\" Image=\"*taskhostw.exe\") | table _time, host, User, Image, OriginalFileName, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "bc15c13f-d121-4b1f-8c7d-28d95854d086",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"svchost.exe\" and FolderPath has \"\\\\Temp\\\\\" and FolderPath !has \"\\\\System32\\\\\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"svchost.exe\" and action_process_image_path contains \"\\\\Temp\\\\\" and not(action_process_image_path contains \"system32\") | fields agent_hostname, actor_effective_username, action_process_image_path, causality_actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\Temp\\\\svchost.exe\" ParentImage=\"*powershell.exe\" | table _time, host, User, Image, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "c3d24a39-2bfe-4c6a-b064-90cd73896cb0",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"svchost.exe\" and FolderPath has \"\\\\Temp\\\\\" and InitiatingProcessFileName =~ \"powershell.exe\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"svchost.exe\" and action_process_image_path contains \"\\\\Temp\\\\\" and causality_actor_process_image_name = \"powershell.exe\" | fields agent_hostname, actor_effective_username, action_process_image_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\Temp\\\\svchost.exe\" ParentImage=\"*\\\\powershell.exe\" | table _time, host, User, Image, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "83810c46-f45e-4485-9ab6-8ed0e9e6ed7f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"lsm.exe\" and FolderPath =~ \"C:\\\\lsm.exe\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FolderPath has \"C:\\\\T1036.003.txt\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"lsm.exe\" and action_process_image_path = \"C:\\\\lsm.exe\" | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"C:\\\\lsm.exe\" | table _time, host, User, Image, CommandLine, ParentImage"
+  }
+]

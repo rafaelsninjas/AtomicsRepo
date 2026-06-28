@@ -1,0 +1,13 @@
+{
+  "ID": "T1055.011",
+  "Title": "Process Injection: Extra Window Memory Injection",
+  "Description": "This technique injects malicious code into the extra window memory of a process's window class, allowing the code to execute under the context of the legitimate process to evade detection.",
+  "atomic_tests": [
+    {
+      "title": "Process Injection via Extra Window Memory (EWM) x64 executable",
+      "auto_generated_guid": "93ca40d2-336c-446d-bcef-87f14d438018",
+      "description": "Runs a binary that hooks the main process and injects a payload using the Extra Window Memory (EWM) injection technique.",
+      "command": "#{exe_binary}"
+    }
+  ]
+}

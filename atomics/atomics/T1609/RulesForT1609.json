@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "d03bfcd3-ed87-49c8-8880-44bb772dea4b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"kubectl\" | where ProcessCommandLine has \"kubectl exec\" and ProcessCommandLine has \"busybox\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"kubectl\" | filter action_process_image_command_line contains \"exec\" and action_process_image_command_line contains \"busybox\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery:results\" OR sourcetype=\"kube:*\") process_name=kubectl command_line=\"*exec*busybox*\" | table _time, host, user, command_line"
+  },
+  {
+    "GUID": "900e2c49-221b-42ec-ae3c-4717e41e6219",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"docker\" | where ProcessCommandLine has \"docker exec\" and ProcessCommandLine has \"t1609_container\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"docker\" | filter action_process_image_command_line contains \"exec\" and action_process_image_command_line contains \"t1609_container\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery:results\" OR sourcetype=\"docker:*\") process_name=docker command_line=\"*exec*t1609_container*\" | table _time, host, user, command_line"
+  }
+]

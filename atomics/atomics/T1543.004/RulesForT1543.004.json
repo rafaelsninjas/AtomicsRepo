@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "03ab8df5-3a6b-4417-b6bd-bb7a5cfd74cf",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/Library/LaunchDaemons/\" and FileName has \"com.atomicredteam.plist\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"launchctl\" and ProcessCommandLine has \"load -w\" and ProcessCommandLine has \"/Library/LaunchDaemons/\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath=ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.PROCESS) | filter (action_file_path contains \"/Library/LaunchDaemons/\" and action_file_name = \"com.atomicredteam.plist\") or (action_process_image_name = \"launchctl\" and action_process_image_command_line contains \"load -w\" and action_process_image_command_line contains \"/Library/LaunchDaemons/\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"macos:unified_log\" ((process_name=\"cp\" CommandLine=\"*/Library/LaunchDaemons/com.atomicredteam.plist*\") OR (process_name=\"launchctl\" CommandLine=\"*load -w*/Library/LaunchDaemons/*\")) | table _time, host, user, CommandLine"
+  }
+]

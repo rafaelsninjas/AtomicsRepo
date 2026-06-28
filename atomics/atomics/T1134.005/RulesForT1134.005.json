@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "6bef32e5-9456-4072-8f14-35566fb85401",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"mimikatz.exe\" | where ProcessCommandLine has_all (\"privilege::debug\", \"sid::patch\", \"sid::add\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"mimikatz.exe\" | filter action_process_image_command_line contains \"sid::add\" or action_process_image_command_line contains \"sid::patch\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\mimikatz.exe\" CommandLine=\"*sid::add*\" CommandLine=\"*privilege::debug*\" | table _time, host, User, CommandLine"
+  }
+]

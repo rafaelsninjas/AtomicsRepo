@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "9a5352e4-56e5-45c2-9b3f-41a46d3b3a43",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"az.exe\", \"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"storage account show-connection-string\" or (ProcessCommandLine has \"storage blob download\" and ProcessCommandLine has \"storage blob upload\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"az.exe\", \"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"storage blob upload\" and action_process_image_command_line contains \"storage blob download\" and action_process_image_command_line contains \"--overwrite\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\az.exe\" OR Image=\"*\\\\powershell.exe\") CommandLine=\"*storage blob upload*\" CommandLine=\"*storage blob download*\" CommandLine=\"*--overwrite*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "67aaf4cb-54ce-42e2-ab56-e0a9bcc089b1",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"az.exe\", \"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"storage file download\" and ProcessCommandLine has \"storage file upload\" and ProcessCommandLine has_any (\"function_app.py\", \"--share-name\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"az.exe\", \"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"storage file download\" and action_process_image_command_line contains \"storage file upload\" and action_process_image_command_line contains \"--share-name\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\az.exe\" OR Image=\"*\\\\powershell.exe\") CommandLine=\"*storage file download*\" CommandLine=\"*storage file upload*\" CommandLine=\"*--share-name*\" | table _time, host, User, CommandLine"
+  }
+]

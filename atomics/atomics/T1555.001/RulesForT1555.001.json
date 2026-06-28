@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "88e1fa00-bf63-4e5b-a3e1-e2ea51c8cca6",
+    "Defender": "DeviceProcessEvents | where DeviceName has \"\" | where FileName =~ \"security\" | where ProcessCommandLine has \"dump-keychain\" and ProcessCommandLine has \"login.keychain\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_name = \"security\" and action_process_image_command_line contains \"dump-keychain\" and action_process_image_command_line contains \"login.keychain\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery_result\" OR sourcetype=\"mac_unified_log\") process_name=\"security\" (CommandLine=\"*dump-keychain*\" OR command=\"*dump-keychain*\") (CommandLine=\"*login.keychain*\" OR command=\"*login.keychain*\") | table _time, host, user, command"
+  },
+  {
+    "GUID": "1864fdec-ff86-4452-8c30-f12507582a93",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"security\" | where ProcessCommandLine has \"find-certificate\" and ProcessCommandLine has \"-a\" and ProcessCommandLine has \"-p\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_name = \"security\" and action_process_image_command_line contains \"find-certificate\" and action_process_image_command_line contains \"-a\" and action_process_image_command_line contains \"-p\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery_result\" OR sourcetype=\"mac_unified_log\") process_name=\"security\" (CommandLine=\"*find-certificate*\" OR command=\"*find-certificate*\") (CommandLine=\"*-a*\" OR command=\"*-a*\") (CommandLine=\"*-p*\" OR command=\"*-p*\") | table _time, host, user, command"
+  },
+  {
+    "GUID": "e544bbcb-c4e0-4bd0-b614-b92131635f59",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"security\" | where ProcessCommandLine has \"import\" and ProcessCommandLine has \"-k\" and ProcessCommandLine has \".pem\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_name = \"security\" and action_process_image_command_line contains \"import\" and action_process_image_command_line contains \"-k\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery_result\" OR sourcetype=\"mac_unified_log\") process_name=\"security\" (CommandLine=\"*import*\" OR command=\"*import*\") (CommandLine=\"*-k*\" OR command=\"*-k*\") | table _time, host, user, command"
+  },
+  {
+    "GUID": "5c32102a-c508-49d3-978f-288f8a9f6617",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cat\" | where ProcessCommandLine has \"login.keychain-db\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_name = \"cat\" and action_process_image_command_line contains \"login.keychain-db\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery_result\" OR sourcetype=\"mac_unified_log\") process_name=\"cat\" (CommandLine=\"*login.keychain-db*\" OR command=\"*login.keychain-db*\") | table _time, host, user, command"
+  }
+]

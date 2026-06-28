@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "cc367493-3a00-4c4a-a685-16b73339167c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"python3\" | where ProcessCommandLine has \"T1568.002.py\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine\n| union (DeviceNetworkEvents | where InitiatingProcessFileName =~ \"python3\" and RemoteUrl matches regex @\"^[a-z0-9]{8,16}\\.\" | project Timestamp, DeviceName, RemoteUrl, InitiatingProcessFileName, InitiatingProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"python3\" | filter action_process_image_command_line contains \"T1568.002.py\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:audit\" OR sourcetype=\"osquery:results\") process_name=\"python3\" command_line=\"*T1568.002.py*\" | table _time, host, user, command_line\n| append [search index=* sourcetype=\"dns\" OR sourcetype=\"bind:log\" query=\"*dig*\" | table _time, host, query]"
+  }
+]

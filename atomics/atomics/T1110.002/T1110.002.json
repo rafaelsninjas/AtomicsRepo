@@ -1,0 +1,13 @@
+{
+  "ID": "T1110.002",
+  "Title": "Brute Force: Password Cracking",
+  "Description": "Adversaries use offline password-cracking tools against captured password hashes to recover plaintext credentials.",
+  "atomic_tests": [
+    {
+      "title": "Password Cracking with Hashcat",
+      "auto_generated_guid": "6d27df5d-69d4-4c91-bc33-5983ffe91692",
+      "description": "Runs Hashcat against a captured SAM file hash dump using a wordlist and a leetspeak mutation rule to crack the password hashes.",
+      "command": "cd #{hashcat_exe}\\..\n#{hashcat_exe} -a 0 -m 1000 -r .\\rules\\Incisive-leetspeak.rule #{input_file_sam} #{input_file_passwords}"
+    }
+  ]
+}

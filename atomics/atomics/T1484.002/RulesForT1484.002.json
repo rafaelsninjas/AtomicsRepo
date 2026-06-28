@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "8906c5d0-3ee5-4f63-897a-f6cafd3fdbb7",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Import-Module\" and ProcessCommandLine has_any (\"AzureAD\", \"AADInternals\") | where ProcessCommandLine has_any (\"Connect-AzureAD\", \"Get-AADIntAccessTokenForAADGraph\", \"ConvertTo-AADIntBackdoor\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"AADInternals\" and (action_process_image_command_line contains \"ConvertTo-AADIntBackdoor\" or action_process_image_command_line contains \"Get-AADIntAccessTokenForAADGraph\" or action_process_image_command_line contains \"Connect-AzureAD\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*AADInternals*\" (CommandLine=\"*ConvertTo-AADIntBackdoor*\" OR CommandLine=\"*Get-AADIntAccessTokenForAADGraph*\" OR CommandLine=\"*Connect-AzureAD*\") | table _time, host, User, CommandLine"
+  }
+]

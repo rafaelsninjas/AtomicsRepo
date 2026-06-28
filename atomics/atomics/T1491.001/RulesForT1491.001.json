@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "30558d53-9d76-41c4-9267-a7bd5184bed3",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"SystemParametersInfo\" and ProcessCommandLine has \"Win32.Wallpaper\" and ProcessCommandLine has \"DownloadFile\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"SystemParametersInfo\" and action_process_image_command_line contains \"DownloadFile\" and action_process_image_command_line contains \"WallPaper\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*SystemParametersInfo*\" CommandLine=\"*DownloadFile*\" CommandLine=\"*WallPaper*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ffcbfaab-c9ff-470b-928c-f086b326089b",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\" and RegistryValueName in~ (\"LegalNoticeCaption\", \"LegalNoticeText\") | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Policies\\\\System\" and (action_registry_value_name = \"LegalNoticeCaption\" or action_registry_value_name = \"LegalNoticeText\") | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Policies\\\\System*\" (TargetObject=\"*LegalNoticeCaption*\" OR TargetObject=\"*LegalNoticeText*\") | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "30905f21-34f3-4504-8b4c-f7a5e314b810",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"plink.exe\" and ProcessCommandLine has \"-batch\" and ProcessCommandLine has \"-ssh\" and ProcessCommandLine has \"esxcli system welcomemsg set\" and ProcessCommandLine has \"RANSOMWARE-NOTIFICATION\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"plink.exe\" | filter action_process_image_command_line contains \"esxcli system welcomemsg set\" and action_process_image_command_line contains \"RANSOMWARE-NOTIFICATION\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\plink.exe\" CommandLine=\"*-batch*\" CommandLine=\"*esxcli system welcomemsg set*\" CommandLine=\"*RANSOMWARE-NOTIFICATION*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0eeb68ce-e64c-4420-8d53-ad5bdc6f86d5",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"notepad.exe\" and InitiatingProcessCommandLine has_any (\"ART-T1491-ransom-note.txt\", \"READ_ME_NOW\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessCommandLine | union (DeviceFileEvents | where FolderPath has \"ART-T1491-ransom-note.txt\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName, InitiatingProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"notepad.exe\" and action_process_image_command_line contains \"ART-T1491-ransom-note.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\notepad.exe\" CommandLine=\"*ART-T1491-ransom-note.txt*\") OR (EventCode=11 TargetFilename=\"*ART-T1491-ransom-note.txt*\") | table _time, host, User, Image, CommandLine, TargetFilename"
+  }
+]

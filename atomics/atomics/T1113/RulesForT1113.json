@@ -1,0 +1,62 @@
+[
+  {
+    "GUID": "a1b2c3d4-1111-4a2b-8c3d-e4f5a6b7c8d1",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"screencapture\" | where ProcessCommandLine has \".png\" and not(ProcessCommandLine has \"-x\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"screencapture\" | filter action_process_image_command_line contains \".png\" and not(action_process_image_command_line contains \"-x\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery:results\" OR sourcetype=\"mac:unified_log\") (process_name=\"screencapture\" OR Image=\"*/screencapture\") CommandLine=\"*.png*\" NOT CommandLine=\"*-x*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a1b2c3d4-2222-4a2b-8c3d-e4f5a6b7c8d2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"screencapture\" | where ProcessCommandLine has \"-x\" and ProcessCommandLine has \".png\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"screencapture\" | filter action_process_image_command_line contains \"-x\" and action_process_image_command_line contains \".png\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery:results\" OR sourcetype=\"mac:unified_log\") (process_name=\"screencapture\" OR Image=\"*/screencapture\") CommandLine=\"*-x*\" CommandLine=\"*.png*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a1b2c3d4-3333-4a2b-8c3d-e4f5a6b7c8d3",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"xwd\", \"xwud\") | where ProcessCommandLine has_any (\"-root -out\", \"-in\") and ProcessCommandLine has \".xwd\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"xwd\", \"xwud\") | filter (action_process_image_command_line contains \"-root -out\" or action_process_image_command_line contains \"-in\") and action_process_image_command_line contains \".xwd\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (process_name=\"xwd\" OR process_name=\"xwud\" OR Image=\"*/xwd\" OR Image=\"*/xwud\") (CommandLine=\"*-root -out*\" OR CommandLine=\"*-in*\") CommandLine=\"*.xwd*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a1b2c3d4-4444-4a2b-8c3d-e4f5a6b7c8d4",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"xwd\", \"xwud\") | where ProcessCommandLine has_any (\"-root -out\", \"-in\") and ProcessCommandLine has \".xwd\" | where InitiatingProcessFileName =~ \"sh\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name in (\"xwd\", \"xwud\") | filter (action_process_image_command_line contains \"-root -out\" or action_process_image_command_line contains \"-in\") and action_process_image_command_line contains \".xwd\" and actor_process_image_name = \"sh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"bsd:auditd\" OR sourcetype=\"syslog\") host_os=\"freebsd\" (process_name=\"xwd\" OR process_name=\"xwud\") (CommandLine=\"*-root -out*\" OR CommandLine=\"*-in*\") CommandLine=\"*.xwd*\" parent_process_name=\"sh\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a1b2c3d4-5555-4a2b-8c3d-e4f5a6b7c8d5",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"import\" | where ProcessCommandLine has \"-window root\" and ProcessCommandLine has \".png\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"import\" | filter action_process_image_command_line contains \"-window root\" and action_process_image_command_line contains \".png\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (process_name=\"import\" OR Image=\"*/import\") CommandLine=\"*-window root*\" CommandLine=\"*.png*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a1b2c3d4-6666-4a2b-8c3d-e4f5a6b7c8d6",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"import\" | where ProcessCommandLine has \"-window root\" and ProcessCommandLine has \".png\" | where InitiatingProcessFileName =~ \"sh\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"import\" | filter action_process_image_command_line contains \"-window root\" and action_process_image_command_line contains \".png\" and actor_process_image_name = \"sh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"bsd:auditd\" OR sourcetype=\"syslog\") host_os=\"freebsd\" (process_name=\"import\" OR Image=\"*/import\") CommandLine=\"*-window root*\" CommandLine=\"*.png*\" parent_process_name=\"sh\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a1b2c3d4-7777-4a2b-8c3d-e4f5a6b7c8d7",
+    "Defender": "DeviceProcessEvents | where (FileName =~ \"psr.exe\" and ProcessCommandLine has_all (\"/start\", \"/output\", \"/sc\", \"/gui 0\", \"/stopevent\")) or (FileName in~ (\"powershell.exe\", \"pwsh.exe\") and ProcessCommandLine has_all (\"mouse_event\", \"user32.dll\")) | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter (action_process_image_name = \"psr.exe\" and action_process_image_command_line contains \"/start\" and action_process_image_command_line contains \"/output\" and action_process_image_command_line contains \"/gui 0\" and action_process_image_command_line contains \"/stopevent\") or (action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") and action_process_image_command_line contains \"mouse_event\" and action_process_image_command_line contains \"user32.dll\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 ((Image=\"*\\\\psr.exe\" CommandLine=\"*/start*\" CommandLine=\"*/output*\" CommandLine=\"*/gui 0*\" CommandLine=\"*/stopevent*\") OR ((Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*mouse_event*\" CommandLine=\"*user32.dll*\")) | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "a1b2c3d4-8888-4a2b-8c3d-e4f5a6b7c8d8",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"System.Windows.Forms\", \"Drawing.Graphics\", \"CopyFromScreen\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"System.Windows.Forms\" and action_process_image_command_line contains \"Drawing.Graphics\" and action_process_image_command_line contains \"CopyFromScreen\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*System.Windows.Forms*\" CommandLine=\"*Drawing.Graphics*\" CommandLine=\"*CopyFromScreen*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a1b2c3d4-9999-4a2b-8c3d-e4f5a6b7c8d9",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Software\\\\Policies\\\\Microsoft\\\\Windows\\\\WindowsAI\" and RegistryValueName =~ \"DisableAIDataAnalysis\" | where ActionType in (\"RegistryValueDeleted\", \"RegistryValueSet\") | project Timestamp, DeviceName, AccountName, ActionType, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY | filter action_registry_key_name contains \"Software\\\\Policies\\\\Microsoft\\\\Windows\\\\WindowsAI\" and action_registry_value_name = \"DisableAIDataAnalysis\" | fields agent_hostname, actor_effective_username, event_sub_type, action_registry_key_name, action_registry_value_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13 OR EventCode=14) TargetObject=\"*Software\\\\Policies\\\\Microsoft\\\\Windows\\\\WindowsAI\\\\DisableAIDataAnalysis*\" | table _time, host, User, EventCode, TargetObject, Details, Image"
+  },
+  {
+    "GUID": "a1b2c3d4-aaaa-4a2b-8c3d-e4f5a6b7c8da",
+    "Defender": "DeviceProcessEvents | where (FileName =~ \"curl.exe\" and ProcessCommandLine has \"bmc-tools.py\") or (FileName =~ \"python.exe\" and ProcessCommandLine has \"bmc-tools.py\" and ProcessCommandLine has \"-b\" and ProcessCommandLine has \"Terminal Server Client\\\\Cache\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter (action_process_image_name = \"curl.exe\" and action_process_image_command_line contains \"bmc-tools.py\") or (action_process_image_name = \"python.exe\" and action_process_image_command_line contains \"bmc-tools.py\" and action_process_image_command_line contains \"-b\" and action_process_image_command_line contains \"Terminal Server Client\\\\Cache\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 ((Image=\"*\\\\curl.exe\" CommandLine=\"*bmc-tools.py*\") OR (Image=\"*\\\\python.exe\" CommandLine=\"*bmc-tools.py*\" CommandLine=\"*-b*\" CommandLine=\"*Terminal Server Client\\\\Cache*\")) | table _time, host, User, Image, CommandLine"
+  }
+]

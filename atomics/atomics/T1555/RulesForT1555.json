@@ -1,0 +1,50 @@
+[
+  {
+    "GUID": "234f9b7c-b53d-4f32-897b-b880a6c9ea7b",
+    "Defender": "DeviceProcessEvents | where (FileName in~ (\"winword.exe\") or InitiatingProcessFileName in~ (\"winword.exe\")) and FileName in~ (\"powershell.exe\",\"pwsh.exe\") | where ProcessCommandLine has \"Invoke-MalDoc.ps1\" or ProcessCommandLine has_all (\"Invoke-Maldoc\",\"T1555-macrocode.txt\") or ProcessCommandLine has \"-sub \\\"Extract\\\"\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\",\"winword.exe\") | filter action_process_image_command_line contains \"Invoke-MalDoc.ps1\" or (action_process_image_command_line contains \"Invoke-Maldoc\" and action_process_image_command_line contains \"T1555-macrocode.txt\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\" OR ParentImage=\"*\\\\winword.exe\") (CommandLine=\"*Invoke-MalDoc.ps1*\" OR (CommandLine=\"*Invoke-Maldoc*\" AND CommandLine=\"*T1555-macrocode.txt*\")) | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c89becbe-1758-4e7d-a0f4-97d2188a23e3",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") | where ProcessCommandLine has \"GetCredmanCreds.ps1\" and ProcessCommandLine has \"Get-PasswordVaultCredentials\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") | filter action_process_image_command_line contains \"GetCredmanCreds.ps1\" and action_process_image_command_line contains \"Get-PasswordVaultCredentials\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*GetCredmanCreds.ps1*\" CommandLine=\"*Get-PasswordVaultCredentials*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "8fd5a296-6772-4766-9991-ff4e92af7240",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") | where ProcessCommandLine has \"GetCredmanCreds.ps1\" and ProcessCommandLine has \"Get-CredManCreds\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") | filter action_process_image_command_line contains \"GetCredmanCreds.ps1\" and action_process_image_command_line contains \"Get-CredManCreds\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*GetCredmanCreds.ps1*\" CommandLine=\"*Get-CredManCreds*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "36753ded-e5c4-4eb5-bc3c-e8fba236878d",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"vaultcmd.exe\" | where ProcessCommandLine has \"/listcreds:\\\"Windows Credentials\\\"\" and ProcessCommandLine has \"/all\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"vaultcmd.exe\" | filter action_process_image_command_line contains \"Windows Credentials\" and action_process_image_command_line contains \"/all\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\vaultcmd.exe\" CommandLine=\"*listcreds:*Windows Credentials*\" CommandLine=\"*/all*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "bc071188-459f-44d5-901a-f8f2625b2d2e",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"vaultcmd.exe\" | where ProcessCommandLine has \"/listcreds:\\\"Web Credentials\\\"\" and ProcessCommandLine has \"/all\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"vaultcmd.exe\" | filter action_process_image_command_line contains \"Web Credentials\" and action_process_image_command_line contains \"/all\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\vaultcmd.exe\" CommandLine=\"*listcreds:*Web Credentials*\" CommandLine=\"*/all*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "079ee2e9-6f16-47ca-a635-14efcd994118",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"lazagnemodule\" and ProcessCommandLine has \"-consoleoutput\" and ProcessCommandLine has \"-noninteractive\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"lazagnemodule\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*lazagnemodule*\" CommandLine=\"*-consoleoutput*\" CommandLine=\"*-noninteractive*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "afe369c2-b42e-447f-98a3-fb1f4e2b8552",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"wificreds\" and ProcessCommandLine has \"-consoleoutput\" and ProcessCommandLine has \"-noninteractive\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"wificreds\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*wificreds*\" CommandLine=\"*-consoleoutput*\" CommandLine=\"*-noninteractive*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "db965264-3117-4bad-b7b7-2523b7856b92",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"decryptteamviewer\" and ProcessCommandLine has \"-consoleoutput\" and ProcessCommandLine has \"-noninteractive\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"decryptteamviewer\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*decryptteamviewer*\" CommandLine=\"*-consoleoutput*\" CommandLine=\"*-noninteractive*\" | table _time, host, User, CommandLine"
+  }
+]

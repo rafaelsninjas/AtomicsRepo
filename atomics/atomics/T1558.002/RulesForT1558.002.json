@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "385e59aa-113e-4711-84d9-f637aef01f2c",
+    "Defender": "DeviceProcessEvents | where (FileName has \"mimikatz\" or ProcessCommandLine has \"mimikatz\") and ProcessCommandLine has \"kerberos::golden\" and ProcessCommandLine has_all (\"/aes256:\", \"/service:HOST\", \"/target:\", \"/ptt\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName in~ (\"runas.exe\") and ProcessCommandLine has_all (\"/netonly\", \"silver.bat\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName) | union (DeviceProcessEvents | where FileName in~ (\"schtasks.exe\") and ProcessCommandLine has_all (\"/query\", \"/S\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter (action_process_image_name contains \"mimikatz\" or action_process_image_command_line contains \"mimikatz\") and action_process_image_command_line contains \"kerberos::golden\" and action_process_image_command_line contains \"/service:HOST\" and action_process_image_command_line contains \"/target:\" and action_process_image_command_line contains \"/ptt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*mimikatz*\" OR CommandLine=\"*mimikatz*\") CommandLine=\"*kerberos::golden*\" CommandLine=\"*/service:HOST*\" CommandLine=\"*/target:*\" CommandLine=\"*/ptt*\" | table _time, host, User, CommandLine"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "9c2dd36d-5c8b-4b29-8d72-a11b0d5d7439",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"vaultcmd.exe\" | where ProcessCommandLine has \"/listcreds:\\\"Windows Credentials\\\"\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"vaultcmd.exe\" | filter action_process_image_command_line contains \"listcreds\" and action_process_image_command_line contains \"Windows Credentials\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\vaultcmd.exe\" CommandLine=\"*listcreds:*Windows Credentials*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "fa714db1-63dd-479e-a58e-7b2b52ca5997",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") | where ProcessCommandLine has \"DumpWCM.ps1\" and ProcessCommandLine has \"Invoke-WCMDump\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") | filter action_process_image_command_line contains \"DumpWCM.ps1\" and action_process_image_command_line contains \"Invoke-WCMDump\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*DumpWCM.ps1*\" CommandLine=\"*Invoke-WCMDump*\" | table _time, host, User, CommandLine"
+  }
+]

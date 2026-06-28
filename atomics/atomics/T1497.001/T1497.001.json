@@ -1,0 +1,55 @@
+{
+  "ID": "T1497.001",
+  "Title": "Virtualization/Sandbox Evasion: System Checks",
+  "Description": "Adversaries inspect system attributes such as hardware identifiers, kernel/firmware signals, and OS utilities to determine whether they are executing inside a virtual machine or sandbox, and may alter behavior to evade analysis.",
+  "atomic_tests": [
+    {
+      "title": "Detect Virtualization Environment (Linux)",
+      "auto_generated_guid": "dfbd1a21-540d-4574-9731-e852bd6fe840",
+      "description": "Uses systemd-detect-virt and dmidecode to check for indicators of a virtualized environment.",
+      "command": "if (systemd-detect-virt) then echo \"Virtualization Environment detected\"; fi;\nif (sudo dmidecode | egrep -i 'manufacturer|product|vendor' | grep -iE 'Oracle|VirtualBox|VMWare|Parallels') then echo \"Virtualization Environment detected\"; fi;\n"
+    },
+    {
+      "title": "Detect Virtualization Environment (FreeBSD)",
+      "auto_generated_guid": "e129d73b-3e03-4ae9-bf1e-67fc8921e0fd",
+      "description": "Checks the hw.hv_vendor sysctl value to detect a hypervisor vendor.",
+      "command": "if [ \"$(sysctl -n hw.hv_vendor)\" != \"\" ]; then echo \"Virtualization Environment detected\"; fi\n"
+    },
+    {
+      "title": "Detect Virtualization Environment (Windows)",
+      "auto_generated_guid": "502a7dc4-9d6f-4d28-abf2-f0e84692562d",
+      "description": "Queries the WMI thermal zone temperature object and checks for an unsupported error indicating a virtual machine.",
+      "command": "$error.clear()\nGet-WmiObject -Query \"SELECT * FROM MSAcpi_ThermalZoneTemperature\" -ErrorAction SilentlyContinue\nif($error) {echo \"Virtualization Environment detected\"}\n"
+    },
+    {
+      "title": "Detect Virtualization Environment via ioreg",
+      "auto_generated_guid": "a960185f-aef6-4547-8350-d1ce16680d09",
+      "description": "Searches ioreg device manufacturer entries for known virtualization vendor names.",
+      "command": "if (ioreg -l | grep -e Manufacturer -e 'Vendor Name' | grep -iE 'Oracle|VirtualBox|VMWare|Parallels') then echo 'Virtualization Environment detected'; fi;\n"
+    },
+    {
+      "title": "Detect Virtualization Environment via WMI Manufacturer/Model Listing (Windows)",
+      "auto_generated_guid": "4a41089a-48e0-47aa-82cb-5b81a463bc78",
+      "description": "Queries WMI for system manufacturer and model and checks for virtualization vendor indicators.",
+      "command": "$Manufacturer = Get-WmiObject -Class Win32_ComputerSystem | select-object -expandproperty \"Manufacturer\"\n$Model = Get-WmiObject -Class Win32_ComputerSystem | select-object -expandproperty \"Model\"\nif((($Manufacturer.ToLower() -eq \"microsoft corporation\") -and ($Model.ToLower().contains(\"virtual\"))) -or ($Manufacturer.ToLower().contains(\"vmware\")) -or ($Model.ToLower() -eq \"virtualbox\")) {write-host \"Virtualization environment detected!\"} else {write-host \"No virtualization environment detected!\"}\n"
+    },
+    {
+      "title": "Detect Virtualization Environment using sysctl (hw.model)",
+      "auto_generated_guid": "6beae646-eb4c-4730-95be-691a4094408c",
+      "description": "Checks the hw.model sysctl value for a non-Apple hardware model name indicating a hypervisor.",
+      "command": "if [ \"$(sysctl -n hw.model | grep -v 'Mac')\" != \"\" ]; then echo 'Virtualization Environment detected'; fi;\n"
+    },
+    {
+      "title": "Check if System Integrity Protection is enabled",
+      "auto_generated_guid": "2b73cd9b-b2fb-4357-b9d7-c73c41d9e945",
+      "description": "Checks csrutil status output for whether System Integrity Protection is disabled, a possible sandbox indicator.",
+      "command": "if [ \"$(csrutil status | grep -v 'enabled')\" != \"\" ]; then echo 'Possible Virtualization Environment detected'; fi;\n"
+    },
+    {
+      "title": "Detect Virtualization Environment using system_profiler",
+      "auto_generated_guid": "e04d2e89-de15-4d90-92f9-a335c7337f0f",
+      "description": "Checks the system_profiler Model Identifier value for the absence of 'Mac' to infer virtualization.",
+      "command": "if [ \"$(system_profiler SPHardwareDataType | grep \"Model Identifier\" | grep -v 'Mac')\" != \"\" ]; then echo 'Virtualization Environment detected'; fi;\n"
+    }
+  ]
+}

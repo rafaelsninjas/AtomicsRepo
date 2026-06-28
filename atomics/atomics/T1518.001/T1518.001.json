@@ -1,0 +1,73 @@
+{
+  "ID": "T1518.001",
+  "Title": "Software Discovery: Security Software Discovery",
+  "Description": "Adversaries enumerate security software, services, and configurations on a system to identify defenses that may detect or block their activity.",
+  "atomic_tests": [
+    {
+      "title": "Security Software Discovery",
+      "auto_generated_guid": "f92a380f-ced9-491f-b338-95a991418ce2",
+      "description": "Queries firewall configuration, Windows Defender service status, Sysmon process/service presence, and running tasklist entries for known AV/security product names.",
+      "command": "netsh.exe advfirewall  show allprofiles \nnetsh.exe advfirewall firewall dump\nnetsh.exe advfirewall show currentprofile\nnetsh.exe advfirewall firewall show rule name=all\nnetsh.exe firewall show state\nnetsh.exe firewall show config\nsc query windefend\npowershell.exe /c \"Get-Process | Where-Object { $_.ProcessName -eq 'Sysmon' }\"\npowershell.exe /c \"Get-Service | where-object {$_.DisplayName -like '*sysm*'}\"\npowershell.exe /c \"Get-CimInstance Win32_Service -Filter 'Description = ''System Monitor service'''\"\ntasklist.exe\ntasklist.exe | findstr /i virus\ntasklist.exe | findstr /i cb\ntasklist.exe | findstr /i defender\ntasklist.exe | findstr /i cylance\ntasklist.exe | findstr /i mc\ntasklist.exe | findstr /i \"virus cb defender cylance mc\"\n"
+    },
+    {
+      "title": "Security Software Discovery - powershell",
+      "auto_generated_guid": "7f566051-f033-49fb-89de-b6bacab730f0",
+      "description": "Uses Get-Process to look for running processes whose description or name matches known antivirus or Sysmon product strings.",
+      "command": "get-process | ?{$_.Description -like \"*virus*\"}\nget-process | ?{$_.Description -like \"*carbonblack*\"}\nget-process | ?{$_.Description -like \"*defender*\"}\nget-process | ?{$_.Description -like \"*cylance*\"}\nget-process | ?{$_.Description -like \"*mc*\"}\nget-process | ?{$_.ProcessName -like \"*mc*\"}\nget-process | Where-Object { $_.ProcessName -eq \"Sysmon\" }\n"
+    },
+    {
+      "title": "Security Software Discovery - ps (macOS)",
+      "auto_generated_guid": "ba62ce11-e820-485f-9c17-6f3c857cd840",
+      "description": "Uses ps aux piped to egrep to search running processes for known macOS security/monitoring agent names.",
+      "command": "ps aux | egrep 'Little\\ Snitch|CbOsxSensorService|falcond|nessusd|santad|CbDefense|td-agent|packetbeat|filebeat|auditbeat|osqueryd|BlockBlock|LuLu'\n"
+    },
+    {
+      "title": "Security Software Discovery - ps (Linux)",
+      "auto_generated_guid": "23b91cd2-c99c-4002-9e41-317c63e024a2",
+      "description": "Uses ps aux piped to egrep to search running processes for known Linux security/monitoring agent names.",
+      "command": "ps aux | egrep 'falcond|nessusd|cbagentd|td-agent|packetbeat|filebeat|auditbeat|osqueryd'\n"
+    },
+    {
+      "title": "Security Software Discovery - pgrep (FreeBSD)",
+      "auto_generated_guid": "fa96c21c-5fd6-4428-aa28-51a2fbecdbdc",
+      "description": "Uses pgrep to search running processes for known security/monitoring agent names.",
+      "command": "pgrep -l 'bareos-fd|icinga2|cbagentd|wazuh-agent|packetbeat|filebeat|osqueryd'\n"
+    },
+    {
+      "title": "Security Software Discovery - Sysmon Service",
+      "auto_generated_guid": "fe613cf3-8009-4446-9a0f-bc78a15b66c9",
+      "description": "Uses fltmc.exe to list filter driver instances and filters for the Sysmon driver altitude to detect Sysmon even if renamed.",
+      "command": "fltmc.exe | findstr.exe 385201\n"
+    },
+    {
+      "title": "Security Software Discovery - AV Discovery via WMI",
+      "auto_generated_guid": "1553252f-14ea-4d3b-8a08-d7a4211aa945",
+      "description": "Queries the SecurityCenter2 WMI namespace via wmic to list installed antivirus product display names.",
+      "command": "wmic.exe /Namespace:\\\\root\\SecurityCenter2 Path AntiVirusProduct Get displayName /Format:List\n"
+    },
+    {
+      "title": "Security Software Discovery - AV Discovery via Get-CimInstance and Get-WmiObject cmdlets",
+      "auto_generated_guid": "015cd268-996e-4c32-8347-94c80c6286ee",
+      "description": "Queries installed antivirus products via the SecurityCenter2 namespace using both Get-CimInstance and Get-WmiObject cmdlets.",
+      "command": "powershell Get-CimInstance -Namespace root/securityCenter2 -classname antivirusproduct\npowershell Get-WmiObject -Namespace root\\securitycenter2 -Class antivirusproduct\n"
+    },
+    {
+      "title": "Security Software Discovery - Windows Defender Enumeration",
+      "auto_generated_guid": "d3415a0e-66ef-429b-acf4-a768876954f6",
+      "description": "Uses native PowerShell Defender cmdlets to check the WinDefend service state, current protection status, and detected threats.",
+      "command": "Get-Service WinDefend #check the service state of Windows Defender\nGet-MpComputerStatus #provides the current status of security solution elements, including Anti-Spyware, Antivirus, LoavProtection, Real-time protection, etc\nGet-MpThreat #threats details that have been detected using MS Defender\n"
+    },
+    {
+      "title": "Security Software Discovery - Windows Firewall Enumeration",
+      "auto_generated_guid": "9dca5a1d-f78c-4a8d-accb-d6de67cfed6b",
+      "description": "Uses Get-NetFirewallProfile, Get-NetFirewallSetting, and Get-NetFirewallRule to enumerate firewall profiles, settings, and rules.",
+      "command": "Get-NetFirewallProfile | Format-Table Name, Enabled\nGet-NetFirewallSetting\nGet-NetFirewallRule | select DisplayName, Enabled, Description\n"
+    },
+    {
+      "title": "Get Windows Defender exclusion settings using WMIC",
+      "auto_generated_guid": "e31564c8-4c60-40cd-a8f4-9261307e8336",
+      "description": "Queries the MSFT_MpPreference WMI class via wmic to retrieve Windows Defender real-time monitoring and exclusion configuration.",
+      "command": "wmic /Node:localhost /Namespace:\\\\root\\Microsoft\\Windows\\Defender Path MSFT_MpPreference Get /format:list | findstr /i /C:\"DisableRealtimeMonitoring\" /C:\"ExclusionPath\" /C:\"ExclusionExtension\" /C:\"ExclusionProcess\"\n"
+    }
+  ]
+}

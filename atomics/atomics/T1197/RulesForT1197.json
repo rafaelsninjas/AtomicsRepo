@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "3c73d728-75fb-4180-a12f-6712864d7421",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"bitsadmin.exe\" | where ProcessCommandLine has_all (\"/transfer\", \"/Download\", \"/priority\", \"Foreground\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"bitsadmin.exe\" | filter action_process_image_command_line contains \"/transfer\" and action_process_image_command_line contains \"/Download\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\bitsadmin.exe\" CommandLine=\"*\\/transfer*\" CommandLine=\"*\\/Download*\" CommandLine=\"*Foreground*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f63b8bc4-07e5-4112-acba-56f646f3f0bc",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Start-BitsTransfer\", \"-Priority\", \"foreground\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Start-BitsTransfer\" and action_process_image_command_line contains \"-Priority\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Start-BitsTransfer*\" CommandLine=\"*-Priority*foreground*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "62a06ec5-5754-47d2-bcfc-123d8314c6ae",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"bitsadmin.exe\" | where ProcessCommandLine has_any (\"/create\", \"/addfile\", \"/setnotifycmdline\", \"/resume\", \"/complete\") and ProcessCommandLine has \"AtomicBITS\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"bitsadmin.exe\" | filter action_process_image_command_line contains \"setnotifycmdline\" or action_process_image_command_line contains \"AtomicBITS\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\bitsadmin.exe\" (CommandLine=\"*setnotifycmdline*\" OR CommandLine=\"*AtomicBITS*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "afb5e09e-e385-4dee-9a94-6ee60979d114",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"desktopimgdownldr.exe\" or ProcessCommandLine has \"desktopimgdownldr.exe\" | where ProcessCommandLine has_all (\"/lockscreenurl\", \"/eventName\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"desktopimgdownldr.exe\" or action_process_image_command_line contains \"desktopimgdownldr.exe\") | filter action_process_image_command_line contains \"/lockscreenurl\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\desktopimgdownldr.exe\" OR CommandLine=\"*desktopimgdownldr.exe*\") CommandLine=\"*lockscreenurl*\" | table _time, host, User, CommandLine"
+  }
+]

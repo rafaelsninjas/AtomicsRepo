@@ -1,0 +1,19 @@
+{
+  "ID": "T1127",
+  "Title": "Trusted Developer Utilities Proxy Execution",
+  "Description": "Adversaries abuse trusted developer utilities such as jsc.exe to compile and execute arbitrary code, proxying execution through signed binaries to evade defenses.",
+  "atomic_tests": [
+    {
+      "title": "Lolbin Jsc.exe compile javascript to exe",
+      "auto_generated_guid": "1ec1c269-d6bd-49e7-b71b-a461f7fa7bc8",
+      "description": "Copies a JavaScript file to the temp directory and uses jsc.exe to compile it into an executable.",
+      "command": "copy \"#{filename}\" %TEMP%\\hello.js\n#{jscpath}\\#{jscname} %TEMP%\\hello.js\n"
+    },
+    {
+      "title": "Lolbin Jsc.exe compile javascript to dll",
+      "auto_generated_guid": "3fc9fea2-871d-414d-8ef6-02e85e322b80",
+      "description": "Copies a JavaScript library file to the temp directory and uses jsc.exe to compile it into a DLL.",
+      "command": "copy \"#{filename}\" %TEMP%\\LibHello.js\n#{jscpath}\\#{jscname} /t:library %TEMP%\\LibHello.js\n"
+    }
+  ]
+}

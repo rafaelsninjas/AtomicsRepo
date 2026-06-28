@@ -1,0 +1,19 @@
+{
+  "ID": "T1547.009",
+  "Title": "Boot or Logon Autostart Execution: Shortcut Modification",
+  "Description": "This technique covers creating or modifying shortcut files (such as .lnk or .url) so that they launch attacker-specified programs, including placing malicious shortcuts in startup folders to achieve persistence at logon.",
+  "atomic_tests": [
+    {
+      "title": "Shortcut Modification",
+      "auto_generated_guid": "ce4fc678-364f-4282-af16-2fb4c78005ce",
+      "description": "Creates a malicious .url shortcut file pointing to calc.exe and executes it.",
+      "command": "echo [InternetShortcut] > #{shortcut_file_path}\necho URL=C:\\windows\\system32\\calc.exe >> #{shortcut_file_path}\n#{shortcut_file_path}\n"
+    },
+    {
+      "title": "Create shortcut to cmd in startup folders",
+      "auto_generated_guid": "cfdc954d-4bb0-4027-875b-a1893ce406f2",
+      "description": "Creates .lnk shortcuts targeting cmd.exe in both the user and common Startup folders.",
+      "command": "$Shell = New-Object -ComObject (\"WScript.Shell\")\n$ShortCut = $Shell.CreateShortcut(\"$env:APPDATA\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\T1547.009.lnk\")\n$ShortCut.TargetPath=\"cmd.exe\"\n$ShortCut.WorkingDirectory = \"C:\\Windows\\System32\";\n$ShortCut.WindowStyle = 1;\n$ShortCut.Description = \"T1547.009.\";\n$ShortCut.Save()\n\n$Shell = New-Object -ComObject (\"WScript.Shell\")\n$ShortCut = $Shell.CreateShortcut(\"$env:ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\T1547.009.lnk\")\n$ShortCut.TargetPath=\"cmd.exe\"\n$ShortCut.WorkingDirectory = \"C:\\Windows\\System32\";\n$ShortCut.WindowStyle = 1;\n$ShortCut.Description = \"T1547.009.\";\n$ShortCut.Save()\n"
+    }
+  ]
+}

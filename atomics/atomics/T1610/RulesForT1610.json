@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "59aa6f26-7620-417e-9318-589e0fb7a372",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"docker\" | where (ProcessCommandLine has \"docker build\" and ProcessCommandLine has \"-t t1610\") or (ProcessCommandLine has \"docker run\" and ProcessCommandLine has \"t1610_container\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"docker\" | filter (action_process_image_command_line contains \"build\" and action_process_image_command_line contains \"t1610\") or (action_process_image_command_line contains \"run\" and action_process_image_command_line contains \"t1610_container\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery:results\" OR sourcetype=\"docker:*\") process_name=docker (command_line=\"*build*t1610*\" OR command_line=\"*run*t1610_container*\") | table _time, host, user, command_line"
+  }
+]

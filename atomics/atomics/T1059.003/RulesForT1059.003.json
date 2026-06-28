@@ -1,0 +1,38 @@
+[
+  {
+    "GUID": "9e8894c0-50bd-4525-a96c-d4ac78ece388",
+    "Defender": "DeviceProcessEvents | where (FileName =~ \"powershell.exe\" and ProcessCommandLine has \"Start-Process\" and ProcessCommandLine has_any (\".bat\", \"T1059.003_script\")) or (FileName =~ \"cmd.exe\" and InitiatingProcessFileName =~ \"powershell.exe\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"cmd.exe\") | filter action_process_image_command_line contains \"Start-Process\" and action_process_image_command_line contains \".bat\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line, actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\cmd.exe\" OR ParentImage=\"*\\\\powershell.exe\") CommandLine=\"*.bat*\" | table _time, host, User, Image, ParentImage, CommandLine"
+  },
+  {
+    "GUID": "127b4afe-2346-4192-815c-69042bec570e",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" | where ProcessCommandLine has \"echo\" and ProcessCommandLine has \"type\" and ProcessCommandLine has \">\" and ProcessCommandLine has \"&\" | where ProcessCommandLine has_any (\".bin\", \".txt\", \"TEMP\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"echo\" and action_process_image_command_line contains \"type\" and action_process_image_command_line contains \" > \" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*echo*\" CommandLine=\"*type*\" CommandLine=\"* > *\" CommandLine=\"*&*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "d0eb3597-a1b3-4d65-b33b-2cda8d397f20",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" | where ProcessCommandLine has \"%LOCALAPPDATA:~-3,1%md\" or (ProcessCommandLine matches regex @\"%LOCALAPPDATA:~-?\\d+,\\d+%\" and ProcessCommandLine has \"echo\" and ProcessCommandLine has \"type\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"LOCALAPPDATA\" and action_process_image_command_line contains \"echo\" and action_process_image_command_line contains \"type\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*LOCALAPPDATA*\" CommandLine=\"*echo*\" CommandLine=\"*type*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "6b2903ac-8f36-450d-9ad5-b220e8a2dcb9",
+    "Defender": "DeviceProcessEvents | where (FileName =~ \"cmd.exe\" and ProcessCommandLine has \"for /l\" and ProcessCommandLine has \"wordpad.exe\" and ProcessCommandLine has \"/p\") or FileName =~ \"wordpad.exe\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter (action_process_image_name = \"cmd.exe\" and action_process_image_command_line contains \"for /l\" and action_process_image_command_line contains \"wordpad.exe\" and action_process_image_command_line contains \"/p\") or action_process_image_name = \"wordpad.exe\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 ((Image=\"*\\\\cmd.exe\" CommandLine=\"*for /l*\" CommandLine=\"*wordpad.exe*\" CommandLine=\"*/p*\") OR Image=\"*\\\\wordpad.exe\") | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "df81db1b-066c-4802-9bc8-b6d030c3ba8e",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" | where ProcessCommandLine matches regex @\"(?i)cmd\\s*/r\\s*cmd\\s*<\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"/r\" and action_process_image_command_line contains \"cmd<\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*/r*\" CommandLine=\"*cmd<*\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "00682c9f-7df4-4df8-950b-6dcaaa3ad9af",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" | where ProcessCommandLine has \"WScript.Shell\" and ProcessCommandLine has \"objExec\" and ProcessCommandLine has \".vbs\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName has \".vbs\" and InitiatingProcessFileName =~ \"cmd.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"WScript.Shell\" and action_process_image_command_line contains \"objExec\" and action_process_image_command_line contains \".vbs\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*WScript.Shell*\" CommandLine=\"*objExec*\" CommandLine=\"*.vbs*\" | table _time, host, User, CommandLine"
+  }
+]

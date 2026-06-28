@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "ec5d76ef-82fe-48da-b931-bdb25a62bc65",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"WindowsTerminal_8wekyb3d8bbwe\\LocalState\" and FileName =~ \"settings.json\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"wt.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter (event_type = ENUM.FILE and action_file_name = \"settings.json\" and action_file_path contains \"WindowsTerminal_8wekyb3d8bbwe\") or (event_type = ENUM.PROCESS and action_process_image_name = \"wt.exe\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 TargetFilename=\"*WindowsTerminal_8wekyb3d8bbwe\\\\LocalState\\\\settings.json\") OR (EventCode=1 Image=\"*\\\\wt.exe\") | table _time, host, User, TargetFilename, CommandLine"
+  },
+  {
+    "GUID": "716e756a-607b-41f3-8204-b214baf37c1d",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"osascript\" | where ProcessCommandLine has \"add_login_item.osa\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC and action_process_image_name = \"osascript\" | filter action_process_image_command_line contains \"add_login_item.osa\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery_results\" OR sourcetype=\"macos_secure\" process_name=osascript CommandLine=\"*add_login_item.osa*\" | table _time, host, user, CommandLine"
+  }
+]

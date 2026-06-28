@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "3ecd790d-2617-4abf-9a8c-4e8d47da9ee1",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"chrome.exe\", \"msedge.exe\") and ProcessCommandLine has \"chrome://extensions\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"chrome.exe\", \"msedge.exe\") | filter action_process_image_command_line contains \"extensions\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\chrome.exe\" OR Image=\"*\\\\msedge.exe\") CommandLine=\"*extensions*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "cb790029-17e6-4c43-b96f-002ce5f10938",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"firefox.exe\") | where ProcessCommandLine has \"about:debugging\" or ProcessCommandLine has \"manifest.json\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"firefox.exe\" | filter action_process_image_command_line contains \"manifest.json\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\firefox.exe\" CommandLine=\"*manifest.json*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "3d456e2b-a7db-4af8-b5b3-720e7c4d9da5",
+    "Defender": "DeviceNetworkEvents | where InitiatingProcessFileName in~ (\"msedge.exe\") and RemoteUrl has \"microsoftedge.microsoft.com/addons/detail/fjnehcbecaggobjholekjijaaekbnlgj\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RemoteUrl, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.NETWORK and action_process_image_name = \"msedge.exe\" | filter action_remote_url contains \"microsoftedge.microsoft.com/addons/detail/fjnehcbecaggobjholekjijaaekbnlgj\" | fields agent_hostname, actor_effective_username, action_remote_url",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=22 QueryName=\"*microsoftedge.microsoft.com*\" OR (EventCode=3 Image=\"*\\\\msedge.exe\" DestinationHostname=\"*microsoftedge.microsoft.com*\") | table _time, host, User, Image, DestinationHostname"
+  },
+  {
+    "GUID": "7a714703-9f6b-461c-b06d-e6aeac650f27",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"chrome.exe\" | where ProcessCommandLine has \"--load-extension\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"chrome.exe\" | filter action_process_image_command_line contains \"--load-extension\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\chrome.exe\" CommandLine=\"*--load-extension*\" | table _time, host, User, CommandLine"
+  }
+]

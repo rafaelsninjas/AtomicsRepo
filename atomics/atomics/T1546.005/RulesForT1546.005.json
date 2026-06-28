@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "a74b2e07-5952-4c03-8b56-56274b076b61",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"bash\", \"sh\") | where ProcessCommandLine has_all (\"trap\", \"EXIT\", \"echo-art-fish.sh\") and ProcessCommandLine has \"nohup\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"bash\", \"sh\") | filter action_process_image_command_line contains \"trap\" and action_process_image_command_line contains \"EXIT\" and action_process_image_command_line contains \"echo-art-fish.sh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"linux:auditd\" OR sourcetype=\"osquery_result\") CommandLine=\"*trap*\" CommandLine=\"*EXIT*\" CommandLine=\"*echo-art-fish.sh*\" CommandLine=\"*nohup*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "be1a5d70-6865-44aa-ab50-42244c9fd16f",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"bash\", \"sh\") | where ProcessCommandLine has_all (\"trap\", \"EXIT\", \"echo-art-fish.sh\") and ProcessCommandLine has \"nohup\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"bash\", \"sh\") | filter action_process_image_command_line contains \"trap\" and action_process_image_command_line contains \"EXIT\" and action_process_image_command_line contains \"echo-art-fish.sh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"linux:auditd\" OR sourcetype=\"osquery_result\") CommandLine=\"*trap*\" CommandLine=\"*EXIT*\" CommandLine=\"*echo-art-fish.sh*\" CommandLine=\"*nohup*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a547d1ba-1d7a-4cc5-a9cb-8d65e8809636",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"bash\", \"sh\", \"kill\") | where ProcessCommandLine has_all (\"trap\", \"SIGINT\", \"echo-art-fish.sh\") and ProcessCommandLine has \"nohup\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"bash\", \"sh\", \"kill\") | filter action_process_image_command_line contains \"trap\" and action_process_image_command_line contains \"SIGINT\" and action_process_image_command_line contains \"echo-art-fish.sh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"linux:auditd\" OR sourcetype=\"osquery_result\") CommandLine=\"*trap*\" CommandLine=\"*SIGINT*\" CommandLine=\"*echo-art-fish.sh*\" CommandLine=\"*kill -SIGINT*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "ade10242-1eac-43df-8412-be0d4c704ada",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"bash\", \"sh\", \"kill\") | where ProcessCommandLine has_all (\"trap\", \"SIGINT\", \"echo-art-fish.sh\") and ProcessCommandLine has \"nohup\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"bash\", \"sh\", \"kill\") | filter action_process_image_command_line contains \"trap\" and action_process_image_command_line contains \"SIGINT\" and action_process_image_command_line contains \"echo-art-fish.sh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"linux:auditd\" OR sourcetype=\"osquery_result\") CommandLine=\"*trap*\" CommandLine=\"*SIGINT*\" CommandLine=\"*echo-art-fish.sh*\" CommandLine=\"*kill -SIGINT*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "14bd90b1-c3f3-4115-9861-cf0519a59654",
+    "Defender": "DeviceProcessEvents | where FileName == \"bash\" | where ProcessCommandLine has_all (\"trap\", \"DEBUG\", \"BASH_COMMAND\") and ProcessCommandLine has \"art-fish.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"bash\" | filter action_process_image_command_line contains \"trap\" and action_process_image_command_line contains \"DEBUG\" and action_process_image_command_line contains \"BASH_COMMAND\" and action_process_image_command_line contains \"art-fish.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"linux:auditd\" OR sourcetype=\"osquery_result\") CommandLine=\"*trap*\" CommandLine=\"*DEBUG*\" CommandLine=\"*BASH_COMMAND*\" CommandLine=\"*art-fish.txt*\" | table _time, host, user, CommandLine"
+  }
+]

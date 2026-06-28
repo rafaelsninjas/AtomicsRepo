@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "bd13b9fc-b758-496a-b81a-397462f82c72",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"namedpipes_executor.exe\" | where ProcessCommandLine has \"--pipe 1\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and lowercase(action_process_image_name) = \"namedpipes_executor.exe\" | filter action_process_image_command_line contains \"--pipe 1\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*namedpipes_executor.exe\" CommandLine=\"*--pipe 1*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "830c8b6c-7a70-4f40-b975-8bbe74558acd",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"namedpipes_executor.exe\" | where ProcessCommandLine has \"--pipe 2\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and lowercase(action_process_image_name) = \"namedpipes_executor.exe\" | filter action_process_image_command_line contains \"--pipe 2\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*namedpipes_executor.exe\" CommandLine=\"*--pipe 2*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "d1f72fa0-5bc2-4b4b-bd1e-43b6e8cfb2e6",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"namedpipes_executor.exe\" | where ProcessCommandLine has \"--pipe 3\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and lowercase(action_process_image_name) = \"namedpipes_executor.exe\" | filter action_process_image_command_line contains \"--pipe 3\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*namedpipes_executor.exe\" CommandLine=\"*--pipe 3*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "7a48f482-246f-4aeb-9837-21c271ebf244",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"namedpipes_executor.exe\" | where ProcessCommandLine has \"--pipe 4\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and lowercase(action_process_image_name) = \"namedpipes_executor.exe\" | filter action_process_image_command_line contains \"--pipe 4\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*namedpipes_executor.exe\" CommandLine=\"*--pipe 4*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "8dbfc15c-527b-4ab0-a272-019f469d367f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"namedpipes_executor.exe\" | where ProcessCommandLine has \"--pipe 5\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and lowercase(action_process_image_name) = \"namedpipes_executor.exe\" | filter action_process_image_command_line contains \"--pipe 5\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*namedpipes_executor.exe\" CommandLine=\"*--pipe 5*\" | table _time, host, User, Image, CommandLine"
+  }
+]

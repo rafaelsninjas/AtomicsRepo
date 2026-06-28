@@ -1,0 +1,37 @@
+{
+  "ID": "T1559",
+  "Title": "Inter-Process Communication",
+  "Description": "Adversaries abuse native inter-process communication mechanisms, such as named pipes, to execute code or exchange data between processes for command-and-control and lateral movement purposes.",
+  "atomic_tests": [
+    {
+      "title": "Cobalt Strike Artifact Kit pipe",
+      "auto_generated_guid": "bd13b9fc-b758-496a-b81a-397462f82c72",
+      "description": "Uses the Named Pipes Micro Emulation executable to create a named pipe mimicking the Cobalt Strike Artifact Kit pipe pattern for inter-process communication.",
+      "command": "\"PathToAtomicsFolder\\..\\ExternalPayloads\\build\\namedpipes_executor.exe\" --pipe 1\n"
+    },
+    {
+      "title": "Cobalt Strike Lateral Movement (psexec_psh) pipe",
+      "auto_generated_guid": "830c8b6c-7a70-4f40-b975-8bbe74558acd",
+      "description": "Uses the Named Pipes Micro Emulation executable to create a named pipe mimicking the Cobalt Strike psexec_psh lateral movement pipe pattern.",
+      "command": "\"PathToAtomicsFolder\\..\\ExternalPayloads\\build\\namedpipes_executor.exe\" --pipe 2\n"
+    },
+    {
+      "title": "Cobalt Strike SSH (postex_ssh) pipe",
+      "auto_generated_guid": "d1f72fa0-5bc2-4b4b-bd1e-43b6e8cfb2e6",
+      "description": "Uses the Named Pipes Micro Emulation executable to create a named pipe mimicking the Cobalt Strike postex_ssh pipe pattern.",
+      "command": "\"PathToAtomicsFolder\\..\\ExternalPayloads\\build\\namedpipes_executor.exe\" --pipe 3\n"
+    },
+    {
+      "title": "Cobalt Strike post-exploitation pipe (4.2 and later)",
+      "auto_generated_guid": "7a48f482-246f-4aeb-9837-21c271ebf244",
+      "description": "Uses the Named Pipes Micro Emulation executable to create a named pipe mimicking the Cobalt Strike post-exploitation pipe pattern used in version 4.2 and later.",
+      "command": "\"PathToAtomicsFolder\\..\\ExternalPayloads\\build\\namedpipes_executor.exe\" --pipe 4\n"
+    },
+    {
+      "title": "Cobalt Strike post-exploitation pipe (before 4.2)",
+      "auto_generated_guid": "8dbfc15c-527b-4ab0-a272-019f469d367f",
+      "description": "Uses the Named Pipes Micro Emulation executable to create a named pipe mimicking the Cobalt Strike post-exploitation pipe pattern used before version 4.2.",
+      "command": "\"PathToAtomicsFolder\\..\\ExternalPayloads\\build\\namedpipes_executor.exe\" --pipe 5\n"
+    }
+  ]
+}

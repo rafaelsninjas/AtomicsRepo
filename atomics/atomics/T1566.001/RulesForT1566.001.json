@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "114ccff9-ae6d-4547-9ead-4cd69f687306",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-WebRequest\" and ProcessCommandLine has \"PhishingAttachment.xlsm\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName\nunion (DeviceFileEvents | where FileName =~ \"PhishingAttachment.xlsm\" | project Timestamp, DeviceName, AccountName=RequestAccountName, FileName, FolderPath, ActionType)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"PhishingAttachment.xlsm\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*PhishingAttachment.xlsm*\") OR (EventCode=11 TargetFilename=\"*PhishingAttachment.xlsm*\") | table _time, host, User, CommandLine, TargetFilename"
+  },
+  {
+    "GUID": "cbb6799a-425c-4f83-9194-5447a909d67f",
+    "Defender": "DeviceProcessEvents | where (FileName in~ (\"winword.exe\", \"excel.exe\") and InitiatingProcessFileName in~ (\"winword.exe\", \"excel.exe\")) or (FileName =~ \"cmd.exe\" and ProcessCommandLine has \"ping 8.8.8.8\" and InitiatingProcessFileName in~ (\"winword.exe\", \"excel.exe\")) | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" and causality_actor_process_image_name in (\"winword.exe\", \"excel.exe\") and action_process_image_command_line contains \"ping 8.8.8.8\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, causality_actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 ParentImage=\"*\\\\WINWORD.EXE\" Image=\"*\\\\cmd.exe\" CommandLine=\"*ping*8.8.8.8*\" | table _time, host, User, ParentImage, Image, CommandLine"
+  }
+]

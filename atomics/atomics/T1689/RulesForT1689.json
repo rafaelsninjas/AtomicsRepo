@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "062f92c9-28b1-4391-a5f8-9d8ca6852091",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") | where ProcessCommandLine has_all (\"Connect-VIServer\", \"acceptance.set\") and ProcessCommandLine has \"CommunitySupported\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Connect-VIServer\" and action_process_image_command_line contains \"CommunitySupported\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Connect-VIServer*\" CommandLine=\"*CommunitySupported*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "14d55b96-b2f5-428d-8fed-49dc4d9dd616",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"plink.exe\" | where ProcessCommandLine has_all (\"-ssh\", \"-l\", \"-pw\", \"-m\") and ProcessCommandLine has \"esx_community_supported\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"plink.exe\" | filter action_process_image_command_line contains \"-ssh\" and action_process_image_command_line contains \"esx_community_supported\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\plink.exe\" CommandLine=\"*-ssh*\" CommandLine=\"*esx_community_supported*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "47c96489-2f55-4774-a6df-39faff428f6f",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"powershell_ise.exe\") | where ProcessCommandLine has_all (\"-version 2\", \"-command\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"-version 2\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*-version 2*\" | table _time, host, User, CommandLine"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "ID": "T1568.002",
+  "Title": "Dynamic Resolution: Domain Generation Algorithms",
+  "Description": "This technique covers adversaries algorithmically generating and resolving large numbers of pseudo-random domain names at runtime to dynamically locate command-and-control infrastructure while evading static domain blocklists.",
+  "atomic_tests": [
+    {
+      "title": "DGA Simulation (Python)",
+      "auto_generated_guid": "cc367493-3a00-4c4a-a685-16b73339167c",
+      "description": "Runs a Python script that generates pseudo-random domains based on the current date and queries them via DNS to simulate DGA traffic.",
+      "command": "python3 \"#{python_script_path}\"\n"
+    }
+  ]
+}

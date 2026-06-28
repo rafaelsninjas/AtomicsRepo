@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "3723ab77-c546-403c-8fb4-bb577033b235",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"cat\" and ProcessCommandLine has \"/etc/shadow\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"cat\" and action_process_image_command_line contains \"/etc/shadow\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*cat*\" CommandLine=\"*/etc/shadow*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "5076874f-a8e6-4077-8ace-9e5ab54114a5",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"cat\" and ProcessCommandLine has \"/etc/master.passwd\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"cat\" and action_process_image_command_line contains \"/etc/master.passwd\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*cat*\" CommandLine=\"*/etc/master.passwd*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "60e860b6-8ae6-49db-ad07-5e73edd88f5d",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"cat\" and ProcessCommandLine has \"/etc/passwd\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"cat\" and action_process_image_command_line contains \"/etc/passwd\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*cat*\" CommandLine=\"*/etc/passwd*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "df1a55ae-019d-4120-bc35-94f4bc5c4b0a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ed\" or ProcessCommandLine has \"ed \" | where ProcessCommandLine has \"e /etc/passwd\" or ProcessCommandLine has \"e /etc/shadow\" or ProcessCommandLine has \"e /etc/master.passwd\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"e /etc/passwd\" or action_process_image_command_line contains \"e /etc/shadow\" or action_process_image_command_line contains \"e /etc/master.passwd\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (CommandLine=\"*e /etc/passwd*\" OR CommandLine=\"*e /etc/shadow*\" OR CommandLine=\"*e /etc/master.passwd*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "f5aa6543-6cb2-4fae-b9c2-b96e14721713",
+    "Defender": "DeviceFileEvents | where FolderPath has_any (\"/etc/passwd\", \"/etc/shadow\", \"/etc/master.passwd\") and InitiatingProcessFileName in~ (\"sh\", \"bash\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_file_path in (\"/etc/passwd\", \"/etc/shadow\", \"/etc/master.passwd\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") CommandLine=\"*testcat*\" (CommandLine=\"*/etc/passwd*\" OR CommandLine=\"*/etc/shadow*\" OR CommandLine=\"*/etc/master.passwd*\") | table _time, host, user, CommandLine"
+  }
+]

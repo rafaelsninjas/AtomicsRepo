@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "4f3c7502-b111-4dfe-8a6e-529307891a59",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"T1055.015\" and FileName =~ \"ListPlanting.exe\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where InitiatingProcessFileName has_any (\"regedit.exe\") and FileName =~ \"notepad.exe\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"ListPlanting.exe\" or (causality_actor_process_image_name = \"regedit.exe\" and action_process_image_name = \"notepad.exe\")) | fields agent_hostname, actor_effective_username, action_process_image_name, causality_actor_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*T1055.015\\\\bin\\\\ListPlanting.exe\" OR (ParentImage=\"*\\\\regedit.exe\" Image=\"*\\\\notepad.exe\")) | table _time, host, User, ParentImage, Image, CommandLine"
+  }
+]

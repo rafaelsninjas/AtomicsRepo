@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "069258f4-2162-46e9-9a25-c9c6c56150d2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_all (\"PPID-Spoof\", \"-spawnto\", \"-dllpath\") and ProcessCommandLine has \"iexplore.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessParentFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"PPID-Spoof\" and action_process_image_command_line contains \"dllpath\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, actor_process_image_parent_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*PPID-Spoof*\" CommandLine=\"*dllpath*\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "14920ebd-1d61-491a-85e0-fe98efe37f25",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"Start-ATHProcessUnderSpecificParent\" and ProcessCommandLine has_all (\"-FilePath\", \"-ParentId\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_command_line contains \"Start-ATHProcessUnderSpecificParent\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, actor_process_image_parent_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*Start-ATHProcessUnderSpecificParent*\" CommandLine=\"*-FilePath*\" CommandLine=\"*-ParentId*\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "cbbff285-9051-444a-9d17-c07cd2d230eb",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"Start-ATHProcessUnderSpecificParent\" and ProcessCommandLine has_all (\"-ParentId\", \"-TestGuid\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_command_line contains \"Start-ATHProcessUnderSpecificParent\" and action_process_image_command_line contains \"TestGuid\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*Start-ATHProcessUnderSpecificParent*\" CommandLine=\"*-TestGuid*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "e9f2b777-3123-430b-805d-5cedc66ab591",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has_all (\"Get-CimInstance\", \"svchost.exe\", \"Start-ATHProcessUnderSpecificParent\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_command_line contains \"Start-ATHProcessUnderSpecificParent\" and action_process_image_command_line contains \"svchost.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*Get-CimInstance*\" CommandLine=\"*svchost.exe*\" CommandLine=\"*Start-ATHProcessUnderSpecificParent*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "2988133e-561c-4e42-a15f-6281e6a9b2db",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has_all (\"Start-Process\", \"notepad.exe\", \"Start-ATHProcessUnderSpecificParent\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_command_line contains \"Start-ATHProcessUnderSpecificParent\" and action_process_image_command_line contains \"notepad.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*Start-Process*\" CommandLine=\"*notepad.exe*\" CommandLine=\"*Start-ATHProcessUnderSpecificParent*\" | table _time, host, User, CommandLine"
+  }
+]

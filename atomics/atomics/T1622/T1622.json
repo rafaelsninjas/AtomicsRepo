@@ -1,0 +1,13 @@
+{
+  "ID": "T1622",
+  "Title": "Debugger Evasion",
+  "Description": "Adversaries detect or evade debuggers attached to their processes to avoid analysis and hinder detection during execution.",
+  "atomic_tests": [
+    {
+      "title": "Detect a Debugger Presence in the Machine",
+      "auto_generated_guid": "58bd8c8d-3a1a-4467-a69c-439c75469b07",
+      "description": "Checks for running debugger-named processes and queries whether a debugger is attached to the current process.",
+      "command": "# Check for common debugger processes\n$debuggerProcesses = Get-Process | Where-Object { $_.ProcessName -match \"dbg\" -or $_.ProcessName -match \"debug\" }\n# Check for debugging flags\n$debuggingFlags = [System.Diagnostics.Debugger]::IsAttached "
+    }
+  ]
+}

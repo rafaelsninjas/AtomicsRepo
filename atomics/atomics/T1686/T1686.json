@@ -1,0 +1,157 @@
+{
+  "ID": "T1686",
+  "Title": "Disable or Modify System Firewall",
+  "Description": "This technique covers methods adversaries use to disable, weaken, or modify host-based and hypervisor firewalls on Windows, Linux, and ESXi systems, including disabling services, flushing or deleting rules, editing configuration files, and changing default firewall actions, in order to allow malicious network traffic to pass undetected.",
+  "atomic_tests": [
+    {
+      "title": "Disable Microsoft Defender Firewall",
+      "auto_generated_guid": "88d05800-a5e4-407e-9b53-ece4174f197f",
+      "description": "Disables the Microsoft Defender Firewall for the current profile using netsh.",
+      "command": "netsh advfirewall set currentprofile state off\n"
+    },
+    {
+      "title": "Disable Microsoft Defender Firewall via Registry",
+      "auto_generated_guid": "afedc8c4-038c-4d82-b3e5-623a95f8a612",
+      "description": "Disables the Microsoft Defender Firewall for the public profile by setting the EnableFirewall registry value to 0.",
+      "command": "reg add \"HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\PublicProfile\" /v \"EnableFirewall\" /t REG_DWORD /d 0 /f\n"
+    },
+    {
+      "title": "Allow SMB and RDP on Microsoft Defender Firewall",
+      "auto_generated_guid": "d9841bf8-f161-4c73-81e9-fd773a5ff8c1",
+      "description": "Enables the remote desktop and file/printer sharing firewall rule groups on the Microsoft Defender Firewall for all profiles.",
+      "command": "netsh advfirewall firewall set rule group=\"remote desktop\" new enable=Yes\nnetsh advfirewall firewall set rule group=\"file and printer sharing\" new enable=Yes\n"
+    },
+    {
+      "title": "Opening ports for proxy - HARDRAIN",
+      "auto_generated_guid": "15e57006-79dd-46df-9bf9-31bc24fb5a80",
+      "description": "Adds a firewall rule to allow inbound TCP traffic on a specific port to create a listening interface, mimicking the HARDRAIN proxy tool.",
+      "command": "netsh advfirewall firewall add rule name=\"atomic testing\" action=allow dir=in protocol=TCP localport=450 \n"
+    },
+    {
+      "title": "Open a local port through Windows Firewall to any profile",
+      "auto_generated_guid": "9636dd6e-7599-40d2-8eee-ac16434f35ed",
+      "description": "Adds a firewall rule that opens a specified local TCP port for inbound traffic on any profile.",
+      "command": "netsh advfirewall firewall add rule name=\"Open Port to Any\" dir=in protocol=tcp localport=#{local_port} action=allow profile=any"
+    },
+    {
+      "title": "Allow Executable Through Firewall Located in Non-Standard Location",
+      "auto_generated_guid": "6f5822d2-d38d-4f48-9bfc-916607ff6b8c",
+      "description": "Copies an executable to the user's home directory and adds a firewall rule allowing it through the system firewall.",
+      "command": "Copy-Item \"#{exe_file_path}\" -Destination \"C:\\Users\\$env:UserName\" -Force\nnetsh advfirewall firewall add rule name=\"Atomic Test\" dir=in action=allow program=\"C:\\Users\\$env:UserName\\AtomicTest.exe\" enable=yes\n"
+    },
+    {
+      "title": "Stop/Start UFW firewall",
+      "auto_generated_guid": "fe135572-edcd-49a2-afe6-1d39521c5a9a",
+      "description": "Disables the Uncomplicated Firewall (UFW) service.",
+      "command": "ufw disable\n"
+    },
+    {
+      "title": "Stop/Start Packet Filter",
+      "auto_generated_guid": "0ca82ed1-0a94-4774-9a9a-a2c83a8022b7",
+      "description": "Stops and disables the Packet Filter (PF) firewall service.",
+      "command": "service pf stop\nservice pf disable\n"
+    },
+    {
+      "title": "Stop/Start UFW firewall systemctl",
+      "auto_generated_guid": "9fd99609-1854-4f3c-b47b-97d9a5972bd1",
+      "description": "Stops the UFW firewall service using systemctl.",
+      "command": "systemctl stop ufw\n"
+    },
+    {
+      "title": "Turn off UFW logging",
+      "auto_generated_guid": "8a95b832-2c2a-494d-9cb0-dc9dd97c8bad",
+      "description": "Disables logging for the UFW firewall.",
+      "command": "ufw logging off\n"
+    },
+    {
+      "title": "Add and delete UFW firewall rules",
+      "auto_generated_guid": "b2563a4e-c4b8-429c-8d47-d5bcb227ba7a",
+      "description": "Adds a deny rule to UFW for a specific source address and lists the numbered rules.",
+      "command": "ufw prepend deny from 1.2.3.4\nufw status numbered\n"
+    },
+    {
+      "title": "Add and delete Packet Filter rules",
+      "auto_generated_guid": "8b23cae1-66c1-41c5-b79d-e095b6098b5b",
+      "description": "Adds a block rule to the Packet Filter anchor and lists the active rules.",
+      "command": "echo \"block in proto tcp from 1.2.3.4 to any\" | pfctl -a pf-rules -f -\npfctl -a pf-rules -s rules\n"
+    },
+    {
+      "title": "Edit UFW firewall user.rules file",
+      "auto_generated_guid": "beaf815a-c883-4194-97e9-fdbbb2bbdd7c",
+      "description": "Appends a comment line to the UFW user.rules file and verifies it was added.",
+      "command": "echo \"# THIS IS A COMMENT\" >> /etc/ufw/user.rules\ngrep \"# THIS IS A COMMENT\" /etc/ufw/user.rules\n"
+    },
+    {
+      "title": "Edit UFW firewall ufw.conf file",
+      "auto_generated_guid": "c1d8c4eb-88da-4927-ae97-c7c25893803b",
+      "description": "Appends a comment line to the UFW ufw.conf configuration file and verifies it was added.",
+      "command": "echo \"# THIS IS A COMMENT\" >> /etc/ufw/ufw.conf\ngrep \"# THIS IS A COMMENT\" /etc/ufw/ufw.conf\n"
+    },
+    {
+      "title": "Edit UFW firewall sysctl.conf file",
+      "auto_generated_guid": "c4ae0701-88d3-4cd8-8bce-4801ed9f97e4",
+      "description": "Appends a comment line to the UFW sysctl.conf file and verifies it was added.",
+      "command": "echo \"# THIS IS A COMMENT\" >> /etc/ufw/sysctl.conf\ngrep \"# THIS IS A COMMENT\" /etc/ufw/sysctl.conf\n"
+    },
+    {
+      "title": "Edit UFW firewall main configuration file",
+      "auto_generated_guid": "7b697ece-8270-46b5-bbc7-6b9e27081831",
+      "description": "Appends a comment line to the UFW main default configuration file and verifies it was added.",
+      "command": "echo \"# THIS IS A COMMENT\" >> /etc/default/ufw\ngrep \"# THIS IS A COMMENT\" /etc/default/ufw\n"
+    },
+    {
+      "title": "Tail the UFW firewall log file",
+      "auto_generated_guid": "419cca0c-fa52-4572-b0d7-bc7c6f388a27",
+      "description": "Prints the last 10 lines of the UFW log file.",
+      "command": "tail /var/log/ufw.log\n"
+    },
+    {
+      "title": "Disable iptables ",
+      "auto_generated_guid": "7784c64e-ed0b-4b65-bf63-c86db229fd56",
+      "description": "Saves the current iptables rules to a file and then flushes all iptables rules, effectively disabling the firewall.",
+      "command": "iptables-save > /tmp/iptables.rules\niptables -F\n"
+    },
+    {
+      "title": "Modify/delete iptables firewall rules",
+      "auto_generated_guid": "899a7fb5-d197-4951-8614-f19ac4a73ad4",
+      "description": "Deletes a specific iptables rule that blocks outbound FTP traffic, allowing it to pass undetected.",
+      "command": "iptables -D OUTPUT -p tcp --dport 21 -j DROP\n"
+    },
+    {
+      "title": "LockBit Black - Unusual Windows firewall registry modification -cmd",
+      "auto_generated_guid": "a4651931-ebbb-4cde-9363-ddf3d66214cb",
+      "description": "Disables the Windows Firewall for the domain and standard profiles by setting registry values via reg.exe.",
+      "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\DomainProfile\" /v EnableFirewall /t REG_DWORD /d 0 /f\nreg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\StandardProfile\" /v EnableFirewall /t REG_DWORD /d 0 /f\n"
+    },
+    {
+      "title": "LockBit Black - Unusual Windows firewall registry modification -Powershell",
+      "auto_generated_guid": "80b453d1-eec5-4144-bf08-613a6c3ffe12",
+      "description": "Disables the Windows Firewall for the domain and standard profiles by setting registry values via PowerShell.",
+      "command": "New-ItemProperty \"HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\DomainProfile\" -Name EnableFirewall -PropertyType DWORD -Value 0 -Force\nNew-ItemProperty \"HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\StandardProfile\" -Name EnableFirewall -PropertyType DWORD -Value 0 -Force\n"
+    },
+    {
+      "title": "Blackbit - Disable Windows Firewall using netsh firewall",
+      "auto_generated_guid": "91f348e6-3760-4997-a93b-2ceee7f254ee",
+      "description": "Disables the Windows Firewall using the deprecated netsh firewall opmode command.",
+      "command": "netsh firewall set opmode mode=disable\n"
+    },
+    {
+      "title": "ESXi - Disable Firewall via Esxcli",
+      "auto_generated_guid": "bac8a340-be64-4491-a0cc-0985cb227f5a",
+      "description": "Disables the ESXi firewall by connecting over SSH via plink and running an esxcli script.",
+      "command": "#{plink_file} -ssh #{vm_host} -l #{username} -pw #{password} -m PathToAtomicsFolder\\..\\atomics\\T1686\\src\\esxi_disable_firewall.txt\n"
+    },
+    {
+      "title": "Set a firewall rule using New-NetFirewallRule",
+      "auto_generated_guid": "94be7646-25f6-467e-af23-585fb13000c8",
+      "description": "Creates a new inbound or outbound Windows Firewall rule using the New-NetFirewallRule cmdlet.",
+      "command": "New-NetFirewallRule -DisplayName \"New rule\" -Direction \"#{direction}\" -LocalPort \"#{local_port}\" -Protocol \"#{protocol}\" -Action \"#{action}\""
+    },
+    {
+      "title": "ESXi - Set Firewall to PASS Traffic",
+      "auto_generated_guid": "a67e8aea-ea7c-4c3b-9b1b-8c2957c3091d",
+      "description": "Sets the default ESXi firewall action to PASS instead of DROP via plink and esxcli, allowing all traffic.",
+      "command": "echo \"\" | \"#{plink_file}\" -batch \"#{vm_host}\" -ssh -l #{vm_user} -pw \"#{vm_pass}\" \"esxcli network firewall set --default-action true\"\n"
+    }
+  ]
+}

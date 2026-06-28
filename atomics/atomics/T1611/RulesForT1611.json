@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "0b2f9520-a17a-4671-9dba-3bd034099fff",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"kubectl\", \"nsenter\", \"bash\") | where ProcessCommandLine has_all (\"kubectl\", \"run\") and ProcessCommandLine has \"hostPID\" or ProcessCommandLine has_all (\"nsenter\", \"--mount=/proc/1/ns/mnt\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name in (\"kubectl\", \"nsenter\", \"bash\")) | filter action_process_image_command_line contains \"nsenter\" or action_process_image_command_line contains \"hostPID\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:audit\" OR sourcetype=\"Sysmon\" (process=\"kubectl\" OR process=\"nsenter\") (CommandLine=\"*hostPID*\" OR CommandLine=\"*nsenter*mount=/proc/1/ns/mnt*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "6c499943-b098-4bc6-8d38-0956fc182984",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has_all (\"mount\", \"/dev/dm-0\") or ProcessCommandLine has_all (\"cron.d\", \"netcat\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"/dev/dm-0\" or action_process_image_command_line contains \"cron.d\" or action_process_image_command_line contains \"netcat\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:audit\" (CommandLine=\"*mount*dev/dm-0*\" OR CommandLine=\"*cron.d*\" OR CommandLine=\"*netcat -l -p*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "39fab1bc-fcb9-406f-bc2e-fe03e42ff0e4",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"docker\", \"sudo\") | where ProcessCommandLine has_all (\"docker run\", \"-v /:/mnt\", \"chroot\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"docker\", \"sudo\") | filter action_process_image_command_line contains \"-v /:/mnt\" and action_process_image_command_line contains \"chroot\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:audit\" (CommandLine=\"*docker run*-v /:/mnt*\" OR CommandLine=\"*chroot /mnt id*\") | table _time, host, user, CommandLine"
+  }
+]

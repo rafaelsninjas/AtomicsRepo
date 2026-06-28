@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "1164f70f-9a88-4dff-b9ff-dc70e7bf0c25",
+    "Defender": "DeviceProcessEvents | where FileName == \"curl\" | where ProcessCommandLine has \"-XPOST\" and ProcessCommandLine has \"redcanary.com\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"curl\" | filter action_process_image_command_line contains \"-XPOST\" and action_process_image_command_line contains \"redcanary.com\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos_secure\") (process_name=curl OR CommandLine=\"*curl*\") CommandLine=\"*-XPOST*\" CommandLine=\"*redcanary.com*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "2d97c626-7652-449e-a986-b02d9051c298",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"curl\", \"b64encode\") | where ProcessCommandLine has_any (\"-XPOST\", \"-r -\") and ProcessCommandLine has \"redcanary.com\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"curl\", \"b64encode\") | filter action_process_image_command_line contains \"-XPOST\" or action_process_image_command_line contains \"-r -\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery:results\") (process_name=curl OR process_name=b64encode OR CommandLine=\"*b64encode*\") CommandLine=\"*-XPOST*\" CommandLine=\"*redcanary.com*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "c3ed6d2a-e3ad-400d-ad78-bbfdbfeacc08",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"bxor\", \"Invoke-WebRequest\") and ProcessCommandLine has \"DisableKeepAlive\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"bxor\" and action_process_image_command_line contains \"Invoke-WebRequest\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*bxor*\" CommandLine=\"*Invoke-WebRequest*\" CommandLine=\"*DisableKeepAlive*\" | table _time, host, User, CommandLine"
+  }
+]

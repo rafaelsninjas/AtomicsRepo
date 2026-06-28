@@ -1,0 +1,91 @@
+{
+  "ID": "T1070.003",
+  "Title": "Indicator Removal on Host: Clear Command History",
+  "Description": "This technique covers methods adversaries use to clear or disable shell and console command history on Linux, macOS, and Windows systems in order to conceal evidence of their commands and activity.",
+  "atomic_tests": [
+    {
+      "title": "Clear Bash history (rm)",
+      "auto_generated_guid": "a934276e-2be5-4a36-93fd-98adbb5bd4fc",
+      "description": "Deletes the bash history file using rm.",
+      "command": "rm #{history_path}\n"
+    },
+    {
+      "title": "Clear Bash history (echo)",
+      "auto_generated_guid": "cbf506a5-dd78-43e5-be7e-a46b7c7a0a11",
+      "description": "Overwrites the bash history file with an empty string using echo.",
+      "command": "echo \"\" > #{history_path}\n"
+    },
+    {
+      "title": "Clear Bash history (cat dev/null)",
+      "auto_generated_guid": "b1251c35-dcd3-4ea1-86da-36d27b54f31f",
+      "description": "Empties the bash history file by redirecting /dev/null into it via cat.",
+      "command": "cat /dev/null > #{history_path}\n"
+    },
+    {
+      "title": "Clear Bash history (ln dev/null)",
+      "auto_generated_guid": "23d348f3-cc5c-4ba9-bd0a-ae09069f0914",
+      "description": "Replaces the bash history file with a symlink to /dev/null so future commands are discarded.",
+      "command": "ln -sf /dev/null #{history_path}\n"
+    },
+    {
+      "title": "Clear Bash history (truncate)",
+      "auto_generated_guid": "47966a1d-df4f-4078-af65-db6d9aa20739",
+      "description": "Truncates the bash history file to zero bytes.",
+      "command": "truncate -s0 #{history_path}\n"
+    },
+    {
+      "title": "Clear history of a bunch of shells",
+      "auto_generated_guid": "7e6721df-5f08-4370-9255-f06d8a77af4c",
+      "description": "Unsets HISTFILE, sets HISTFILESIZE to zero, and clears the in-memory history to wipe command history across multiple shell types.",
+      "command": "unset HISTFILE\nexport HISTFILESIZE=0\nhistory -c\n"
+    },
+    {
+      "title": " Clear and Disable Bash History Logging",
+      "auto_generated_guid": "784e4011-bd1a-4ecd-a63a-8feb278512e6",
+      "description": "Disables bash history logging for the current and future sessions and clears existing in-memory history.",
+      "command": "set +o history\necho 'set +o history' >> ~/.bashrc\n. ~/.bashrc\nhistory -c\n"
+    },
+    {
+      "title": " Use Space Before Command to Avoid Logging to History",
+      "auto_generated_guid": "53b03a54-4529-4992-852d-a00b4b7215a6",
+      "description": "Runs commands prefixed with a space so they are not recorded in the bash history file.",
+      "command": " hostname\n whoami\n"
+    },
+    {
+      "title": " Disable Bash History Logging with SSH -T",
+      "auto_generated_guid": "5f8abd62-f615-43c5-b6be-f780f25790a1",
+      "description": "Uses ssh -T to run a remote command without allocating a TTY, avoiding history and login log entries.",
+      "command": "sshpass -p 'pwd101!' ssh testuser1@localhost -T hostname\n"
+    },
+    {
+      "title": "Clear Docker Container Logs",
+      "auto_generated_guid": "553b39f9-1e8c-47b1-abf5-8daf7b0391e9",
+      "description": "Prunes stopped Docker containers and truncates remaining container JSON log files to remove log evidence.",
+      "command": "docker container prune -f && sudo truncate -s 0 /var/lib/docker/containers/*/*-json.log\n"
+    },
+    {
+      "title": " Prevent Powershell History Logging",
+      "auto_generated_guid": "2f898b81-3e97-4abb-bc3f-a95138988370",
+      "description": "Sets PSReadline's history save style to SaveNothing so future PowerShell commands are not persisted.",
+      "command": " Set-PSReadlineOption -HistorySaveStyle SaveNothing\n"
+    },
+    {
+      "title": " Clear Powershell History by Deleting History File",
+      "auto_generated_guid": "da75ae8d-26d6-4483-b0fe-700e4df4f037",
+      "description": "Deletes the PSReadline history save file to remove recorded PowerShell command history.",
+      "command": " Remove-Item (Get-PSReadlineOption).HistorySavePath\n"
+    },
+    {
+      "title": " Set Custom AddToHistoryHandler to Avoid History File Logging",
+      "auto_generated_guid": "1d0d9aa6-6111-4f89-927b-53e8afae7f94",
+      "description": "Sets a custom PSReadLine AddToHistoryHandler that always returns false so no commands are written to history for the session.",
+      "command": "Set-PSReadLineOption -AddToHistoryHandler { return $false }\n"
+    },
+    {
+      "title": "Clear PowerShell Session History",
+      "auto_generated_guid": "22c779cd-9445-4d3e-a136-f75adbf0315f",
+      "description": "Uses the Clear-History cmdlet to remove all records of previously executed PowerShell commands in the session.",
+      "command": "Clear-History\n"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "6fb61988-724e-4755-a595-07743749d4e2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"launchctl\" | where ProcessCommandLine has \"submit\" and ProcessCommandLine has \"-l evil\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"launchctl\" | filter action_process_image_command_line contains \"submit\" and action_process_image_command_line contains \"-l evil\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery:results\" OR sourcetype=\"macos:unifiedlog\") process_name=\"launchctl\" command_line=\"*submit*-l evil*Calculator*\" | table _time, host, user, command_line"
+  }
+]

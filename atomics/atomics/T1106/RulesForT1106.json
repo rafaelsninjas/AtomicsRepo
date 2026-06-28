@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "99be2089-c52d-4a4a-b5c3-261ee42c8b62",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"csc.exe\" and ProcessCommandLine has_all (\"CreateProcess.cs\", \"/target:exe\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath | union (DeviceProcessEvents | where FileName =~ \"T1106.exe\" and FolderPath has \"\\\\Temp\\\\\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"csc.exe\", \"T1106.exe\") | filter action_process_image_command_line contains \"CreateProcess.cs\" or action_process_image_name = \"T1106.exe\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\csc.exe\" CommandLine=\"*CreateProcess.cs*\" CommandLine=\"*/target:exe*\") OR Image=\"*\\\\T1106.exe\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "ce4e76e6-de70-4392-9efe-b281fc2b4087",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"net.webclient\", \"downloadstring\") and ProcessCommandLine has \"Get-CreateProcessSystem.ps1\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"downloadstring\" and action_process_image_command_line contains \"Get-CreateProcessSystem.ps1\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*net.webclient*\" CommandLine=\"*downloadstring*\" CommandLine=\"*Get-CreateProcessSystem.ps1*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7ec5b74e-8289-4ff2-a162-b6f286a33abd",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"net.webclient\", \"downloadstring\") and ProcessCommandLine has \"Get-CreateProcessSystemBind.ps1\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"downloadstring\" and action_process_image_command_line contains \"Get-CreateProcessSystemBind.ps1\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*net.webclient*\" CommandLine=\"*downloadstring*\" CommandLine=\"*Get-CreateProcessSystemBind.ps1*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "e1f93a06-1649-4f07-89a8-f57279a7d60e",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"net.webclient\", \"downloadstring\") and ProcessCommandLine has \"NamedPipeSystem.ps1\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"downloadstring\" and action_process_image_command_line contains \"NamedPipeSystem.ps1\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*net.webclient*\" CommandLine=\"*downloadstring*\" CommandLine=\"*NamedPipeSystem.ps1*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ae56083f-28d0-417d-84da-df4242da1f7c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"syscall.exe\" and ProcessCommandLine has \"-debug\" and FolderPath has \"\\\\T1106\\\\bin\\\\x64\\\\\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"syscall.exe\" | filter action_process_image_command_line contains \"-debug\" | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\syscall.exe\" CommandLine=\"*-debug*\" | table _time, host, User, Image, CommandLine"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "b8e747c3-bdf7-4d71-bce2-f1df2a057406",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-AzureADServicePrincipalKeyCredential\" and ProcessCommandLine has \"AtomicTest\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-AzureADServicePrincipalKeyCredential\" and action_process_image_command_line contains \"AtomicTest\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*New-AzureADServicePrincipalKeyCredential*\" CommandLine=\"*AtomicTest*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a12b5531-acab-4618-a470-0dafb294a87a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-AzureADApplicationKeyCredential\" and ProcessCommandLine has \"AtomicTest\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-AzureADApplicationKeyCredential\" and action_process_image_command_line contains \"AtomicTest\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*New-AzureADApplicationKeyCredential*\" CommandLine=\"*AtomicTest*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "8822c3b0-d9f9-4daf-a043-491160a31122",
+    "Defender": "CloudAuditEvents | where ActionType == \"CreateAccessKey\" | where AdditionalFields has \"atomicredteam\" | project Timestamp, ActionType, InitiatingUserOrApp, AdditionalFields",
+    "Cortex": "dataset = aws_raw_logs | filter event_name = \"CreateAccessKey\" | filter raw_log contains \"atomicredteam\" | fields _time, event_name, user_identity, raw_log",
+    "Splunk": "index=aws sourcetype=\"aws:cloudtrail\" eventName=\"CreateAccessKey\" requestParameters.userName=\"atomicredteam\" | table _time, userIdentity.arn, eventName, responseElements.accessKey.accessKeyId"
+  }
+]

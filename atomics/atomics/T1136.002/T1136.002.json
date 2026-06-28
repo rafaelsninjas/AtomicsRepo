@@ -1,0 +1,37 @@
+{
+  "ID": "T1136.002",
+  "Title": "Create Account: Domain Account",
+  "Description": "This technique covers creating a new Active Directory domain account, optionally granting it administrative or domain-admin group membership, to establish persistence or facilitate further access within a domain environment.",
+  "atomic_tests": [
+    {
+      "title": "Create a new Windows domain admin user",
+      "auto_generated_guid": "fcec2963-9951-4173-9bfa-98d8b7834e62",
+      "description": "Creates a new domain user account via net user and adds it to the Domain Admins group via net group.",
+      "command": "net user \"#{username}\" \"#{password}\" /add /domain\nnet group \"#{group}\" \"#{username}\" /add /domain\n"
+    },
+    {
+      "title": "Create a new account similar to ANONYMOUS LOGON",
+      "auto_generated_guid": "dc7726d2-8ccb-4cc6-af22-0d5afb53a548",
+      "description": "Creates a new domain user account whose name mimics the built-in ANONYMOUS LOGON account.",
+      "command": "net user \"#{username}\" \"#{password}\" /add /domain\n"
+    },
+    {
+      "title": "Create a new Domain Account using PowerShell",
+      "auto_generated_guid": "5a3497a4-1568-4663-b12a-d4a5ed70c7d7",
+      "description": "Uses the System.DirectoryServices.AccountManagement .NET classes in PowerShell to create a new enabled domain user account with a password.",
+      "command": "$SamAccountName = '#{username}'\n$AccountPassword = ConvertTo-SecureString '#{password}' -AsPlainText -Force\nAdd-Type -AssemblyName System.DirectoryServices.AccountManagement\n$Context = New-Object -TypeName System.DirectoryServices.AccountManagement.PrincipalContext -ArgumentList ([System.DirectoryServices.AccountManagement.ContextType]::Domain)\n$User = New-Object -TypeName System.DirectoryServices.AccountManagement.UserPrincipal -ArgumentList ($Context)\n$User.SamAccountName = $SamAccountName\n$TempCred = New-Object System.Management.Automation.PSCredential('a', $AccountPassword)\n$User.SetPassword($TempCred.GetNetworkCredential().Password)\n$User.Enabled = $True\n$User.PasswordNotRequired = $False\n$User.DisplayName = $SamAccountName\n$User.Save()\n$User\n"
+    },
+    {
+      "title": "Active Directory Create Admin Account",
+      "auto_generated_guid": "562aa072-524e-459a-ba2b-91f1afccf5ab",
+      "description": "Uses ldapadd with admin credentials to create a new domain user account that is a member of Domain Admins.",
+      "command": "echo \"dn: CN=Admin User,CN=Users,DC=#{domain},DC=#{top_level_domain}\\nchangetype: add\\nobjectClass: top\\nobjectClass: person\\nobjectClass: organizationalPerson\\nobjectClass: user\\ncn: Admin User\\nsn: User\\ngivenName: Atomic User\\nuserPrincipalName: adminuser@#{domain}.#{top_level_domain}\\nsAMAccountName: adminuser\\nuserAccountControl: 512\\nuserPassword: {CLEARTEXT}s3CureP4ssword123!\\nmemberOf: CN=Domain Admins,CN=Users,DC=#{domain},DC=#{top_level_domain}\" > tempadmin.ldif\necho ldapadd -H ldap://#{domain}.#{top_level_domain}:389 -x -D #{admin_user} -w #{admin_password} -f tempadmin.ldif\nldapadd -H ldap://#{domain}.#{top_level_domain}:389 -x -D #{admin_user} -w #{admin_password} -f tempadmin.ldif\n"
+    },
+    {
+      "title": "Active Directory Create User Account (Non-elevated)",
+      "auto_generated_guid": "8c992cb3-a46e-4fd5-b005-b1bab185af31",
+      "description": "Uses ldapadd with admin credentials to create a new, non-privileged domain user account.",
+      "command": "echo \"dn: cn=Atomic User, cn=Users,dc=#{domain},dc=#{top_level_domain}\\nobjectClass: person\\ncn: Atomic User\\nsn: User\" > tempadmin.ldif\necho ldapadd -H ldap://#{domain}.#{top_level_domain}:389 -x -D #{admin_user} -w #{admin_password} -f tempadmin.ldif\nldapadd -H ldap://#{domain}.#{top_level_domain}:389 -x -D #{admin_user} -w #{admin_password} -f tempadmin.ldif\n"
+    }
+  ]
+}

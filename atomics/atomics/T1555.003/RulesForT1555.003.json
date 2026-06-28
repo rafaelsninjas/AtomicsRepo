@@ -1,0 +1,104 @@
+[
+  {
+    "GUID": "8c05b133-d438-47ca-a630-19cc464c4622",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"accesschk.exe\" | where ProcessCommandLine has \"-accepteula\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"accesschk.exe\" | filter action_process_image_command_line contains \"-accepteula\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_process_image_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\accesschk.exe\" CommandLine=\"*-accepteula*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "c1402f7b-67ca-43a8-b5f3-3143abedc01b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"grep\" | where ProcessCommandLine has \"Cookies.binarycookies\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"grep\" | filter action_process_image_command_line contains \"Cookies.binarycookies\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\" (\"grep\" \"Cookies.binarycookies\") | table _time, host, user, _raw"
+  },
+  {
+    "GUID": "9a2915b3-3954-4cce-8c76-00fbf4dbd014",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"LaZagne.exe\" | where ProcessCommandLine has \"browsers\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"LaZagne.exe\" | filter action_process_image_command_line contains \"browsers\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\LaZagne.exe\" CommandLine=\"*browsers*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "3d111226-d09a-4911-8715-fe11664f960d",
+    "Defender": "DeviceFileEvents | where FileName in~ (\"Login Data\", \"Login Data For Account\") and FolderPath has \"Google\\\\Chrome\\\\User Data\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name in (\"Login Data\", \"Login Data For Account\") | filter action_file_path contains \"Google\\\\Chrome\\\\User Data\" | fields agent_hostname, actor_effective_username, action_file_path, actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*Google\\\\Chrome\\\\User Data*Login Data*\" | table _time, host, User, TargetFilename, Image"
+  },
+  {
+    "GUID": "28498c17-57e4-495a-b0be-cc1e36de408b",
+    "Defender": "DeviceFileEvents | where FileName == \"Login Data\" and FolderPath has \"Opera Software\\\\Opera Stable\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name = \"Login Data\" | filter action_file_path contains \"Opera Software\\\\Opera Stable\" | fields agent_hostname, actor_effective_username, action_file_path, actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*Opera Software\\\\Opera Stable\\\\Login Data*\" | table _time, host, User, TargetFilename, Image"
+  },
+  {
+    "GUID": "eb8da98a-2e16-4551-b3dd-83de49baa14c",
+    "Defender": "DeviceFileEvents | where FolderPath has \"Mozilla\\\\Firefox\\\\Profiles\" and InitiatingProcessFileName in~ (\"powershell.exe\", \"pwsh.exe\") | project Timestamp, DeviceName, AccountName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path contains \"Mozilla\\\\Firefox\\\\Profiles\" | filter actor_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | fields agent_hostname, actor_effective_username, action_file_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Mozilla\\\\Firefox\\\\Profiles*Copy-Item*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a6a5ec26-a2d1-4109-9d35-58b867689329",
+    "Defender": "DeviceFileEvents | where FolderPath has \"Microsoft\\\\Edge\\\\User Data\\\\Default\" and InitiatingProcessFileName in~ (\"powershell.exe\", \"pwsh.exe\") | project Timestamp, DeviceName, AccountName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path contains \"Microsoft\\\\Edge\\\\User Data\\\\Default\" | filter actor_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | fields agent_hostname, actor_effective_username, action_file_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Microsoft\\\\Edge\\\\User Data\\\\Default*Copy-Item*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "dc9cd677-c70f-4df5-bd1c-f114af3c2381",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"python.exe\" | where ProcessCommandLine has \"firepwd.py\" and ProcessCommandLine has \"-d\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"python.exe\" | filter action_process_image_command_line contains \"firepwd.py\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\python.exe\" CommandLine=\"*firepwd.py*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "87e88698-621b-4c45-8a89-4eaebdeaabb1",
+    "Defender": "DeviceProcessEvents | where FileName == \"python3\" | where ProcessCommandLine has_all (\"laZagne.py\", \"browsers\", \"-firefox\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"python3\" | filter action_process_image_command_line contains \"laZagne.py\" and action_process_image_command_line contains \"browsers\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"syslog\" (\"python3\" \"laZagne.py\" \"browsers\" \"-firefox\") | table _time, host, user, _raw"
+  },
+  {
+    "GUID": "f543635c-1705-42c3-b180-efd6dc6e7ee7",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"T1555.003\" and ProcessCommandLine has_any (\"key4.db\", \"logins.json\", \"Login Data\", \"compress-archive\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"T1555.003\" and action_process_image_command_line contains \"Login Data\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*T1555.003*\" CommandLine=\"*Login Data*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "764ea176-fb71-494c-90ea-72e9d85dce76",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"WinPwn.ps1\", \"browserpwn\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"browserpwn\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*browserpwn*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ec1d0b37-f659-4186-869f-31a554891611",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"WinPwn.ps1\", \"kittenz\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"kittenz\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*kittenz*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "e5e3d639-6ea8-4408-9ecd-d5a286268ca0",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Invoke-Sharpweb\", \"-command\", \"all\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-Sharpweb\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-Sharpweb*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "124e13e5-d8a1-4378-a6ee-a53cd0c7e369",
+    "Defender": "DeviceFileEvents | where FolderPath has \"Library/Application Support/Google/Chrome/Default\" and FileName has \"Login Data\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path contains \"Library/Application Support/Google/Chrome/Default\" and action_file_name contains \"Login Data\" | fields agent_hostname, actor_effective_username, action_file_path",
+    "Splunk": "index=* sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\" (\"cp\" \"Google/Chrome/Default/Login Data\") | table _time, host, user, _raw"
+  },
+  {
+    "GUID": "e359627f-2d90-4320-ba5e-b0f878155bbe",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"WebBrowserPassView.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"WebBrowserPassView.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_process_image_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\WebBrowserPassView.exe\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "6f2c5c87-a4d5-4898-9bd1-47a55ecaf1dd",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"BrowserCollector.exe\" or (FileName in~ (\"powershell.exe\", \"pwsh.exe\") and ProcessCommandLine has_all (\"key4.db\", \"logins.json\")) | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FileName, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"BrowserCollector.exe\" or (action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") and action_process_image_command_line contains \"key4.db\")) | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\BrowserCollector.exe\" OR CommandLine=\"*key4.db*logins.json*\") | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "70422253-8198-4019-b617-6be401b49fce",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"esentutl.exe\" | where ProcessCommandLine has \"Login Data\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"esentutl.exe\" | filter action_process_image_command_line contains \"Login Data\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\esentutl.exe\" CommandLine=\"*Login Data*\" | table _time, host, User, CommandLine"
+  }
+]

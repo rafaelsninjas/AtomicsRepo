@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "48117158-d7be-441b-bc6a-d9e36e47b52b",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SOFTWARE\\Classes\\CLSID\" and RegistryKey has \"InprocServer32\" | where RegistryValueName in~ (\"\", \"ThreadingModel\") | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessFileName | join kind=inner (DeviceProcessEvents | where FileName =~ \"rundll32.exe\" and ProcessCommandLine has \"-sta\") on DeviceName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"CLSID\" and action_registry_key_name contains \"InprocServer32\" | filter action_registry_value_name in (\"ThreadingModel\", \"\") | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data, actor_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Classes\\\\CLSID\\\\*\\\\InprocServer32*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "752191b1-7c71-445c-9dbe-21bb031b18eb",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"GetTypeFromCLSID\", \"9BA05972-F6A8-11CF-A442-00A0C90A8F39\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"GetTypeFromCLSID\" and action_process_image_command_line contains \"9BA05972-F6A8-11CF-A442-00A0C90A8F39\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*GetTypeFromCLSID*9BA05972-F6A8-11CF-A442-00A0C90A8F39*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "123520cc-e998-471b-a920-bd28e3feafa0",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SOFTWARE\\Classes\\CLSID\" and RegistryKey has \"InprocServer32\" | where RegistryValueData has \"T1546.015_calc.dll\" or RegistryValueName =~ \"ThreadingModel\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData | join kind=inner (DeviceProcessEvents | where FileName =~ \"rundll32.exe\" and ProcessCommandLine has \"-localserver\") on DeviceName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" and action_process_image_command_line contains \"-localserver\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*-localserver*\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "33eacead-f117-4863-8eb0-5c6304fbfaa9",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SOFTWARE\\Classes\\CLSID\\{97D47D56-3777-49FB-8E8F-90D7E30E1A1E}\\TreatAs\" or (RegistryKey has \"ScriptletURL\" and RegistryValueData has \"TreatAs.sct\") | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"97D47D56-3777-49FB-8E8F-90D7E30E1A1E\" and action_registry_key_name contains \"TreatAs\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 (TargetObject=\"*97D47D56-3777-49FB-8E8F-90D7E30E1A1E\\\\TreatAs*\" OR Details=\"*TreatAs.sct*\") | table _time, host, User, TargetObject, Details"
+  }
+]

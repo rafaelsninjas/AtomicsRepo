@@ -1,0 +1,80 @@
+[
+  {
+    "GUID": "8bebc690-18c7-4549-bc98-210f7019efff",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cscript.exe\" | where ProcessCommandLine has \"art.jse\" | where InitiatingProcessFileName in~ (\"winword.exe\", \"excel.exe\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cscript.exe\" | filter action_process_image_command_line contains \"art.jse\" and causality_actor_process_image_name in (\"winword.exe\", \"excel.exe\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cscript.exe\" CommandLine=\"*art.jse*\" ParentImage=\"*winword.exe*\" OR ParentImage=\"*excel.exe*\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "3f3af983-118a-4fa1-85d3-ba4daa739d80",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cscript.exe\" | where ProcessCommandLine has_all (\"//E:Jscript\", \"OSTapGet.js\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cscript.exe\" | filter action_process_image_command_line contains \"E:Jscript\" and action_process_image_command_line contains \"OSTapGet.js\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cscript.exe\" CommandLine=\"*E:Jscript*\" CommandLine=\"*OSTapGet.js*\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "0330a5d2-a45a-4272-a9ee-e364411c4b18",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" | where ProcessCommandLine has_all (\"choice\", \"/C\", \"Y\", \"/D\", \"/T\", \"3\") | where InitiatingProcessFileName in~ (\"winword.exe\", \"excel.exe\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"choice /C Y /N /D Y /T 3\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*choice*\" CommandLine=\"*\\/C Y*\" CommandLine=\"*\\/T 3*\" ParentImage=\"*winword.exe*\" OR ParentImage=\"*excel.exe*\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "add560ef-20d6-4011-a937-2c340f930911",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" | where ProcessCommandLine has_all (\"wscript.exe\", \"//E:jscript\", \"art.jse\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"wscript.exe\" and action_process_image_command_line contains \"E:jscript\" and action_process_image_command_line contains \"art.jse\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*wscript.exe*\" CommandLine=\"*E:jscript*\" CommandLine=\"*art.jse*\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "9215ea92-1ded-41b7-9cd6-79f9a78397aa",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" | where ProcessCommandLine has \"art1204.bat\" | where InitiatingProcessFileName in~ (\"winword.exe\", \"excel.exe\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName\n| union (DeviceFileEvents | where FolderPath has \"art1204.bat\" and FolderPath has \"AppData\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"art1204.bat\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*art1204.bat*\") OR (EventCode=11 TargetFilename=\"*art1204.bat*\" TargetFilename=\"*AppData*\") | table _time, host, User, CommandLine, TargetFilename"
+  },
+  {
+    "GUID": "4ea1fc97-8a46-4b4e-ba48-af43d2a98052",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"explorer.exe\" | where ProcessCommandLine has_all (\"procexp.exe\", \"AppData\\\\Local\\\\Temp\") | where InitiatingProcessFileName in~ (\"excel.exe\")\n| union (DeviceFileEvents | where FolderPath has_any (\"atomic_redteam_x4m_exec.vbs\", \"procexp.exe\") and FolderPath has \"Temp\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"explorer.exe\" | filter action_process_image_command_line contains \"procexp.exe\" and causality_actor_process_image_name = \"excel.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\explorer.exe\" CommandLine=\"*procexp.exe*\" ParentImage=\"*excel.exe*\") OR (EventCode=11 TargetFilename=\"*atomic_redteam_x4m_exec.vbs*\") | table _time, host, User, CommandLine, TargetFilename"
+  },
+  {
+    "GUID": "a19ee671-ed98-4e9d-b19c-d1954a51585a",
+    "Defender": "DeviceProcessEvents | where FileName has \"chrome.exe\" | where ProcessCommandLine has \"headless\" | where InitiatingProcessFileName in~ (\"winword.exe\")\n| union (DeviceProcessEvents | where FileName =~ \"mshta.exe\" and InitiatingProcessFileName in~ (\"chrome.exe\", \"winword.exe\"))",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"chrome.exe\" and action_process_image_command_line contains \"headless\") or (action_process_image_name = \"mshta.exe\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\chrome.exe\" CommandLine=\"*headless*\" ParentImage=\"*winword.exe*\") OR Image=\"*\\\\mshta.exe\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "02f35d62-9fdc-4a97-b899-a5d9a876d295",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Invoke-WebRequest\", \"PotentiallyUnwanted.exe\")\n| union (DeviceProcessEvents | where FileName =~ \"PotentiallyUnwanted.exe\")\n| union (DeviceFileEvents | where FileName =~ \"PotentiallyUnwanted.exe\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_command_line contains \"PotentiallyUnwanted.exe\" or action_process_image_name = \"PotentiallyUnwanted.exe\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 (Image=\"*\\\\powershell.exe\" CommandLine=\"*PotentiallyUnwanted.exe*\" OR Image=\"*PotentiallyUnwanted.exe\")) OR (EventCode=11 TargetFilename=\"*PotentiallyUnwanted.exe*\") | table _time, host, User, CommandLine, TargetFilename"
+  },
+  {
+    "GUID": "5202ee05-c420-4148-bf5e-fd7f7d24850c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Invoke-MalDoc.ps1\", \"macroCode\") | where InitiatingProcessFileName in~ (\"winword.exe\", \"excel.exe\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-MalDoc\" and causality_actor_process_image_name in (\"winword.exe\", \"excel.exe\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-MalDoc*\" (ParentImage=\"*winword.exe*\" OR ParentImage=\"*excel.exe*\") | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "581d7521-9c4b-420e-9695-2aec5241167f",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Invoke-WebRequest\", \"test10.lnk\")\n| union (DeviceProcessEvents | where ProcessCommandLine has \"test10.lnk\" and FileName =~ \"powershell.exe\")\n| union (DeviceProcessEvents | where FileName =~ \"a.exe\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_command_line contains \"test10.lnk\" or action_process_image_name = \"a.exe\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" CommandLine=\"*test10.lnk*\") OR Image=\"*\\\\a.exe\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "24fd9719-7419-42dd-bce6-ab3463110b3c",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"mirrorblast_emulation.xlsm\" | where InitiatingProcessFileName has \"Excel\"\n| union (DeviceRegistryEvents | where RegistryKey has \"Office\\\\16.0\\\\Excel\\\\Security\" and RegistryValueName == \"VBAWarnings\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_command_line contains \"mirrorblast_emulation.xlsm\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 CommandLine=\"*mirrorblast_emulation.xlsm*\") OR (EventCode=13 TargetObject=\"*Excel\\\\Security*\" TargetObject=\"*VBAWarnings*\") | table _time, host, User, CommandLine, TargetObject"
+  },
+  {
+    "GUID": "3f3120f0-7e50-4be2-88ae-54c61230cb9f",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"CurrentVersion\\\\Explorer\\\\RunMRU\" | where RegistryValueData has \"mshta.exe\" | project Timestamp, DeviceName, AccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessFileName\n| union (DeviceProcessEvents | where FileName =~ \"mshta.exe\" and ProcessCommandLine has \"hello6.hta\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.REGISTRY, ENUM.PROCESS) | filter (action_registry_key_name contains \"RunMRU\" and action_registry_data contains \"mshta.exe\") or (action_process_image_name = \"mshta.exe\" and action_process_image_command_line contains \"hello6.hta\") | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=13 TargetObject=\"*RunMRU*\" Details=\"*mshta.exe*\") OR (EventCode=1 Image=\"*\\\\mshta.exe\" CommandLine=\"*hello6.hta*\") | table _time, host, User, CommandLine, TargetObject, Details"
+  },
+  {
+    "GUID": "22386853-f68d-4b50-a362-de235127c443",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Invoke-WebRequest\", \"click-fix.bat\")\n| union (DeviceProcessEvents | where ProcessCommandLine has \"click-fix.bat\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_command_line contains \"click-fix.bat\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" CommandLine=\"*click-fix.bat*\") OR CommandLine=\"*click-fix.bat*\" | table _time, host, User, CommandLine, ParentImage"
+  }
+]

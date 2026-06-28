@@ -1,0 +1,38 @@
+[
+  {
+    "GUID": "150c3a08-ee6e-48a6-aeaf-3659d24ceb4e",
+    "Defender": "DeviceProcessEvents | where FileName == \"sudo\" | where ProcessCommandLine has \"-l\" or ProcessCommandLine has \"/etc/sudoers\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"sudo\" | filter action_process_image_command_line contains \"-l\" or action_process_image_command_line contains \"/etc/sudoers\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"sudo*\" (CommandLine=\"*-l*\" OR CommandLine=\"*/etc/sudoers*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "2bf9a018-4664-438a-b435-cc6f8c6f71b1",
+    "Defender": "DeviceProcessEvents | where FileName == \"sudo\" | where ProcessCommandLine has \"-l\" or ProcessCommandLine has \"/usr/local/etc/sudoers\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name = \"sudo\" | filter action_process_image_command_line contains \"-l\" or action_process_image_command_line contains \"/usr/local/etc/sudoers\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"sudo*\" (CommandLine=\"*-l*\" OR CommandLine=\"*/usr/local/etc/sudoers*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a7b17659-dd5e-46f7-b7d1-e6792c91d0bc",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"sed\", \"visudo\") | where ProcessCommandLine has \"timestamp_timeout=-1\" or (ProcessCommandLine has \"visudo\" and ProcessCommandLine has \"/etc/sudoers\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"timestamp_timeout=-1\" or (action_process_image_name = \"visudo\" and action_process_image_command_line contains \"/etc/sudoers\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") (CommandLine=\"*timestamp_timeout=-1*\" OR CommandLine=\"*visudo -c -f /etc/sudoers*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a83ad6e8-6f24-4d7f-8f44-75f8ab742991",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"sed\", \"visudo\") | where ProcessCommandLine has \"timestamp_timeout=-1\" or (ProcessCommandLine has \"visudo\" and ProcessCommandLine has \"/usr/local/etc/sudoers\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"timestamp_timeout=-1\" or (action_process_image_name = \"visudo\" and action_process_image_command_line contains \"/usr/local/etc/sudoers\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") (CommandLine=\"*timestamp_timeout=-1*\" OR CommandLine=\"*visudo -c -f /usr/local/etc/sudoers*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "91a60b03-fb75-4d24-a42e-2eb8956e8de1",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"tty_tickets\" and ProcessCommandLine has \"/etc/sudoers\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"tty_tickets\" and action_process_image_command_line contains \"/etc/sudoers\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*tty_tickets*\" CommandLine=\"*/etc/sudoers*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "4df6a0fe-2bdd-4be8-8618-a6a19654a57a",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"tty_tickets\" and ProcessCommandLine has \"/usr/local/etc/sudoers\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"tty_tickets\" and action_process_image_command_line contains \"/usr/local/etc/sudoers\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*tty_tickets*\" CommandLine=\"*/usr/local/etc/sudoers*\" | table _time, host, user, CommandLine"
+  }
+]

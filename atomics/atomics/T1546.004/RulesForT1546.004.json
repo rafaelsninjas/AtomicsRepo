@@ -1,0 +1,44 @@
+[
+  {
+    "GUID": "94500ae1-7e31-47e3-886b-c328da46872f",
+    "Defender": "DeviceFileEvents | where FileName == \".bash_profile\" and FolderPath has \"/home/\" and ActionType in (\"FileCreated\", \"FileModified\") | where InitiatingProcessCommandLine has_all (\"echo\", \".bash_profile\") | project Timestamp, DeviceName, AccountName, FolderPath, FileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name = \".bash_profile\" | filter action_process_image_command_line contains \"echo\" and action_process_image_command_line contains \".bash_profile\" | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery_result\" OR sourcetype=\"linux:auditd\") (CommandLine=\"*echo*\" CommandLine=\"*.bash_profile*\") OR (file_path=\"*.bash_profile\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "0a898315-4cfa-4007-bafe-33a4646d115f",
+    "Defender": "DeviceFileEvents | where FileName == \".bashrc\" and FolderPath has \"/home/\" and ActionType in (\"FileCreated\", \"FileModified\") | where InitiatingProcessCommandLine has_all (\"echo\", \".bashrc\") | project Timestamp, DeviceName, AccountName, FolderPath, FileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name = \".bashrc\" | filter action_process_image_command_line contains \"echo\" and action_process_image_command_line contains \".bashrc\" | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery_result\" OR sourcetype=\"linux:auditd\") (CommandLine=\"*echo*\" CommandLine=\"*.bashrc*\") OR (file_path=\"*.bashrc\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "41502021-591a-4649-8b6e-83c9192aff53",
+    "Defender": "DeviceFileEvents | where FileName == \".shrc\" and FolderPath has \"/home/\" and ActionType in (\"FileCreated\", \"FileModified\") | where InitiatingProcessCommandLine has_all (\"echo\", \".shrc\") | project Timestamp, DeviceName, AccountName, FolderPath, FileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name = \".shrc\" | filter action_process_image_command_line contains \"echo\" and action_process_image_command_line contains \".shrc\" | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery_result\" OR sourcetype=\"linux:auditd\") (CommandLine=\"*echo*\" CommandLine=\"*.shrc*\") OR (file_path=\"*.shrc\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "694b3cc8-6a78-4d35-9e74-0123d009e94b",
+    "Defender": "DeviceFileEvents | where FolderPath == \"/etc/profile\" and ActionType in (\"FileCreated\", \"FileModified\") | where InitiatingProcessCommandLine has_all (\"echo\", \"/etc/profile\") | project Timestamp, DeviceName, AccountName, FolderPath, FileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path = \"/etc/profile\" | filter action_process_image_command_line contains \"echo\" and action_process_image_command_line contains \"/etc/profile\" | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery_result\" OR sourcetype=\"linux:auditd\") (CommandLine=\"*echo*\" CommandLine=\"*/etc/profile*\") OR (file_path=\"/etc/profile\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "bbdb06bc-bab6-4f5b-8232-ba3fbed51d77",
+    "Defender": "DeviceFileEvents | where FileName == \".profile\" and FolderPath has \"/home/\" and ActionType in (\"FileCreated\", \"FileModified\") | where InitiatingProcessCommandLine has_all (\"echo\", \".profile\") | project Timestamp, DeviceName, AccountName, FolderPath, FileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name = \".profile\" | filter action_process_image_command_line contains \"echo\" and action_process_image_command_line contains \".profile\" | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery_result\" OR sourcetype=\"linux:auditd\") (CommandLine=\"*echo*\" CommandLine=\"*.profile*\") OR (file_path=\"*.profile\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "8fe2ccfd-f079-4c03-b1a9-bd9b362b67d4",
+    "Defender": "DeviceFileEvents | where FolderPath == \"/etc/profile.d/bash_completion.sh\" and ActionType in (\"FileCreated\", \"FileModified\") | where InitiatingProcessCommandLine has_all (\"echo\", \"/etc/profile.d/bash_completion.sh\") | project Timestamp, DeviceName, AccountName, FolderPath, FileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path = \"/etc/profile.d/bash_completion.sh\" | filter action_process_image_command_line contains \"echo\" and action_process_image_command_line contains \"/etc/profile.d/bash_completion.sh\" | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery_result\" OR sourcetype=\"linux:auditd\") (CommandLine=\"*echo*\" CommandLine=\"*/etc/profile.d/bash_completion.sh*\") OR (file_path=\"/etc/profile.d/bash_completion.sh\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "37ad2f24-7c53-4a50-92da-427a4ad13f58",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"useradd\", \"su\") | where ProcessCommandLine has_all (\"art\", \".bash_logout\") and ProcessCommandLine has \"echo\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"useradd\", \"su\") | filter action_process_image_command_line contains \"art\" and action_process_image_command_line contains \".bash_logout\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"linux:auditd\") (CommandLine=\"*useradd*art*\" OR (CommandLine=\"*su*art*\" CommandLine=\"*.bash_logout*\")) | table _time, host, user, CommandLine"
+  }
+]

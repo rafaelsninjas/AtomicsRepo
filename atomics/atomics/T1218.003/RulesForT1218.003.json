@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "34e63321-9683-496b-bbc1-7566bc55e624",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmstp.exe\" | where ProcessCommandLine has \"/s\" and ProcessCommandLine has_any (\".inf\", \"T1218.003.inf\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmstp.exe\" | filter action_process_image_command_line contains \"/s\" and action_process_image_command_line contains \".inf\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmstp.exe\" CommandLine=\"*/s*\" CommandLine=\"*.inf*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "748cb4f6-2fb3-4e97-b7ad-b22635a09ab0",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmstp.exe\" | where ProcessCommandLine has \"/au\" and ProcessCommandLine has_any (\"uacbypass.inf\", \".inf\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmstp.exe\" | filter action_process_image_command_line contains \"/au\" and action_process_image_command_line contains \".inf\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmstp.exe\" CommandLine=\"*/au*\" CommandLine=\"*.inf*\" | table _time, host, User, CommandLine"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "d1253f6e-c29b-49dc-b466-2147a6191932",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Invoke-WebRequest\" and ProcessCommandLine has \"-Method POST\" and ProcessCommandLine has \"Get-Content\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Invoke-WebRequest\" and action_process_image_command_line contains \"-Method POST\" and action_process_image_command_line contains \"Get-Content\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-WebRequest*\" CommandLine=\"*-Method POST*\" CommandLine=\"*Get-Content*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c9207f3e-213d-4cc7-ad2a-7697a7237df9",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Resolve-DnsName\" and ProcessCommandLine has \"dns.example.com\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceNetworkEvents | where RemoteUrl has \"dns.example.com\" or QueryType == \"TXT\" | project Timestamp, DeviceName, RemoteUrl, RemotePort, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Resolve-DnsName\" and action_process_image_command_line contains \"dns.example.com\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Resolve-DnsName*\" CommandLine=\"*dns.example.com*\" | table _time, host, User, CommandLine | append [search index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=22 QueryName=\"*.dns.example.com\" | table _time, host, QueryName, QueryResults]"
+  }
+]

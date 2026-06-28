@@ -1,0 +1,74 @@
+[
+  {
+    "GUID": "f94b5ad9-911c-4eff-9718-fd21899db4f7",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"df\", \"smbutil\", \"showmount\") | where ProcessCommandLine has_any (\"-aH\", \"smbutil view -g\", \"showmount\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_name in (\"df\", \"smbutil\", \"showmount\") and (action_process_image_command_line contains \"-aH\" or action_process_image_command_line contains \"smbutil view -g\" or action_process_image_command_line contains \"showmount\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery\" OR sourcetype=\"macos:unifiedlog\") (process_name=df OR process_name=smbutil OR process_name=showmount) (CommandLine=\"*-aH*\" OR CommandLine=\"*smbutil view -g*\" OR CommandLine=\"*showmount*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "875805bc-9e86-4e87-be86-3a5527315cae",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"smbstatus\" | where ProcessCommandLine has \"--shares\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"smbstatus\" and action_process_image_command_line contains \"--shares\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") process_name=smbstatus CommandLine=\"*--shares*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "77e468a6-3e5c-45a1-9948-c4b5603747cb",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"smbstatus\" | where ProcessCommandLine has \"--shares\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"smbstatus\" and action_process_image_command_line contains \"--shares\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") process_name=smbstatus CommandLine=\"*--shares*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "20f1097d-81c1-405c-8380-32174d493bbb",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"net.exe\", \"cmd.exe\") | where ProcessCommandLine has \"net view\" and ProcessCommandLine has @\"\\\\\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"view\" and action_process_image_command_line contains \"\\\\\\\\\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*view*\\\\\\\\*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "1b0814d1-bb24-402d-9615-1b20c50733fb",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-SmbShare\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-SmbShare\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-SmbShare*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ab39a04f-0c93-4540-9ff2-83f862c385ae",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"net.exe\", \"cmd.exe\") | where ProcessCommandLine has \"net share\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"share\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*share*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b1636f0a-ba82-435c-b699-0d78794d8bfd",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"PowerView\", \"Find-DomainShare\") or ProcessCommandLine has \"CheckShareAccess\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"PowerView\" and action_process_image_command_line contains \"Find-DomainShare\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*PowerView*\" CommandLine=\"*Find-DomainShare*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "d07e4cc1-98ae-447e-9d31-36cb430d28c4",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"powerview.ps1\", \"Invoke-ShareFinder\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"powerview\" and action_process_image_command_line contains \"Invoke-ShareFinder\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*powerview*\" CommandLine=\"*Invoke-ShareFinder*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "987901d1-5b87-4558-a6d9-cffcabc638b8",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"WinPwn\", \"shareenumeration\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"WinPwn\" and action_process_image_command_line contains \"shareenumeration\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*WinPwn*\" CommandLine=\"*shareenumeration*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "13daa2cf-195a-43df-a8bd-7dd5ffb607b5",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cmd.exe\") and InitiatingProcessCommandLine has \"dir\" | where ProcessCommandLine has_any (\"\\\\c$\", \"\\\\admin$\", \"\\\\IPC$\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"dir\" and (action_process_image_command_line contains \"c$\" or action_process_image_command_line contains \"admin$\" or action_process_image_command_line contains \"IPC$\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*dir*\" (CommandLine=\"*c$*\" OR CommandLine=\"*admin$*\" OR CommandLine=\"*IPC$*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "d1fa2a69-b0a2-4e8a-9112-529b00c19a41",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has_all (\"SharpShares\", \"/ldap:all\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"SharpShares\" and action_process_image_command_line contains \"/ldap:all\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*SharpShares*\" CommandLine=\"*/ldap:all*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b19d74b7-5e72-450a-8499-82e49e379d1a",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"Snaffler\" and ProcessCommandLine has_all (\"-a\", \"-o\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"Snaffler\" and action_process_image_command_line contains \"-a\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*Snaffler*\" CommandLine=\"*-a*-o*\" | table _time, host, User, CommandLine"
+  }
+]

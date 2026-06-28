@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "fe53e878-10a3-477b-963e-4367348f5af5",
+    "Defender": "DeviceNetworkEvents | where InitiatingProcessFileName =~ \"curl.exe\" | where RemoteUrl has \"ipinfo.io\" | project Timestamp, DeviceName, InitiatingProcessAccountName, InitiatingProcessCommandLine, RemoteUrl",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.NETWORK and action_process_image_name = \"curl.exe\" | filter action_process_image_command_line contains \"ipinfo.io\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, dst_action_external_hostname",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\Curl.exe\" CommandLine=\"*ipinfo.io*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "552b4db3-8850-412c-abce-ab5cc8a86604",
+    "Defender": "DeviceNetworkEvents | where InitiatingProcessFileName == \"curl\" | where RemoteUrl has \"ipinfo.io\" | project Timestamp, DeviceName, InitiatingProcessAccountName, InitiatingProcessCommandLine, RemoteUrl",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.NETWORK and action_process_image_name = \"curl\" | filter action_process_image_command_line contains \"ipinfo.io\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, dst_action_external_hostname",
+    "Splunk": "index=* sourcetype=\"linux:audit\" OR sourcetype=\"osquery:process_events\" process=\"curl\" CommandLine=\"*ipinfo.io*\" | table _time, host, user, CommandLine"
+  }
+]

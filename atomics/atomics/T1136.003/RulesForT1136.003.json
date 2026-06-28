@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "8d1c2368-b503-40c9-9057-8e42f21c58ad",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"aws\" | where ProcessCommandLine has_all (\"iam\", \"create-user\", \"--user-name\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_name = \"aws\" and action_process_image_command_line contains \"iam\" and action_process_image_command_line contains \"create-user\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"aws:cloudtrail\" eventName=CreateUser | table _time, userIdentity.arn, requestParameters.userName"
+  },
+  {
+    "GUID": "e62d23ef-3153-4837-8625-fa4a3829134d",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"New-AzureADUser\", \"PasswordProfile\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-AzureADUser\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*New-AzureADUser*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "228c7498-be31-48e9-83b7-9cb906504ec8",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"az.exe\", \"az\", \"powershell.exe\") | where ProcessCommandLine has_all (\"ad user create\", \"--display-name\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"ad user create\" and action_process_image_command_line contains \"--display-name\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*ad user create*\" CommandLine=\"*--display-name*\" | table _time, host, User, CommandLine"
+  }
+]

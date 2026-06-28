@@ -1,0 +1,44 @@
+[
+  {
+    "GUID": "ae9ef4b0-d8c1-49d4-8758-06206f19af0a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-WebRequest\" and ProcessCommandLine has \"8.8.8.8/resolve\" and ProcessCommandLine has \"type=TXT\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-WebRequest\" and action_process_image_command_line contains \"8.8.8.8/resolve\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-WebRequest*\" CommandLine=\"*8.8.8.8/resolve*\" CommandLine=\"*type=TXT*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0c5f9705-c575-42a6-9609-cbbff4b2fc9b",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"T1572-doh-beacon.ps1\" and ProcessCommandLine has \"-DohServer\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"T1572-doh-beacon.ps1\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*T1572-doh-beacon.ps1*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "748a73d5-cea4-4f34-84d8-839da5baa99c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"T1572-doh-domain-length.ps1\" and ProcessCommandLine has \"-DohServer\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"T1572-doh-domain-length.ps1\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*T1572-doh-domain-length.ps1*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "4cdc9fc7-53fb-4894-9f0c-64836943ea60",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"C:\\\\Users\\\\Public\\\\ngrok\" and FileName =~ \"ngrok.exe\" | where ProcessCommandLine has \"config add-authtoken\" or ProcessCommandLine has \"tcp\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"ngrok.exe\" | filter action_process_image_command_line contains \"tcp\" or action_process_image_command_line contains \"add-authtoken\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\ngrok.exe\" (CommandLine=\"*add-authtoken*\" OR CommandLine=\"*tcp*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9f94a112-1ce2-464d-a63b-83c1f465f801",
+    "Defender": "DeviceProcessEvents | where FileName has \"devtunnel\" | where ProcessCommandLine has \"host -p\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"devtunnel\" | filter action_process_image_command_line contains \"host -p\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos_secure\") process_name=devtunnel command_line=\"*host -p*\" | table _time, host, user, command_line"
+  },
+  {
+    "GUID": "b877943f-0377-44f4-8477-f79db7f07c4d",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"code\" | where ProcessCommandLine has \"tunnel\" and ProcessCommandLine has \"--accept-server-license-terms\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"code\" | filter action_process_image_command_line contains \"tunnel\" and action_process_image_command_line contains \"accept-server-license-terms\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos_secure\") process_name=code command_line=\"*tunnel*accept-server-license-terms*\" | table _time, host, user, command_line"
+  },
+  {
+    "GUID": "228c336a-2f79-4043-8aef-bfa453a611d5",
+    "Defender": "DeviceProcessEvents | where FileName has \"cloudflared\" | where ProcessCommandLine has \"tunnel --url\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"cloudflared\" | filter action_process_image_command_line contains \"tunnel --url\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos_secure\") process_name=cloudflared command_line=\"*tunnel --url*\" | table _time, host, user, command_line"
+  }
+]

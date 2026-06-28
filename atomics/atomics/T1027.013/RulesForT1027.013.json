@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "7693ccaa-8d64-4043-92a5-a2eb70359535",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") and ProcessCommandLine has_all (\"FromBase64String\",\"T1027.013_decodedEicar.txt\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") and action_process_image_command_line contains \"FromBase64String\" and action_process_image_command_line contains \"T1027.013_decodedEicar.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*FromBase64String*\" CommandLine=\"*T1027.013_decodedEicar.txt*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b404caaa-12ce-43c7-9214-62a531c044f7",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") and ProcessCommandLine has_all (\"ConvertTo-SecureString\",\"SecureStringToBSTR\",\"T1027.013_decryptedEicar.txt\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") and action_process_image_command_line contains \"ConvertTo-SecureString\" and action_process_image_command_line contains \"SecureStringToBSTR\" and action_process_image_command_line contains \"T1027.013_decryptedEicar.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*ConvertTo-SecureString*\" CommandLine=\"*SecureStringToBSTR*\" CommandLine=\"*T1027.013_decryptedEicar.txt*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c2ca068a-eb1e-498f-9f93-3d554c455916",
+    "Defender": "DeviceProcessEvents | where (FileName in~ (\"zip\",\"unzip\") and ProcessCommandLine has_all (\"-P\",\"art_encrypted.zip\")) or (FileName == \"bash\" and ProcessCommandLine has \"art_payload.sh\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type in (ENUM.AGENT_OS_LINUX, ENUM.AGENT_OS_MAC) and ((action_process_image_name in (\"zip\",\"unzip\") and action_process_image_command_line contains \"-P\" and action_process_image_command_line contains \"art_encrypted.zip\") or (action_process_image_name = \"bash\" and action_process_image_command_line contains \"art_payload.sh\")) | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\") ((CommandLine=\"*zip -P*art_encrypted.zip*\" OR CommandLine=\"*unzip -P*art_encrypted.zip*\") OR CommandLine=\"*bash /tmp/art_payload.sh*\") | table _time, host, user, CommandLine"
+  }
+]

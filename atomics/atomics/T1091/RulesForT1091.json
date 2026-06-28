@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "d44b7297-622c-4be8-ad88-ec40d7563c75",
+    "Defender": "DeviceFileEvents | where FileName == \"T1091Test1.txt\" | where FolderPath matches regex @\"^[A-Z]:\\\\$\" | project Timestamp, DeviceName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine\n| union (DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Win32_LogicalDisk\" and ProcessCommandLine has \"drivetype=2\" and ProcessCommandLine has \"T1091Test1.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name = \"T1091Test1.txt\" | fields agent_hostname, actor_effective_username, action_file_path, action_file_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*T1091Test1.txt\" | table _time, host, Image, TargetFilename"
+  }
+]

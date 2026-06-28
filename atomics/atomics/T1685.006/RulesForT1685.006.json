@@ -1,0 +1,122 @@
+[
+  {
+    "GUID": "989cc1b1-3642-4260-a809-54f9dd559683",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"rm\",\"sudo\") | where ProcessCommandLine has \"rm\" and ProcessCommandLine has_any (\"/var/log/system.log\", \"/var/audit/\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"rm\", \"sudo\") | filter action_process_image_command_line contains \"rm\" and (action_process_image_command_line contains \"/var/log/system.log\" or action_process_image_command_line contains \"/var/audit/\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype IN (\"linux_secure\",\"osquery:results\",\"mac:unifiedlog\") (process_name=rm OR command=\"*rm -rf*\") (\"/var/log/system.log\" OR \"/var/audit/\") | table _time, host, user, process, command"
+  },
+  {
+    "GUID": "bd8ccc45-d632-481e-b7cf-c467627d68f9",
+    "Defender": "DeviceProcessEvents | where FileName == \"rm\" | where ProcessCommandLine has_all (\"rm\", \"-rf\") and ProcessCommandLine has_any (\"/var/log/messages\", \"/var/log/security\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rm\" | filter action_process_image_command_line contains \"-rf\" and (action_process_image_command_line contains \"/var/log/messages\" or action_process_image_command_line contains \"/var/log/security\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" command=\"rm -rf*\" (\"/var/log/messages\" OR \"/var/log/security\") | table _time, host, user, command"
+  },
+  {
+    "GUID": "653d39cd-bae7-499a-898c-9fb96b8b5cd1",
+    "Defender": "DeviceProcessEvents | where FileName == \"log\" | where ProcessCommandLine has \"erase\" and ProcessCommandLine has_any (\"--all\", \"--ttl\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"log\" | filter action_process_image_command_line contains \"erase\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"mac:unifiedlog\" process_name=log command=\"*erase*\" (\"--all\" OR \"--ttl\") | table _time, host, user, command"
+  },
+  {
+    "GUID": "6290f8a8-8ee9-4661-b9cf-390031bf6973",
+    "Defender": "DeviceProcessEvents | where FileName == \"truncate\" | where ProcessCommandLine has_all (\"-s 0\", \"/var/log/system.log\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"truncate\" | filter action_process_image_command_line contains \"-s 0\" and action_process_image_command_line contains \"/var/log/system.log\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"mac:unifiedlog\" process_name=truncate command=\"*-s 0*system.log*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "14033063-ee04-4eaf-8f5d-ba07ca7a097c",
+    "Defender": "DeviceProcessEvents | where FileName == \"truncate\" | where ProcessCommandLine has_any (\"-s 0\", \"--size=0\") and ProcessCommandLine has_any (\"/var/log/messages\", \"/var/log/security\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"truncate\" | filter (action_process_image_command_line contains \"-s 0\" or action_process_image_command_line contains \"--size=0\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" process_name=truncate (command=\"*-s 0*\" OR command=\"*--size=0*\") (\"/var/log/messages\" OR \"/var/log/security\") | table _time, host, user, command"
+  },
+  {
+    "GUID": "c23bdb88-928d-493e-b46d-df2906a50941",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cat\",\"dd\") | where ProcessCommandLine has_any (\"/dev/null > /var/log/system.log\", \"if=/dev/zero\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"cat\", \"dd\") | filter action_process_image_command_line contains \"/dev/zero\" or action_process_image_command_line contains \"/dev/null\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"mac:unifiedlog\" (process_name=cat OR process_name=dd) (\"/dev/null\" OR \"/dev/zero\") \"system.log\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "369878c6-fb04-48d6-8fc2-da9d97b3e054",
+    "Defender": "DeviceProcessEvents | where FileName == \"cat\" | where ProcessCommandLine has_any (\"/dev/null > /var/log/messages\", \"/dev/zero > /var/log/messages\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cat\" | filter action_process_image_command_line contains \"/var/log/messages\" and (action_process_image_command_line contains \"/dev/null\" or action_process_image_command_line contains \"/dev/zero\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" process_name=cat (\"/dev/null\" OR \"/dev/zero\") \"/var/log/messages\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "bc8eeb4a-cc3e-45ec-aa6e-41e973da2558",
+    "Defender": "DeviceProcessEvents | where FileName == \"find\" | where ProcessCommandLine has \"/var/log\" and ProcessCommandLine has_any (\"-exec rm\", \"-exec shred\", \"-exec unlink\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"find\" | filter action_process_image_command_line contains \"/var/log\" and (action_process_image_command_line contains \"-exec rm\" or action_process_image_command_line contains \"-exec shred\" or action_process_image_command_line contains \"-exec unlink\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"mac:unifiedlog\" process_name=find command=\"*/var/log*\" (command=\"*-exec rm*\" OR command=\"*-exec shred*\" OR command=\"*-exec unlink*\") | table _time, host, user, command"
+  },
+  {
+    "GUID": "0208ea60-98f1-4e8c-8052-930dce8f742c",
+    "Defender": "DeviceProcessEvents | where FileName == \"echo\" | where ProcessCommandLine has \"/var/log/system.log\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"echo\" | filter action_process_image_command_line contains \"/var/log/system.log\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"mac:unifiedlog\" process_name=echo command=\"*> /var/log/system.log*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "11cb8ee1-97fb-4960-8587-69b8388ee9d9",
+    "Defender": "DeviceProcessEvents | where FileName == \"echo\" | where ProcessCommandLine has \"/var/log/messages\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"echo\" | filter action_process_image_command_line contains \"/var/log/messages\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" process_name=echo command=\"*> /var/log/messages*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "848e43b3-4c0a-4e4c-b4c9-d1e8cea9651c",
+    "Defender": "DeviceProcessEvents | where FileName == \"log\" | where ProcessCommandLine has_all (\"-f\", \"/var/log/system.log\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"log\" | filter action_process_image_command_line contains \"-f /var/log/system.log\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"mac:unifiedlog\" process_name=log command=\"*-f /var/log/system.log*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "03013b4b-01db-437d-909b-1fdaa5010ee8",
+    "Defender": "DeviceProcessEvents | where FileName == \"unlink\" | where ProcessCommandLine has \"/var/log/system.log\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"unlink\" | filter action_process_image_command_line contains \"/var/log/system.log\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"mac:unifiedlog\" process_name=unlink command=\"*/var/log/system.log*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "45ad4abd-19bd-4c5f-a687-41f3eee8d8c2",
+    "Defender": "DeviceProcessEvents | where FileName == \"unlink\" | where ProcessCommandLine has \"/var/log/messages\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"unlink\" | filter action_process_image_command_line contains \"/var/log/messages\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" process_name=unlink command=\"*/var/log/messages*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "86f0e4d5-3ca7-45fb-829d-4eda32b232bb",
+    "Defender": "DeviceProcessEvents | where FileName == \"shred\" | where ProcessCommandLine has_all (\"-u\", \"-z\", \"-n 3\") and ProcessCommandLine has \"/var/log/system.log\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"shred\" | filter action_process_image_command_line contains \"-u -z -n 3\" and action_process_image_command_line contains \"/var/log/system.log\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"mac:unifiedlog\" process_name=shred command=\"*-u -z -n 3*system.log*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "b0768a5e-0f32-4e75-ae5b-d036edcf96b6",
+    "Defender": "DeviceProcessEvents | where FileName == \"srm\" | where ProcessCommandLine has_any (\"/var/log/system.log\", \"-r /var/log/\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"srm\" | filter action_process_image_command_line contains \"/var/log/\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"mac:unifiedlog\" process_name=srm command=\"*/var/log/*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "810a465f-cd4f-47bc-b43e-d2de3b033ecc",
+    "Defender": "DeviceProcessEvents | where FileName == \"osascript\" | where ProcessCommandLine has_all (\"do shell script\", \"rm\") and ProcessCommandLine has \"/var/log/system.log\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"osascript\" | filter action_process_image_command_line contains \"do shell script\" and action_process_image_command_line contains \"rm \" and action_process_image_command_line contains \"/var/log/system.log\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"mac:unifiedlog\" process_name=osascript command=\"*do shell script*rm*system.log*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "e62f8694-cbc7-468f-862c-b10cd07e1757",
+    "Defender": "DeviceProcessEvents | where FileName == \"osascript\" | where ProcessCommandLine has_all (\"Finder\", \"delete POSIX file\") and ProcessCommandLine has \"/var/log/system.log\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"osascript\" | filter action_process_image_command_line contains \"delete POSIX file\" and action_process_image_command_line contains \"/var/log/system.log\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"mac:unifiedlog\" process_name=osascript command=\"*delete POSIX file*system.log*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "ca50dd85-81ff-48ca-92e1-61f119cb1dcf",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"rm\",\"journalctl\") | where ProcessCommandLine has \"/var/log/journal\" or ProcessCommandLine has \"--vacuum-time=0\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"rm\", \"journalctl\") | filter action_process_image_command_line contains \"/var/log/journal\" or action_process_image_command_line contains \"--vacuum-time=0\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" (process_name=rm command=\"*/var/log/journal*\" OR (process_name=journalctl command=\"*--vacuum-time=0*\")) | table _time, host, user, command"
+  },
+  {
+    "GUID": "1602ff76-ed7f-4c94-b550-2f727b4782d4",
+    "Defender": "DeviceProcessEvents | where FileName == \"echo\" | where ProcessCommandLine has \"/var/spool/mail/\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"echo\" | filter action_process_image_command_line contains \"/var/spool/mail/\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" process_name=echo command=\"*/var/spool/mail/*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "d304b2dc-90b4-4465-a650-16ddd503f7b5",
+    "Defender": "DeviceProcessEvents | where FileName == \"echo\" | where ProcessCommandLine has \"/var/log/secure\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"echo\" | filter action_process_image_command_line contains \"/var/log/secure\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" process_name=echo command=\"*> /var/log/secure*\" | table _time, host, user, command"
+  }
+]

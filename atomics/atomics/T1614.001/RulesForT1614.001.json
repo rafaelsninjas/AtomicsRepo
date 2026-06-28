@@ -1,0 +1,62 @@
+[
+  {
+    "GUID": "631d4cf1-42c9-4209-8fe9-6bd4de9421be",
+    "Defender": "DeviceRegistryEvents | where InitiatingProcessFileName =~ \"reg.exe\" | where RegistryKey has \"SYSTEM\\\\CurrentControlSet\\\\Control\\\\Nls\\\\Language\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"query\" and action_process_image_command_line contains \"Nls\\\\Language\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*Nls\\\\Language*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "d91473ca-944e-477a-b484-0e80217cd789",
+    "Defender": "DeviceProcessEvents | where InitiatingProcessFileName =~ \"cmd.exe\" | where ProcessCommandLine =~ \"chcp\" or FileName =~ \"chcp.com\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"chcp.com\" or action_process_image_command_line = \"chcp\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\chcp.com\" OR CommandLine=\"chcp\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "837d609b-845e-4519-90ce-edc3b4b0e138",
+    "Defender": "DeviceProcessEvents | where FileName == \"locale\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"locale\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:audit\" OR sourcetype=\"osquery:process_events\" process=\"locale\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "07ce871a-b3c3-44a3-97fa-a20118fdc7c9",
+    "Defender": "DeviceProcessEvents | where FileName == \"localectl\" | where ProcessCommandLine has \"status\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"localectl\" | filter action_process_image_command_line contains \"status\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:audit\" OR sourcetype=\"osquery:process_events\" process=\"localectl\" CommandLine=\"*status*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "5d7057c9-2c8a-4026-91dd-13b5584daa69",
+    "Defender": "DeviceFileEvents | where FileName in (\"locale.conf\", \"locale\") | where FolderPath has_any (\"/etc/locale.conf\", \"/etc/default/locale\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE | filter action_file_path contains \"/etc/locale.conf\" or action_file_path contains \"/etc/default/locale\" | fields agent_hostname, actor_effective_username, action_file_path, actor_process_command_line",
+    "Splunk": "index=* sourcetype=\"linux:audit\" (CommandLine=\"*cat /etc/locale.conf*\" OR CommandLine=\"*cat /etc/default/locale*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "cb8f7cdc-36c4-4ed0-befc-7ad7d24dfd7a",
+    "Defender": "DeviceProcessEvents | where FileName in (\"env\", \"printenv\", \"grep\", \"sh\", \"bash\") | where ProcessCommandLine has \"LANG\" and (ProcessCommandLine has \"env\" or ProcessCommandLine has \"printenv\" or ProcessCommandLine has \"set\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"env\", \"printenv\", \"grep\") | filter action_process_image_command_line contains \"LANG\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:audit\" OR sourcetype=\"osquery:process_events\" (process=\"env\" OR process=\"printenv\" OR process=\"grep\") CommandLine=\"*LANG*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "69f625ba-938f-4900-bdff-82ada3df5d9c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"dism.exe\" | where ProcessCommandLine has_all (\"/online\", \"/Get-Intl\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"dism.exe\" | filter action_process_image_command_line contains \"/Get-Intl\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\dism.exe\" CommandLine=\"*Get-Intl*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "e39b99e9-ce7f-4b24-9c88-0fbad069e6c6",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"LanguageKeyboardLayout.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"LanguageKeyboardLayout.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_process_image_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\LanguageKeyboardLayout.exe\" | table _time, host, User, CommandLine, Image"
+  },
+  {
+    "GUID": "4758003d-db14-4959-9c0f-9e87558ac69e",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" | where ProcessCommandLine has_all (\"os get\", \"Locale\") and ProcessCommandLine has \"OSLanguage\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" | filter action_process_image_command_line contains \"OSLanguage\" and action_process_image_command_line contains \"MUILanguages\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*OSLanguage*\" CommandLine=\"*MUILanguages*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "1f23bfe8-36d4-49ce-903a-19a1e8c6631b",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Get-WinUserLanguageList\", \"Get-WinSystemLocale\") or ProcessCommandLine has_all (\"CurrentCulture\", \"CurrentUICulture\", \"Get-TimeZone\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-WinUserLanguageList\" or action_process_image_command_line contains \"Get-WinSystemLocale\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-WinUserLanguageList*\" CommandLine=\"*Get-WinSystemLocale*\" | table _time, host, User, CommandLine"
+  }
+]

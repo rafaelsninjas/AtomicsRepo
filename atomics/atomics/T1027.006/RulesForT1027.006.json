@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "30cbeda4-08d9-42f1-8685-197fad677734",
+    "Defender": "DeviceFileEvents | where FileName has \"T1027_006_Remote.html\" or FileName has \"FeelTheBurn.iso\" | project Timestamp, DeviceName, ActionType, FolderPath, FileName, InitiatingProcessFileName | union (DeviceProcessEvents | where ProcessCommandLine has \"T1027_006\" or FolderPath has \"FeelTheBurn.iso\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and (action_file_name contains \"T1027_006_Remote.html\" or action_file_name contains \"FeelTheBurn.iso\") | fields agent_hostname, actor_effective_username, action_file_path, actor_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 OR EventCode=15) (TargetFilename=\"*T1027_006_Remote.html*\" OR TargetFilename=\"*FeelTheBurn.iso*\") | table _time, host, User, TargetFilename, Image"
+  }
+]

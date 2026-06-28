@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "8ecef16d-d289-46b4-917b-0dba6dc81cf1",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SYSTEM\\CurrentControlSet\\Services\\NTDS\" and RegistryValueName =~ \"LsaDbExtPt\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Services\\\\NTDS\" and action_registry_value_name = \"LsaDbExtPt\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Services\\\\NTDS\\\\LsaDbExtPt\" | table _time, host, User, TargetObject, Details"
+  }
+]

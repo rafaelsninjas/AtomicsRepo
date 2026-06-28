@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "812c3ab8-94b0-4698-a9bf-9420af23ce24",
+    "Defender": "DeviceProcessEvents | where FolderPath matches regex @\"\\.\\.\\.[\\\\/]sh$\" or ProcessCommandLine has \"$HOME/...\" | project Timestamp, DeviceName, AccountName, FolderPath, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type in (ENUM.AGENT_OS_LINUX, ENUM.AGENT_OS_MAC) | filter action_process_image_path contains \"/.../\" | fields agent_hostname, actor_effective_username, action_process_image_path, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery\") (process_path=\"*/.../*\" OR CommandLine=\"*$HOME/...*\") | table _time, host, user, process_path, CommandLine"
+  },
+  {
+    "GUID": "35eb8d16-9820-4423-a2a1-90c4f5edd9ca",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"svchost.exe\" and FolderPath has \"\\\\Temp\\\\\" | project Timestamp, DeviceName, AccountName, FolderPath, FileName, InitiatingProcessFileName, SHA256",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"svchost.exe\" | filter action_process_image_path contains \"\\\\Temp\\\\\" | fields agent_hostname, actor_effective_username, action_process_image_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\Temp\\\\svchost.exe\" | table _time, host, User, Image, ParentImage"
+  },
+  {
+    "GUID": "03ae82a6-9fa0-465b-91df-124d8ca5c4e8",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"VEDetector.exe\" | project Timestamp, DeviceName, AccountName, FolderPath, FileName, InitiatingProcessFileName, SHA256 | union (DeviceRegistryEvents | where RegistryKey has @\"Software\\Microsoft\\Windows\\CurrentVersion\\Run\" and RegistryValueName == \"VEDetector\")",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.PROCESS, ENUM.REGISTRY) and (action_process_image_name = \"VEDetector.exe\" or action_registry_key_name contains \"VEDetector\") | fields agent_hostname, actor_effective_username, action_process_image_path, action_registry_key_name, action_registry_value_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\VEDetector.exe\") OR (EventCode=13 TargetObject=\"*CurrentVersion\\\\Run*VEDetector*\") | table _time, host, User, Image, TargetObject, Details"
+  }
+]

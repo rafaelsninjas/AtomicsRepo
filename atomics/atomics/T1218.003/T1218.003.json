@@ -1,0 +1,19 @@
+{
+  "ID": "T1218.003",
+  "Title": "Signed Binary Proxy Execution: CMSTP",
+  "Description": "This technique covers adversaries abusing cmstp.exe to proxy execution of malicious scriptlets or commands embedded in INF files, including techniques that can bypass UAC.",
+  "atomic_tests": [
+    {
+      "title": "CMSTP Executing Remote Scriptlet",
+      "auto_generated_guid": "34e63321-9683-496b-bbc1-7566bc55e624",
+      "description": "Executes a malicious INF file via cmstp.exe to run an embedded remote scriptlet.",
+      "command": "cmstp.exe /s \"#{inf_file_path}\"\n"
+    },
+    {
+      "title": "CMSTP Executing UAC Bypass",
+      "auto_generated_guid": "748cb4f6-2fb3-4e97-b7ad-b22635a09ab0",
+      "description": "Executes a malicious INF file via cmstp.exe with the /au flag to bypass UAC and run embedded commands.",
+      "command": "cmstp.exe /s \"#{inf_file_uac}\" /au\n"
+    }
+  ]
+}

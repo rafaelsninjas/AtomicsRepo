@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "f7536d63-7fd4-466f-89da-7e48d550752a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"get-acl\" and ProcessCommandLine has \"REGISTRY::HKLM\\\\SYSTEM\\\\CurrentControlSet\\\\Services\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter lowercase(action_process_image_command_line) contains \"get-acl\" and action_process_image_command_line contains \"HKLM\\SYSTEM\\CurrentControlSet\\Services\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*get-acl*\" CommandLine=\"*REGISTRY::HKLM\\\\SYSTEM\\\\CurrentControlSet\\\\Services*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f38e9eea-e1d7-4ba6-b716-584791963827",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SYSTEM\\CurrentControlSet\\Services\" and RegistryValueName =~ \"ImagePath\" | where InitiatingProcessFileName =~ \"reg.exe\" | project Timestamp, DeviceName, AccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine\n// Complementary process view\nDeviceProcessEvents | where FileName =~ \"reg.exe\" | where ProcessCommandLine has \"add\" and ProcessCommandLine has @\"SYSTEM\\CurrentControlSet\\Services\" and ProcessCommandLine has \"ImagePath\" and ProcessCommandLine has \"cmd.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"add\" and action_process_image_command_line contains \"SYSTEM\\CurrentControlSet\\Services\" and action_process_image_command_line contains \"ImagePath\" and action_process_image_command_line contains \"cmd.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*add*\" CommandLine=\"*SYSTEM\\\\CurrentControlSet\\\\Services*\" CommandLine=\"*ImagePath*\" CommandLine=\"*cmd.exe*\" | table _time, host, User, CommandLine\n| append [search index=* sourcetype=\"XmlWinEventLog\" EventCode=13 TargetObject=\"*\\\\Services\\\\*\\\\ImagePath\" Details=\"*cmd.exe*\" | table _time, host, TargetObject, Details]"
+  }
+]

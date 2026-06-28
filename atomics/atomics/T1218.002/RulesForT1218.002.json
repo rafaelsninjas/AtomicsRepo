@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "037e9d8a-9e46-4255-8b33-2ae3b545ca6f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"control.exe\" | where ProcessCommandLine has \".cpl\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"control.exe\" | filter action_process_image_command_line contains \".cpl\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\control.exe\" CommandLine=\"*.cpl*\" | table _time, host, User, CommandLine"
+  }
+]

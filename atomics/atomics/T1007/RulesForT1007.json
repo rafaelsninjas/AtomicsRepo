@@ -1,0 +1,50 @@
+[
+  {
+    "GUID": "89676ba1-b1f8-47ee-b940-2e1a113ebc71",
+    "Defender": "DeviceProcessEvents | where (FileName =~ \"tasklist.exe\" and ProcessCommandLine has \"/svc\") or (FileName =~ \"sc.exe\" and (ProcessCommandLine has \"query\" or ProcessCommandLine has \"state= all\")) | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"tasklist.exe\" or action_process_image_name = \"sc.exe\") | filter action_process_image_command_line contains \"/svc\" or action_process_image_command_line contains \"query\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\tasklist.exe\" CommandLine=\"*/svc*\") OR (Image=\"*\\\\sc.exe\" (CommandLine=\"*query*\" OR CommandLine=\"*state= all*\")) | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5f864a3f-8ce9-45c0-812c-bdf7d8aeacc3",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"net.exe\" and ProcessCommandLine has \"start\" | where ProcessCommandLine has \"service-list.txt\" or InitiatingProcessCommandLine has \"service-list.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"net.exe\" | filter action_process_image_command_line contains \"start\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*start*\" CommandLine=\"*service-list.txt*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f4b26bce-4c2c-46c0-bcc5-fce062d38bef",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"systemctl\", \"service\") | where ProcessCommandLine has \"--type=service\" or ProcessCommandLine has \"-e\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX and action_process_image_name in (\"systemctl\", \"service\") | filter action_process_image_command_line contains \"--type=service\" or action_process_image_command_line contains \"-e\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (CommandLine=\"*systemctl --type=service*\" OR CommandLine=\"*service -e*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "51f17016-d8fa-4360-888a-df4bf92c4a04",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has \"Get-Service\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-Service\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-Service*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9b378962-a75e-4856-b117-2503d6dcebba",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"launchctl\" and ProcessCommandLine has \"list\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC and action_process_image_name = \"launchctl\" | filter action_process_image_command_line contains \"list\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery:results\" OR sourcetype=\"macos:unifiedlog\" CommandLine=\"*launchctl list*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "7cd7eaa3-9ccc-460d-96d2-c6fb13e6d58a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"schtasks.exe\" | where ProcessCommandLine has \"/query\" and ProcessCommandLine has \"/fo LIST\" and ProcessCommandLine has \"/v\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"schtasks.exe\" | filter action_process_image_command_line contains \"/query\" and action_process_image_command_line contains \"/fo LIST\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\schtasks.exe\" CommandLine=\"*/query*\" CommandLine=\"*/fo LIST*\" CommandLine=\"*/v*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "d70d82bd-bb00-4837-b146-b40d025551b2",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SYSTEM\\CurrentControlSet\\Services\" and ActionType in (\"RegistryKeyAccessed\", \"RegistryValueGet\") | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY | filter action_registry_key_name contains \"SYSTEM\\\\CurrentControlSet\\\\Services\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*HKLM:\\\\SYSTEM\\\\CurrentControlSet\\\\Services*\" CommandLine=\"*Get-ChildItem*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "8f2a5d2b-4018-46d4-8f3f-0fea53754690",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"ls\", \"sh\") | where ProcessCommandLine has \"/etc/init.d\" or ProcessCommandLine has \"/etc/rc\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"/etc/init.d\" or action_process_image_command_line contains \"/etc/rc\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (CommandLine=\"*/etc/init.d*\" OR CommandLine=\"*/etc/rc*.d*\") | table _time, host, user, CommandLine"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "ID": "T1553.003",
+  "Title": "Subvert Trust Controls: SIP and Trust Provider Hijacking",
+  "Description": "This technique covers methods adversaries use to hijack Windows Subject Interface Packages and other trust providers so that file signature checks can be manipulated or subverted.",
+  "atomic_tests": [
+    {
+      "title": "SIP (Subject Interface Package) Hijacking via Custom DLL",
+      "auto_generated_guid": "e12f5d8d-574a-4e9d-8a84-c0e8b4a8a675",
+      "description": "Registers a custom DLL via regsvr32 that logs signature checks, mimicking SIP hijacking.",
+      "command": "regsvr32.exe #{dll_payload}\n"
+    }
+  ]
+}

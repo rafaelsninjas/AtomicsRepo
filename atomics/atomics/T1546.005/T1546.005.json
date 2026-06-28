@@ -1,0 +1,37 @@
+{
+  "ID": "T1546.005",
+  "Title": "Event Triggered Execution: Trap",
+  "Description": "Adversaries register shell trap handlers that automatically execute a malicious command when a specified signal (such as EXIT, SIGINT, or DEBUG) is received by the shell.",
+  "atomic_tests": [
+    {
+      "title": "Trap EXIT",
+      "auto_generated_guid": "a74b2e07-5952-4c03-8b56-56274b076b61",
+      "description": "Launches a bash shell that sets a trap on EXIT to execute a script writing to /tmp/art-fish.txt.",
+      "command": "bash -c 'trap \"nohup sh $PathToAtomicsFolder/T1546.005/src/echo-art-fish.sh\" EXIT'\n"
+    },
+    {
+      "title": "Trap EXIT (freebsd)",
+      "auto_generated_guid": "be1a5d70-6865-44aa-ab50-42244c9fd16f",
+      "description": "Launches a bash shell that sets a trap on EXIT to execute a script writing to /tmp/art-fish.txt, on a FreeBSD-style system.",
+      "command": "bash -c 'trap \"nohup sh $PathToAtomicsFolder/T1546.005/src/echo-art-fish.sh\" EXIT'\n"
+    },
+    {
+      "title": "Trap SIGINT",
+      "auto_generated_guid": "a547d1ba-1d7a-4cc5-a9cb-8d65e8809636",
+      "description": "Launches a bash shell that sets a trap on SIGINT to execute a script writing to /tmp/art-fish.txt, then sends itself a SIGINT.",
+      "command": "bash -c 'trap \"nohup sh $PathToAtomicsFolder/T1546.005/src/echo-art-fish.sh\" SIGINT && kill -SIGINT $$'\n"
+    },
+    {
+      "title": "Trap SIGINT (freebsd)",
+      "auto_generated_guid": "ade10242-1eac-43df-8412-be0d4c704ada",
+      "description": "Launches a bash shell that sets a trap on SIGINT to execute a script writing to /tmp/art-fish.txt, then sends itself a SIGINT, on a FreeBSD-style system.",
+      "command": "bash -c 'trap \"nohup sh $PathToAtomicsFolder/T1546.005/src/echo-art-fish.sh\" SIGINT && kill -SIGINT $$'\n"
+    },
+    {
+      "title": "Trap DEBUG - Log All Shell Commands",
+      "auto_generated_guid": "14bd90b1-c3f3-4115-9861-cf0519a59654",
+      "description": "Sets a DEBUG trap that logs every executed shell command to /tmp/art-fish.txt, then runs several commands and displays the captured log.",
+      "command": "trap 'echo \"$BASH_COMMAND\" >> /tmp/art-fish.txt' DEBUG\nwhoami\nid\nhostname\ncat /tmp/art-fish.txt\n"
+    }
+  ]
+}

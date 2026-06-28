@@ -1,0 +1,44 @@
+[
+  {
+    "GUID": "9c096ec4-fd42-419d-a762-d64cc950627e",
+    "Defender": "DeviceProcessEvents | where FileName == \"openssl\" and ProcessCommandLine has_all (\"req\", \"-x509\", \"-new\") or (FileName == \"update-ca-trust\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"openssl\" or action_process_image_name = \"update-ca-trust\") | filter action_process_image_command_line contains \"rootCA\" or action_process_image_command_line contains \"ca-trust\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"syslog\" (\"openssl genrsa\" OR \"openssl req -x509\" OR \"/etc/pki/ca-trust/source/anchors\" OR \"update-ca-trust\") | table _time, host, user, _raw"
+  },
+  {
+    "GUID": "f4568003-1438-44ab-a234-b3252ea7e7a3",
+    "Defender": "DeviceProcessEvents | where FileName == \"openssl\" and ProcessCommandLine has_all (\"req\", \"-x509\", \"-new\") or (FileName == \"certctl\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"openssl\" or action_process_image_name = \"certctl\") | filter action_process_image_command_line contains \"rootCA\" or action_process_image_command_line contains \"rehash\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"syslog\" (\"openssl genrsa\" OR \"openssl req -x509\" OR \"/usr/local/share/certs\" OR \"certctl rehash\") | table _time, host, user, _raw"
+  },
+  {
+    "GUID": "53bcf8a0-1549-4b85-b919-010c56d724ff",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"openssl\", \"update-ca-certificates\") | where ProcessCommandLine has_any (\"rootCA\", \"ca-certificates\", \"req -x509\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"openssl\" or action_process_image_name = \"update-ca-certificates\") | filter action_process_image_command_line contains \"rootCA\" or action_process_image_command_line contains \"ca-certificates\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"syslog\" (\"openssl req -x509\" OR \"/usr/local/share/ca-certificates\" OR \"update-ca-certificates\") | table _time, host, user, _raw"
+  },
+  {
+    "GUID": "cc4a0b8c-426f-40ff-9426-4e10e5bf4c49",
+    "Defender": "DeviceProcessEvents | where FileName == \"security\" and ProcessCommandLine has_all (\"add-trusted-cert\", \"System.keychain\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"security\" | filter action_process_image_command_line contains \"add-trusted-cert\" and action_process_image_command_line contains \"System.keychain\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\" (\"add-trusted-cert\" \"System.keychain\") | table _time, host, user, _raw"
+  },
+  {
+    "GUID": "76f49d86-5eb1-461a-a032-a480f86652f1",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Import-Certificate\", \"Cert:\\\\LocalMachine\") and ProcessCommandLine has \"Move-Item\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Import-Certificate\" and action_process_image_command_line contains \"LocalMachine\\\\Root\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Import-Certificate*\" CommandLine=\"*LocalMachine\\\\Root*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5fdb1a7a-a93c-4fbe-aa29-ddd9ef94ed1f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"certutil.exe\" | where ProcessCommandLine has_all (\"-addstore\", \"my\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"certutil.exe\" | filter action_process_image_command_line contains \"-addstore\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\certutil.exe\" CommandLine=\"*-addstore*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ca20a3f1-42b5-4e21-ad3f-1049199ec2e0",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"RemoteCertTrust.ps1\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName\n| union (DeviceRegistryEvents | where RegistryKey has_any (\"SystemCertificates\\\\CA\\\\Certificates\", \"SystemCertificates\\\\Root\\\\Certificates\"))",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"RemoteCertTrust\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 CommandLine=\"*RemoteCertTrust.ps1*\") OR (EventCode=13 TargetObject=\"*SystemCertificates*Certificates*\") | table _time, host, User, CommandLine, TargetObject"
+  }
+]

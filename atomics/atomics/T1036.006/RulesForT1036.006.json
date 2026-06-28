@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "89a7dd26-e510-4c9f-9b15-f3bae333360f",
+    "Defender": "DeviceFileEvents | where FileName matches regex @\"execute\\.txt $\" or FileName matches regex @\"\\.[a-zA-Z0-9]+ $\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type = ENUM.AGENT_OS_MAC | filter action_file_name contains \"execute.txt \" or action_file_name rmatch \".+\\\\.[A-Za-z0-9]+\\\\s$\" | fields agent_hostname, actor_effective_username, action_file_path, action_file_name",
+    "Splunk": "index=* (sourcetype=\"osquery\" OR sourcetype=\"macos:unified_log\") (file_name=\"execute.txt *\" OR file_name=\"* \") | table _time, host, user, file_name, file_path"
+  },
+  {
+    "GUID": "b95ce2eb-a093-4cd8-938d-5258cef656ea",
+    "Defender": "DeviceFileEvents | where FolderPath has \"testdirwithspaceend\" or FileName matches regex @\"init\\s$\" | project Timestamp, DeviceName, AccountName, FileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type in (ENUM.AGENT_OS_LINUX, ENUM.AGENT_OS_MAC) | filter action_file_path contains \"testdirwithspaceend\" or action_file_name rmatch \"init\\\\s$\" | fields agent_hostname, actor_effective_username, action_file_path, action_file_name",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery\") (file_path=\"*testdirwithspaceend*\" OR file_name=\"init *\") | table _time, host, user, file_path, file_name"
+  }
+]

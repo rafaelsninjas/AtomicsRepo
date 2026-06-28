@@ -1,0 +1,86 @@
+[
+  {
+    "GUID": "34ca1464-de9d-40c6-8c77-690adf36a135",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"chmod\" | where ProcessCommandLine matches regex @\"chmod\\s+\\d{3}\\s\" and ProcessCommandLine has \"T1222.002\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"chmod\" | filter action_process_image_command_line contains \"755\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos:unifiedlog\") CommandLine=\"chmod 755*\" CommandLine=\"*T1222.002*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "fc9d6695-d022-4a80-91b1-381f5c35aff3",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"chmod\" | where ProcessCommandLine has \"a+w\" and ProcessCommandLine has \"T1222.002\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"chmod\" | filter action_process_image_command_line contains \"a+w\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos:unifiedlog\") CommandLine=\"chmod a+w*\" CommandLine=\"*T1222.002*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "ea79f937-4a4d-4348-ace6-9916aec453a4",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"chmod\" | where ProcessCommandLine has \"-R\" and ProcessCommandLine matches regex @\"chmod\\s+-R\\s+\\d{3}\" and ProcessCommandLine has \"T1222.002\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"chmod\" | filter action_process_image_command_line contains \"-R\" and action_process_image_command_line contains \"755\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos:unifiedlog\") CommandLine=\"chmod -R 755*\" CommandLine=\"*T1222.002*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "0451125c-b5f6-488f-993b-5a32b09f7d8f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"chmod\" | where ProcessCommandLine has \"-R\" and ProcessCommandLine has \"a+w\" and ProcessCommandLine has \"T1222.002\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"chmod\" | filter action_process_image_command_line contains \"-R\" and action_process_image_command_line contains \"a+w\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos:unifiedlog\") CommandLine=\"chmod -R a+w*\" CommandLine=\"*T1222.002*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "d169e71b-85f9-44ec-8343-27093ff3dfc0",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"chown\" | where ProcessCommandLine has \"root:root\" and ProcessCommandLine has \"T1222.002.yaml\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"chown\" | filter action_process_image_command_line contains \"root:root\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos:unifiedlog\") CommandLine=\"chown root:root*\" CommandLine=\"*T1222.002.yaml*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "b78598be-ff39-448f-a463-adbf2a5b7848",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"chown\" | where ProcessCommandLine has \"-R\" and ProcessCommandLine has \"root:root\" and ProcessCommandLine has \"T1222.002\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"chown\" | filter action_process_image_command_line contains \"-R\" and action_process_image_command_line contains \"root:root\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos:unifiedlog\") CommandLine=\"chown -R root:root*\" CommandLine=\"*T1222.002*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "967ba79d-f184-4e0e-8d09-6362b3162e99",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"chown\" | where ProcessCommandLine matches regex @\"chown\\s+root\\s\" and ProcessCommandLine has \"T1222.002.yaml\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"chown\" | filter action_process_image_command_line contains \"root\" and not action_process_image_command_line contains \"root:\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos:unifiedlog\") CommandLine=\"chown root *\" CommandLine=\"*T1222.002.yaml*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "3b015515-b3d8-44e9-b8cd-6fa84faf30b2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"chown\" | where ProcessCommandLine has \"-R\" and ProcessCommandLine matches regex @\"chown\\s+-R\\s+root\\s\" and ProcessCommandLine has \"T1222.002\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"chown\" | filter action_process_image_command_line contains \"-R\" and action_process_image_command_line contains \"root\" and not action_process_image_command_line contains \"root:\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos:unifiedlog\") CommandLine=\"chown -R root *\" CommandLine=\"*T1222.002*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "e7469fe2-ad41-4382-8965-99b94dd3c13f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"chattr\" | where ProcessCommandLine has \"-i\" and ProcessCommandLine has \"/var/spool/cron/root\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"chattr\" | filter action_process_image_command_line contains \"-i\" and action_process_image_command_line contains \"/var/spool/cron/root\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\") CommandLine=\"chattr -i*\" CommandLine=\"*/var/spool/cron/root*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "60eee3ea-2ebd-453b-a666-c52ce08d2709",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"chflags\" | where ProcessCommandLine has_any (\"simmutable\", \"nosimmutable\") and ProcessCommandLine has \"T1222.002.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"chflags\" | filter action_process_image_command_line contains \"simmutable\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\") CommandLine=\"chflags*simmutable*\" CommandLine=\"*T1222.002.txt*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "973631cf-6680-4ffa-a053-045e1b6b67ab",
+    "Defender": "DeviceProcessEvents | where FileName has \"T1222002\" and FolderPath has \"/tmp/\" | where ProcessCommandLine has \"/tmp/\" and ProcessCommandLine has \"T1222002\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"T1222002\" | filter action_process_image_command_line contains \"/tmp/\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_process_image_path",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos:unifiedlog\") (process_name=\"T1222002\" OR CommandLine=\"*/tmp/T1222002*\") | table _time, host, user, process_name, CommandLine"
+  },
+  {
+    "GUID": "da40b5fe-3098-4b3b-a410-ff177e49ee2e",
+    "Defender": "DeviceProcessEvents | where FileName has \"T1222002\" and FolderPath has \"/tmp/\" | where ProcessCommandLine has \"/tmp/\" and ProcessCommandLine has \"T1222002\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"T1222002\" | filter action_process_image_command_line contains \"/tmp/\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_process_image_path",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\") (process_name=\"T1222002\" OR CommandLine=\"*/tmp/T1222002*\") | table _time, host, user, process_name, CommandLine"
+  },
+  {
+    "GUID": "18592ba1-5f88-4e3c-abc8-ab1c6042e389",
+    "Defender": "DeviceProcessEvents | where FileName has \"T1222002own\" or (InitiatingProcessCommandLine has \"sudo\" and InitiatingProcessCommandLine has \"T1222002own\") | where ProcessCommandLine has \"chown.c\" or ProcessCommandLine has \"T1222002own\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"T1222002own\" or action_process_image_command_line contains \"chown.c\") | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_process_image_path",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos:unifiedlog\") (process_name=\"T1222002own\" OR CommandLine=\"*T1222002own*\" OR CommandLine=\"*chown.c*\") | table _time, host, user, process_name, CommandLine"
+  },
+  {
+    "GUID": "eb577a19-b730-4918-9b03-c5edcf51dc4e",
+    "Defender": "DeviceProcessEvents | where FileName has \"T1222002own\" | where ProcessCommandLine has \"chown.c\" or ProcessCommandLine has \"T1222002own\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"T1222002own\" or action_process_image_command_line contains \"chown.c\") | fields agent_hostname, actor_effective_username, action_process_image_command_line, action_process_image_path",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\") (process_name=\"T1222002own\" OR CommandLine=\"*T1222002own*\" OR CommandLine=\"*chown.c*\") | table _time, host, user, process_name, CommandLine"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "c7921449-8b62-4c4d-8a83-d9281ac0190b",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Get-Content\", \"Set-Content\", \"-Encoding\", \"byte\") | where ProcessCommandLine matches regex @\"(?i)Get-Content[^|]*(\\.jpg|\\.jpeg|\\.png|\\.bmp|\\.gif)[^|]*(\\.tar|\\.tarz|\\.tgz)\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-Content\" and action_process_image_command_line contains \"Set-Content\" and lowercase(action_process_image_command_line) contains \"-encoding byte\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-Content*\" CommandLine=\"*Set-Content*\" CommandLine=\"*-Encoding*byte*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "04bb8e3d-1670-46ab-a3f1-5cee64da29b6",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Extract-Invoke-PSImage\" or (ProcessCommandLine has \"FromBase64String\" and ProcessCommandLine has_any (\"result.ps1\", \"decoded.ps1\", \"textExtraction.ps1\")) | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Extract-Invoke-PSImage\" or (action_process_image_command_line contains \"FromBase64String\" and (action_process_image_command_line contains \"decoded.ps1\" or action_process_image_command_line contains \"textExtraction.ps1\")) | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") (CommandLine=\"*Extract-Invoke-PSImage*\" OR (CommandLine=\"*FromBase64String*\" AND (CommandLine=\"*decoded.ps1*\" OR CommandLine=\"*textExtraction.ps1*\"))) | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "4ff61684-ad91-405c-9fbc-048354ff1d07",
+    "Defender": "DeviceProcessEvents | where InitiatingProcessFileName in~ (\"sh\", \"bash\", \"dash\") or FileName in~ (\"xxd\", \"base64\", \"strings\") | where ProcessCommandLine has_all (\"base64\", \"xxd\") and ProcessCommandLine has_any (\"xxd -r -p\", \"strings\") and ProcessCommandLine has \"base64 -d\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"xxd\" and action_process_image_command_line contains \"base64\" and (action_process_image_command_line contains \"strings\" or action_process_image_command_line contains \"xxd -r -p\") and action_process_image_command_line contains \"base64 -d\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") CommandLine=\"*xxd*\" CommandLine=\"*base64*\" (CommandLine=\"*xxd -r -p*\" OR CommandLine=\"*strings*\") CommandLine=\"*base64 -d*\" | table _time, host, user, CommandLine"
+  }
+]

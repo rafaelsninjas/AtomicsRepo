@@ -1,0 +1,68 @@
+[
+  {
+    "GUID": "dc6fe391-69e6-4506-bd06-ea5eeb4082f8",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"certutil.exe\" | where ProcessCommandLine has_any (\"-encode\", \"-decode\") and ProcessCommandLine has \"T1140_calc\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"certutil.exe\" | filter action_process_image_command_line contains \"T1140_calc\" and (action_process_image_command_line contains \"-encode\" or action_process_image_command_line contains \"-decode\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\certutil.exe\" (CommandLine=\"*-encode*\" OR CommandLine=\"*-decode*\") CommandLine=\"*T1140_calc*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "71abc534-3c05-4d0c-80f7-cbe93cb2aa94",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"tcm.tmp\" and ProcessCommandLine has_any (\"-encode\", \"-decode\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FolderPath has \"\\\\Temp\\\\tcm.tmp\" | project Timestamp, DeviceName, FolderPath, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"tcm.tmp\" and (action_process_image_command_line contains \"-encode\" or action_process_image_command_line contains \"-decode\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (CommandLine=\"*tcm.tmp*\" AND (CommandLine=\"*-encode*\" OR CommandLine=\"*-decode*\") OR (EventCode=11 TargetFilename=\"*\\\\Temp\\\\tcm.tmp\")) | table _time, host, User, Image, CommandLine, TargetFilename"
+  },
+  {
+    "GUID": "356dc0e8-684f-4428-bb94-9313998ad608",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"python3\" | where ProcessCommandLine has \"base64\" and ProcessCommandLine has_any (\"b64encode\", \"b64decode\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"python3\" | filter action_process_image_command_line contains \"base64\" and (action_process_image_command_line contains \"b64encode\" or action_process_image_command_line contains \"b64decode\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osx_secure\" OR sourcetype=\"Unix:Sysmon\") process_name=python3 process=\"*base64*\" (process=\"*b64encode*\" OR process=\"*b64decode*\") | table _time, host, user, process"
+  },
+  {
+    "GUID": "6604d964-b9f6-4d4b-8ce8-499829a14d0a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"perl\" | where ProcessCommandLine has \"MIME::Base64\" and ProcessCommandLine has_any (\"encode_base64\", \"decode_base64\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"perl\" | filter action_process_image_command_line contains \"MIME::Base64\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osx_secure\" OR sourcetype=\"Unix:Sysmon\") process_name=perl process=\"*MIME::Base64*\" (process=\"*encode_base64*\" OR process=\"*decode_base64*\") | table _time, host, user, process"
+  },
+  {
+    "GUID": "b4f6a567-a27a-41e5-b8ef-ac4b4008bb7e",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"base64\" | where ProcessCommandLine has \"-d\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"base64\" | filter action_process_image_command_line contains \"-d\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osx_secure\" OR sourcetype=\"Unix:Sysmon\") process_name=base64 process=\"*-d*\" | table _time, host, user, process"
+  },
+  {
+    "GUID": "b6097712-c42e-4174-b8f2-4b1e1a5bbb3d",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"b64encode\", \"b64decode\") | where ProcessCommandLine has \"-r\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"b64encode\", \"b64decode\") | filter action_process_image_command_line contains \"-r\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" (process_name=b64encode OR process_name=b64decode) process=\"*-r*\" | table _time, host, user, process"
+  },
+  {
+    "GUID": "18ee2002-66e8-4518-87c5-c0ec9c8299ac",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"b64decode\" or ProcessCommandLine has \"b64decode -r\" | where ProcessCommandLine has \"| sh\" or ProcessCommandLine has \"b64decode -r | sh\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"b64decode -r\" and action_process_image_command_line contains \"| sh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" process=\"*b64decode -r*\" process=\"*| sh*\" | table _time, host, user, process"
+  },
+  {
+    "GUID": "005943f9-8dd5-4349-8b46-0313c0a9f973",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"xxd\" | where ProcessCommandLine has_any (\"-ps -c\", \"-r -p\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"xxd\" | filter action_process_image_command_line contains \"-r -p\" or action_process_image_command_line contains \"-ps -c\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osx_secure\") process_name=xxd (process=\"*-r -p*\" OR process=\"*-ps -c*\") | table _time, host, user, process"
+  },
+  {
+    "GUID": "3a15c372-67c1-4430-ac8e-ec06d641ce4d",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"base64 -d\" and ProcessCommandLine has \"| bash\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"base64 -d\" and action_process_image_command_line contains \"| bash\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osx_secure\") process=\"*base64 -d*\" process=\"*| bash*\" | table _time, host, user, process"
+  },
+  {
+    "GUID": "c3b65cd5-ee51-4e98-b6a3-6cbdec138efc",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"python3\", \"bash\") | where ProcessCommandLine has_all (\"xor_decrypt\", \"base64.b64decode\", \"subprocess.call\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"xor_decrypt\" and action_process_image_command_line contains \"subprocess.call\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osx_secure\") process=\"*xor_decrypt*\" process=\"*subprocess.call*\" | table _time, host, user, process"
+  },
+  {
+    "GUID": "9f8b1c54-cb76-4d5e-bb1f-2f5c0e8f5a11",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"makecab.exe\", \"expand.exe\") | where ProcessCommandLine has \"art-expand\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"makecab.exe\", \"expand.exe\") | filter action_process_image_command_line contains \"art-expand\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\makecab.exe\" OR Image=\"*\\\\expand.exe\") CommandLine=\"*art-expand*\" | table _time, host, User, Image, CommandLine"
+  }
+]

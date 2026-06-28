@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "3b0df731-030c-4768-b492-2a3216d90e53",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"telnet_client.exe\" | where ProcessCommandLine has \"telnet_client.exe\" and ProcessCommandLine has \"--port\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceNetworkEvents | where InitiatingProcessFileName =~ \"telnet_client.exe\" or RemotePort == 23 | project Timestamp, DeviceName, InitiatingProcessFileName, RemoteIP, RemotePort)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"telnet_client.exe\" and action_process_image_command_line contains \"--port\" | fields agent_hostname, actor_effective_username, action_process_image_command_line | union [dataset = xdr_data | filter event_type = ENUM.NETWORK and (actor_process_image_name = \"telnet_client.exe\" or action_remote_port = 23) | fields agent_hostname, action_remote_ip, action_remote_port, actor_process_image_name]",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\telnet_client.exe\" CommandLine=\"*--port*\") OR (EventCode=3 (Image=\"*\\\\telnet_client.exe\" OR DestinationPort=23)) | table _time, host, Image, CommandLine, DestinationIp, DestinationPort"
+  }
+]

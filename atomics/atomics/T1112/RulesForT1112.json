@@ -1,0 +1,542 @@
+[
+  {
+    "GUID": "1324796b-d0f6-455a-b4ae-21ffee6aa6b9",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\Advanced\" and RegistryValueName =~ \"HideFileExt\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\Advanced\" and registry_value_name = \"HideFileExt\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\Advanced\\\\HideFileExt*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "282f929a-6bc5-42b8-bd93-960c3ba35afe",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\" and RegistryValueName =~ \"SecurityHealth\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\" and registry_value_name = \"SecurityHealth\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\SecurityHealth*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "c0413fb5-33e2-40b7-9b6f-60b29f4a7a18",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"SYSTEM\\\\CurrentControlSet\\\\Control\\\\SecurityProviders\\\\WDigest\" and RegistryValueName =~ \"UseLogonCredential\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"SYSTEM\\\\CurrentControlSet\\\\Control\\\\SecurityProviders\\\\WDigest\" and registry_value_name = \"UseLogonCredential\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\SYSTEM\\\\CurrentControlSet\\\\Control\\\\SecurityProviders\\\\WDigest\\\\UseLogonCredential*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "68254a85-aa42-4312-a695-38b7276307f8",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"SYSTEM\\\\CurrentControlSet\\\\Control\\\\SecurityProviders\\\\WDigest\" and RegistryValueName =~ \"UseLogonCredential\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"SYSTEM\\\\CurrentControlSet\\\\Control\\\\SecurityProviders\\\\WDigest\" and registry_value_name = \"UseLogonCredential\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\SYSTEM\\\\CurrentControlSet\\\\Control\\\\SecurityProviders\\\\WDigest\\\\UseLogonCredential*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "cf447677-5a4e-4937-a82c-e47d254afd57",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Internet Settings\\\\ZoneMap\\\\Domains\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Internet Settings\\\\ZoneMap\\\\Domains\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=14) TargetObject=\"*\\\\Internet Settings\\\\ZoneMap\\\\Domains*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "15f44ea9-4571-4837-be9e-802431a7bfae",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Internet Settings\" and RegistryValueName =~ \"T1112\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Internet Settings\" and registry_value_name = \"T1112\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Internet Settings\\\\T1112*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "f3a6cceb-06c9-48e5-8df8-8867a6814245",
+    "Defender": "DeviceProcessEvents | where ProcessCommandLine has \"Set-ExecutionPolicy\" and ProcessCommandLine has \"Bypass\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_command_line contains \"Set-ExecutionPolicy\" and action_process_image_command_line contains \"Bypass\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 CommandLine=\"*Set-ExecutionPolicy*\" CommandLine=\"*Bypass*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "4f4e2f9f-6209-4fcf-9b15-3b7455706f5b",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName in~ (\"LocalAccountTokenFilterPolicy\", \"EnableLinkedConnections\", \"LongPathsEnabled\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name in (\"LocalAccountTokenFilterPolicy\", \"EnableLinkedConnections\", \"LongPathsEnabled\")",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) (TargetObject=\"*LocalAccountTokenFilterPolicy*\" OR TargetObject=\"*EnableLinkedConnections*\" OR TargetObject=\"*LongPathsEnabled*\") | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "0b79c06f-c788-44a2-8630-d69051f1123d",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName in~ (\"LocalAccountTokenFilterPolicy\", \"EnableLinkedConnections\", \"LongPathsEnabled\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name in (\"LocalAccountTokenFilterPolicy\", \"EnableLinkedConnections\", \"LongPathsEnabled\")",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) (TargetObject=\"*LocalAccountTokenFilterPolicy*\" OR TargetObject=\"*EnableLinkedConnections*\" OR TargetObject=\"*LongPathsEnabled*\") | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "ac34b0f7-0f85-4ac0-b93e-3ced2bc69bb8",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"DisableRegistryTools\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"DisableRegistryTools\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*DisableRegistryTools*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "d2561a6d-72bd-408c-b150-13efe1801c2a",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"DisableCMD\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"DisableCMD\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*DisableCMD*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "af254e70-dd0e-4de6-9afe-a994d9ea8b62",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"DisableTaskmgr\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"DisableTaskmgr\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*DisableTaskmgr*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "c0d6d67f-1f63-42cc-95c0-5fd6b20082ad",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"DisableNotificationCenter\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"DisableNotificationCenter\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*DisableNotificationCenter*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "6e0d1131-2d7e-4905-8ca5-d6172f05d03d",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"shutdownwithoutlogon\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"shutdownwithoutlogon\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*shutdownwithoutlogon*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "e246578a-c24d-46a7-9237-0213ff86fb0c",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName in~ (\"NoLogOff\", \"StartMenuLogOff\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name in (\"NoLogOff\", \"StartMenuLogOff\")",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) (TargetObject=\"*NoLogOff*\" OR TargetObject=\"*StartMenuLogOff*\") | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "d4a6da40-618f-454d-9a9e-26af552aaeb0",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"DisableChangePassword\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"DisableChangePassword\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*DisableChangePassword*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "3dacb0d2-46ee-4c27-ac1b-f9886bf91a56",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"DisableLockWorkstation\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"DisableLockWorkstation\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*DisableLockWorkstation*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "93386d41-525c-4a1b-8235-134a628dee17",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"NoDesktop\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"NoDesktop\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*NoDesktop*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "d49ff3cc-8168-4123-b5b3-f057d9abbd55",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"NoRun\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"NoRun\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*NoRun*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "ffbb407e-7f1d-4c95-b22e-548169db1fbd",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"NoFind\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"NoFind\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*NoFind*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "a450e469-ba54-4de1-9deb-9023a6111690",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"NoControlPanel\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"NoControlPanel\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*NoControlPanel*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "5e27bdb4-7fd9-455d-a2b5-4b4b22c9dea4",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"NoFileMenu\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"NoFileMenu\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*NoFileMenu*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "12f50e15-dbc6-478b-a801-a746e8ba1723",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"NoClose\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"NoClose\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*NoClose*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "d29b7faf-7355-4036-9ed3-719bd17951ed",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"NoSetTaskbar\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"NoSetTaskbar\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*NoSetTaskbar*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "4d72d4b1-fa7b-4374-b423-0fe326da49d2",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"NoTrayContextMenu\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"NoTrayContextMenu\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*NoTrayContextMenu*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "20fc9daa-bd48-4325-9aff-81b967a84b1d",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"NoPropertiesMyDocuments\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"NoPropertiesMyDocuments\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*NoPropertiesMyDocuments*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "8023db1e-ad06-4966-934b-b6a0ae52689e",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"HideClock\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"HideClock\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*HideClock*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "a4637291-40b1-4a96-8c82-b28f1d73e54e",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"HideSCAHealth\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"HideSCAHealth\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*HideSCAHealth*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "3e757ce7-eca0-411a-9583-1c33b8508d52",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"HideSCANetwork\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"HideSCANetwork\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*HideSCANetwork*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "8d85a5d8-702f-436f-bc78-fcd9119496fc",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"HideSCAPower\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"HideSCAPower\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*HideSCAPower*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "7f037590-b4c6-4f13-b3cc-e424c5ab8ade",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"HideSCAVolume\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"HideSCAVolume\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*HideSCAVolume*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "795d3248-0394-4d4d-8e86-4e8df2a2693f",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName in~ (\"ShowInfoTip\", \"ShowCompColor\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name in (\"ShowInfoTip\", \"ShowCompColor\")",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) (TargetObject=\"*ShowInfoTip*\" OR TargetObject=\"*ShowCompColor*\") | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "95b25212-91a7-42ff-9613-124aca6845a8",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"PowerShell\" and RegistryValueName in~ (\"EnableModuleLogging\", \"EnableScriptBlockLogging\", \"EnableTranscripting\", \"EnableScripts\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"PowerShell\" and registry_value_name in (\"EnableModuleLogging\", \"EnableScriptBlockLogging\", \"EnableTranscripting\", \"EnableScripts\")",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13 OR EventCode=14) TargetObject=\"*\\\\PowerShell\\\\*\" (RegistryValueName=\"EnableModuleLogging\" OR RegistryValueName=\"EnableScriptBlockLogging\" OR RegistryValueName=\"EnableTranscripting\" OR RegistryValueName=\"EnableScripts\") | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "1dd59fb3-1cb3-4828-805d-cf80b4c3bbb5",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Control\\\\SafeBoot\\\\Minimal\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Control\\\\SafeBoot\\\\Minimal\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=12 TargetObject=\"*\\\\Control\\\\SafeBoot\\\\Minimal\\\\*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "c173c948-65e5-499c-afbe-433722ed5bd4",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Control\\\\SafeBoot\\\\Network\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Control\\\\SafeBoot\\\\Network\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=12 TargetObject=\"*\\\\Control\\\\SafeBoot\\\\Network\\\\*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "003f466a-6010-4b15-803a-cbb478a314d7",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"ToastEnabled\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"ToastEnabled\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*ToastEnabled*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "45914594-8df6-4ea9-b3cc-7eb9321a807e",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"UseActionCenterExperience\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"UseActionCenterExperience\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*UseActionCenterExperience*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "c30dada3-7777-4590-b970-dc890b8cf113",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"Notification_Suppress\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"Notification_Suppress\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*Notification_Suppress*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "86677d0e-0b5e-4a2b-b302-454175f9aa9e",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"fAllowToGetHelp\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"fAllowToGetHelp\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*fAllowToGetHelp*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "65704cd4-6e36-4b90-b6c1-dc29a82c8e56",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"NetWire\" or RegistryKey has \"SOFTWARE\\\\NetWire\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and (registry_value_name = \"NetWire\" or registry_key_name contains \"SOFTWARE\\\\NetWire\")",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) (TargetObject=\"*\\\\Run\\\\NetWire*\" OR TargetObject=\"*\\\\SOFTWARE\\\\NetWire*\") | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "c375558d-7c25-45e9-bd64-7b23a97c1db0",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Software\\\\AppDataLow\\\\Software\\\\Microsoft\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Software\\\\AppDataLow\\\\Software\\\\Microsoft\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=12 TargetObject=\"*\\\\Software\\\\AppDataLow\\\\Software\\\\Microsoft\\\\*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "3448824b-3c35-4a9e-a8f5-f887f68bea21",
+    "Defender": "DeviceRegistryEvents | where ActionType == \"RegistryKeyDeleted\" and RegistryKey has \"Terminal Server Client\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_deleted = true and registry_key_name contains \"Terminal Server Client\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=14 TargetObject=\"*\\\\Terminal Server Client*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "d2c9e41e-cd86-473d-980d-b6403562e3e1",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"DisableEnhancedNotifications\" and RegistryKey has \"Windows Defender\\\\Reporting\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"DisableEnhancedNotifications\" and registry_key_name contains \"Windows Defender\\\\Reporting\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Windows Defender\\\\Reporting\\\\DisableEnhancedNotifications*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "71db768a-5a9c-4047-b5e7-59e01f188e84",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Policies\\\\Explorer\\\\DisallowRun\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Policies\\\\Explorer\\\\DisallowRun\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Policies\\\\Explorer\\\\DisallowRun*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "fe7974e5-5813-477b-a7bd-311d4f535e83",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"control\\\\lsa\" and RegistryValueName =~ \"DisableRestrictedAdmin\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"control\\\\lsa\" and registry_value_name = \"DisableRestrictedAdmin\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\control\\\\lsa\\\\DisableRestrictedAdmin*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "39f1f378-ba8a-42b3-96dc-2a6540cfc1e3",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Winlogon\" and RegistryValueName =~ \"AllowMultipleTSSessions\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Winlogon\" and registry_value_name = \"AllowMultipleTSSessions\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Winlogon\\\\AllowMultipleTSSessions*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "35727d9e-7a7f-4d0c-a259-dc3906d6e8b9",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Terminal Server\" and RegistryValueName =~ \"fSingleSessionPerUser\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Terminal Server\" and registry_value_name = \"fSingleSessionPerUser\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Terminal Server\\\\fSingleSessionPerUser*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "6174be7f-5153-4afd-92c5-e0c3b7cdb5ae",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Event Viewer\" and RegistryValueName =~ \"MicrosoftRedirectionURL\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Event Viewer\" and registry_value_name = \"MicrosoftRedirectionURL\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Event Viewer\\\\MicrosoftRedirectionURL*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "81483501-b8a5-4225-8b32-52128e2f69db",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Event Viewer\" and RegistryValueName =~ \"MicrosoftRedirectionProgram\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Event Viewer\" and registry_value_name = \"MicrosoftRedirectionProgram\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Event Viewer\\\\MicrosoftRedirectionProgram*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "e3ad8e83-3089-49ff-817f-e52f8c948090",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Winstations\\\\RDP-Tcp\" and RegistryValueName =~ \"SecurityLayer\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Winstations\\\\RDP-Tcp\" and registry_value_name = \"SecurityLayer\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Winstations\\\\RDP-Tcp\\\\SecurityLayer*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "12e03af7-79f9-4f95-af48-d3f12f28a260",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Windows Defender Security Center\\\\Notifications\" and RegistryValueName =~ \"DisableNotifications\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Windows Defender Security Center\\\\Notifications\" and registry_value_name = \"DisableNotifications\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Windows Defender Security Center\\\\Notifications\\\\DisableNotifications*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "01b20ca8-c7a3-4d86-af59-059f15ed5474",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"WindowsUpdate\\\\AU\" and RegistryValueName =~ \"NoAutoUpdate\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"WindowsUpdate\\\\AU\" and registry_value_name = \"NoAutoUpdate\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\WindowsUpdate\\\\AU\\\\NoAutoUpdate*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "396f997b-c5f8-4a96-bb2c-3c8795cf459d",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"WindowsUpdate\\\\AU\" and RegistryValueName =~ \"NoAutoRebootWithLoggedOnUsers\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"WindowsUpdate\\\\AU\" and registry_value_name = \"NoAutoRebootWithLoggedOnUsers\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\WindowsUpdate\\\\AU\\\\NoAutoRebootWithLoggedOnUsers*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "335a6b15-b8d2-4a3f-a973-ad69aa2620d7",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"WindowsUpdate\\\\AU\" and RegistryValueName =~ \"AUOptions\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"WindowsUpdate\\\\AU\" and registry_value_name = \"AUOptions\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\WindowsUpdate\\\\AU\\\\AUOptions*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "d1de3767-99c2-4c6c-8c5a-4ba4586474c8",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Policies\\\\Microsoft\\\\Windows\\\\WindowsUpdate\" and RegistryValueName =~ \"DoNotConnectToWindowsUpdateInternetLocations\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Policies\\\\Microsoft\\\\Windows\\\\WindowsUpdate\" and registry_value_name = \"DoNotConnectToWindowsUpdateInternetLocations\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Windows\\\\WindowsUpdate\\\\DoNotConnectToWindowsUpdateInternetLocations*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "3b625eaa-c10d-4635-af96-3eae7d2a2f3c",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Windows Defender\\\\Features\" and RegistryValueName =~ \"TamperProtection\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Windows Defender\\\\Features\" and registry_value_name = \"TamperProtection\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Windows Defender\\\\Features\\\\TamperProtection*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "8318ad20-0488-4a64-98f4-72525a012f6b",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \".wav\\\\OpenWithProgIds\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \".wav\\\\OpenWithProgIds\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=12 TargetObject=\"*\\\\Classes\\\\.wav\\\\OpenWithProgIds\\\\*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "37950714-e923-4f92-8c7c-51e4b6fffbf6",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Internet Settings\" and RegistryValueName in~ (\"MaxConnectionsPerServer\", \"MaxConnectionsPer1_0Server\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Internet Settings\" and registry_value_name in (\"MaxConnectionsPerServer\", \"MaxConnectionsPer1_0Server\")",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Internet Settings\\\\*\" (RegistryValueName=\"MaxConnectionsPerServer\" OR RegistryValueName=\"MaxConnectionsPer1_0Server\") | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "c88ef166-50fa-40d5-a80c-e2b87d4180f7",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"ZoneMap\\\\ProtocolDefaults\" and RegistryValueName in~ (\"http\", \"https\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"ZoneMap\\\\ProtocolDefaults\" and registry_value_name in (\"http\", \"https\")",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\ZoneMap\\\\ProtocolDefaults\\\\*\" (RegistryValueName=\"http\" OR RegistryValueName=\"https\") | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "b1a4d687-ba52-4057-81ab-757c3dc0d3b5",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"ZoneMap\\\\ProtocolDefaults\" and RegistryValueName in~ (\"http\", \"https\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"ZoneMap\\\\ProtocolDefaults\" and registry_value_name in (\"http\", \"https\")",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\ZoneMap\\\\ProtocolDefaults\\\\*\" (RegistryValueName=\"http\" OR RegistryValueName=\"https\") | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "c26fb85a-fa50-4fab-a64a-c51f5dc538d5",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"SecondaryAuthenticationFactor\" and RegistryValueName =~ \"AllowSecondaryAuthenticationDevice\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"SecondaryAuthenticationFactor\" and registry_value_name = \"AllowSecondaryAuthenticationDevice\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\SecondaryAuthenticationFactor\\\\AllowSecondaryAuthenticationDevice*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "ffeddced-bb9f-49c6-97f0-3d07a509bf94",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Policies\\\\Microsoft\\\\FIDO\" and RegistryValueName =~ \"AllowExternalDeviceSignon\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Policies\\\\Microsoft\\\\FIDO\" and registry_value_name = \"AllowExternalDeviceSignon\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Policies\\\\Microsoft\\\\FIDO\\\\AllowExternalDeviceSignon*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "ca8ba39c-3c5a-459f-8e15-280aec65a910",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"CredSSP\\\\Parameters\" and RegistryValueName =~ \"AllowEncryptionOracle\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"CredSSP\\\\Parameters\" and registry_value_name = \"AllowEncryptionOracle\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\CredSSP\\\\Parameters\\\\AllowEncryptionOracle*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "61d35188-f113-4334-8245-8c6556d43909",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Terminal Services\" and RegistryValueName =~ \"DisableRemoteDesktopAntiAlias\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Terminal Services\" and registry_value_name = \"DisableRemoteDesktopAntiAlias\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Terminal Services\\\\DisableRemoteDesktopAntiAlias*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "4b81bcfa-fb0a-45e9-90c2-e3efe5160140",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Terminal Services\" and RegistryValueName =~ \"DisableSecuritySettings\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Terminal Services\" and registry_value_name = \"DisableSecuritySettings\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Terminal Services\\\\DisableSecuritySettings*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "09147b61-40f6-4b2a-b6fb-9e73a3437c96",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Windows Error Reporting\" and RegistryValueName =~ \"DontShowUI\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Windows Error Reporting\" and registry_value_name = \"DontShowUI\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Windows Error Reporting\\\\DontShowUI*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "eb0ba433-63e5-4a8c-a9f0-27c4192e1336",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Internet Settings\" and RegistryValueName =~ \"ProxyEnable\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Internet Settings\" and registry_value_name = \"ProxyEnable\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Internet Settings\\\\ProxyEnable*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "d88a3d3b-d016-4939-a745-03638aafd21b",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Internet Settings\" and RegistryValueName =~ \"ProxyServer\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Internet Settings\" and registry_value_name = \"ProxyServer\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Internet Settings\\\\ProxyServer*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "7e7b62e9-5f83-477d-8935-48600f38a3c6",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Terminal Server Client\" and RegistryValueName =~ \"AuthenticationLevelOverride\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Terminal Server Client\" and registry_value_name = \"AuthenticationLevelOverride\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Terminal Server Client\\\\AuthenticationLevelOverride*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "16bdbe52-371c-4ccf-b708-79fba61f1db4",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Terminal Server\" and RegistryValueName =~ \"fDenyTSConnections\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Terminal Server\" and registry_value_name = \"fDenyTSConnections\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Terminal Server\\\\fDenyTSConnections*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "7979dd41-2045-48b2-a54e-b1bc2415c9da",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Memory Management\\\\PrefetchParameters\" and RegistryValueName =~ \"EnablePrefetcher\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Memory Management\\\\PrefetchParameters\" and registry_value_name = \"EnablePrefetcher\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Memory Management\\\\PrefetchParameters\\\\EnablePrefetcher*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "ac494fe5-81a4-4897-af42-e774cf005ecb",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Terminal Services\" and RegistryValueName =~ \"shadow\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Terminal Services\" and registry_value_name = \"shadow\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Terminal Services\\\\shadow*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "ecbd533e-b45d-4239-aeff-b857c6f6d68b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" and ProcessCommandLine has \"apphelp.dll\" and ProcessCommandLine has \"ShimFlushCache\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" | filter action_process_image_command_line contains \"apphelp.dll\" and action_process_image_command_line contains \"ShimFlushCache\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*apphelp.dll*\" CommandLine=\"*ShimFlushCache*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5f8e36de-37ca-455e-b054-a2584f043c06",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Terminal Server\" and RegistryValueName =~ \"fDenyTSConnections\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Terminal Server\" and registry_value_name = \"fDenyTSConnections\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Terminal Server\\\\fDenyTSConnections*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "4c4bf587-fe7f-448f-ba8d-1ecec9db88be",
+    "Defender": "DeviceRegistryEvents | where RegistryValueName =~ \"scforceoption\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_value_name = \"scforceoption\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*scforceoption*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "26fc7375-a551-4336-90d7-3f2817564304",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Policies\\\\Microsoft\\\\FVE\" and RegistryValueName =~ \"UseAdvancedStartup\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Policies\\\\Microsoft\\\\FVE\" and registry_value_name = \"UseAdvancedStartup\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Policies\\\\Microsoft\\\\FVE\\\\UseAdvancedStartup*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "bacb3e73-8161-43a9-8204-a69fe0e4b482",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Policies\\\\Microsoft\\\\FVE\" and RegistryValueName =~ \"EnableBDEWithNoTPM\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Policies\\\\Microsoft\\\\FVE\" and registry_value_name = \"EnableBDEWithNoTPM\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Policies\\\\Microsoft\\\\FVE\\\\EnableBDEWithNoTPM*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "7c8c7bd8-0a5c-4514-a6a3-0814c5a98cf0",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Policies\\\\Microsoft\\\\FVE\" and RegistryValueName =~ \"UseTPM\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Policies\\\\Microsoft\\\\FVE\" and registry_value_name = \"UseTPM\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Policies\\\\Microsoft\\\\FVE\\\\UseTPM*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "10b33fb0-c58b-44cd-8599-b6da5ad6384c",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Policies\\\\Microsoft\\\\FVE\" and RegistryValueName =~ \"UseTPMPIN\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Policies\\\\Microsoft\\\\FVE\" and registry_value_name = \"UseTPMPIN\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Policies\\\\Microsoft\\\\FVE\\\\UseTPMPIN*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "c8480c83-a932-446e-a919-06a1fd1e512a",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Policies\\\\Microsoft\\\\FVE\" and RegistryValueName =~ \"UseTPMKey\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Policies\\\\Microsoft\\\\FVE\" and registry_value_name = \"UseTPMKey\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Policies\\\\Microsoft\\\\FVE\\\\UseTPMKey*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "02d8b9f7-1a51-4011-8901-2d55cca667f9",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Policies\\\\Microsoft\\\\FVE\" and RegistryValueName =~ \"UseTPMKeyPIN\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Policies\\\\Microsoft\\\\FVE\" and registry_value_name = \"UseTPMKeyPIN\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Policies\\\\Microsoft\\\\FVE\\\\UseTPMKeyPIN*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "e672a340-a933-447c-954c-d68db38a09b1",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Policies\\\\Microsoft\\\\FVE\" and RegistryValueName =~ \"EnableNonTPM\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Policies\\\\Microsoft\\\\FVE\" and registry_value_name = \"EnableNonTPM\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Policies\\\\Microsoft\\\\FVE\\\\EnableNonTPM*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "b5169fd5-85c8-4b2c-a9b6-64cc0b9febef",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Policies\\\\Microsoft\\\\FVE\" and RegistryValueName =~ \"UsePartialEncryptionKey\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Policies\\\\Microsoft\\\\FVE\" and registry_value_name = \"UsePartialEncryptionKey\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Policies\\\\Microsoft\\\\FVE\\\\UsePartialEncryptionKey*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "3ac0b30f-532f-43c6-8f01-fb657aaed7e4",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Policies\\\\Microsoft\\\\FVE\" and RegistryValueName =~ \"UsePIN\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Policies\\\\Microsoft\\\\FVE\" and registry_value_name = \"UsePIN\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Policies\\\\Microsoft\\\\FVE\\\\UsePIN*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "4469192c-2d2d-4a3a-9758-1f31d937a92b",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"TelemetryController\" and RegistryValueName =~ \"Command\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"TelemetryController\" and registry_value_name = \"Command\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\TelemetryController\\\\*\\\\Command*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "c691cee2-8d17-4395-b22f-00644c7f1c2d",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Winstations\\\\RDP-Tcp\" and RegistryValueName in~ (\"fInheritInitialProgram\", \"InitialProgram\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"Winstations\\\\RDP-Tcp\" and registry_value_name in (\"fInheritInitialProgram\", \"InitialProgram\")",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\Winstations\\\\RDP-Tcp\\\\*\" (RegistryValueName=\"fInheritInitialProgram\" OR RegistryValueName=\"InitialProgram\") | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "f2915249-4485-42e2-96b7-9bf34328d497",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"MyComputer\\\\cleanuppath\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"MyComputer\\\\cleanuppath\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\MyComputer\\\\cleanuppath*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "3235aafe-b49d-451b-a1f1-d979fa65ddaf",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"MyComputer\\\\DefragPath\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"MyComputer\\\\DefragPath\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\MyComputer\\\\DefragPath*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "599f3b5c-0323-44ed-bb63-4551623bf675",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"MyComputer\\\\BackupPath\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"MyComputer\\\\BackupPath\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*\\\\MyComputer\\\\BackupPath*\" | table _time, host, User, TargetObject"
+  },
+  {
+    "GUID": "573d15da-c34e-4c59-a7d2-18f20d92dfa3",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"CurrentVersion\\\\App Paths\"",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and registry_key_name contains \"CurrentVersion\\\\App Paths\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=14) TargetObject=\"*\\\\CurrentVersion\\\\App Paths\\\\*\" | table _time, host, User, TargetObject"
+  }
+]

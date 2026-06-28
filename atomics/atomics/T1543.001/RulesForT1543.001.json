@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "a5983dee-bf6c-4eaf-951c-dbc1a7b90900",
+    "Defender": "DeviceFileEvents | where FolderPath has \"Library/LaunchAgents\" and FileName has \"com.atomicredteam.plist\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"launchctl\" and ProcessCommandLine has \"load -w\" and ProcessCommandLine has \"LaunchAgents\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath=ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.PROCESS) | filter (action_file_path contains \"Library/LaunchAgents\" and action_file_name = \"com.atomicredteam.plist\") or (action_process_image_name = \"launchctl\" and action_process_image_command_line contains \"load -w\" and action_process_image_command_line contains \"LaunchAgents\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"macos:unified_log\" ((process_name=\"cp\" CommandLine=\"*LaunchAgents*com.atomicredteam.plist*\") OR (process_name=\"launchctl\" CommandLine=\"*load -w*LaunchAgents*\")) | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "11979f23-9b9d-482a-9935-6fc9cd022c3e",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/etc/emond.d/rules/\" and FileName has \"atomicredteam_T1543_001.plist\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessFileName | union (DeviceFileEvents | where FolderPath has \"/private/var/db/emondClients/\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE | filter (action_file_path contains \"/etc/emond.d/rules/\" and action_file_name contains \"atomicredteam_T1543_001\") or action_file_path contains \"/private/var/db/emondClients/\" | fields agent_hostname, actor_effective_username, action_file_path",
+    "Splunk": "index=* sourcetype=\"macos:unified_log\" (CommandLine=\"*emond.d/rules*atomicredteam_T1543_001.plist*\" OR CommandLine=\"*emondClients*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "66774fa8-c562-4bae-a58d-5264a0dd9dd7",
+    "Defender": "DeviceFileEvents | where FolderPath has \"/Library/LaunchAgents/\" and FileName has \"com.atomicredteam.T1543.001.plist\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"launchctl\" and ProcessCommandLine has \"load -w\" and ProcessCommandLine has \"/Library/LaunchAgents/\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath=ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type in (ENUM.FILE, ENUM.PROCESS) | filter (action_file_path contains \"/Library/LaunchAgents/\" and action_file_name = \"com.atomicredteam.T1543.001.plist\") or (action_process_image_name = \"launchctl\" and action_process_image_command_line contains \"/Library/LaunchAgents/\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"macos:unified_log\" ((process_name=\"cp\" CommandLine=\"*/Library/LaunchAgents/com.atomicredteam.T1543.001.plist*\") OR (process_name=\"launchctl\" CommandLine=\"*load -w*/Library/LaunchAgents/*\")) | table _time, host, user, CommandLine"
+  }
+]

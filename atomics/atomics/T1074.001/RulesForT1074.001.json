@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "107706a5-6f9f-451a-adae-bab8c667829f",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-WebRequest\" and ProcessCommandLine has \"raw.githubusercontent.com/redcanaryco/atomic-red-team\" and ProcessCommandLine has \"Discovery.bat\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FolderPath has \"\\\\Temp\\\\discovery.bat\" or FileName =~ \"discovery.bat\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-WebRequest\" and action_process_image_command_line contains \"Discovery.bat\" and action_process_image_command_line contains \"raw.githubusercontent.com/redcanaryco/atomic-red-team\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Invoke-WebRequest*\" CommandLine=\"*raw.githubusercontent.com/redcanaryco/atomic-red-team*\" CommandLine=\"*Discovery.bat*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "39ce0303-ae16-4b9e-bb5b-4f53e8262066",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"curl\" and ProcessCommandLine has \"raw.githubusercontent.com/redcanaryco/atomic-red-team\" and ProcessCommandLine has \"Discovery.sh\" and ProcessCommandLine has \"| sh\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type in (ENUM.AGENT_OS_LINUX, ENUM.AGENT_OS_MAC) and action_process_image_name = \"curl\" | filter action_process_image_command_line contains \"Discovery.sh\" and action_process_image_command_line contains \"raw.githubusercontent.com/redcanaryco/atomic-red-team\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"osquery:results\") CommandLine=\"*curl*\" CommandLine=\"*raw.githubusercontent.com/redcanaryco/atomic-red-team*\" CommandLine=\"*Discovery.sh*\" CommandLine=\"*| sh*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a57fbe4b-3440-452a-88a7-943531ac872a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Compress-Archive\" and ProcessCommandLine has \"Folder_to_zip\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FileName =~ \"Folder_to_zip.zip\" and FolderPath has \"\\\\Temp\\\\\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Compress-Archive\" and action_process_image_command_line contains \"Folder_to_zip\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Compress-Archive*\" CommandLine=\"*Folder_to_zip*\" | table _time, host, User, CommandLine"
+  }
+]

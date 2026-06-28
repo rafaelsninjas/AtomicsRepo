@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "2430498b-06c0-4b92-a448-8ad263c388e2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"odbcconf.exe\" | where ProcessCommandLine has \"/S\" and ProcessCommandLine has \"/A\" and ProcessCommandLine has \"REGSVR\" and ProcessCommandLine has \"T1218-2.dll\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"odbcconf.exe\" | filter action_process_image_command_line contains \"/A\" and action_process_image_command_line contains \"REGSVR\" and action_process_image_command_line contains \"T1218-2.dll\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\odbcconf.exe\" CommandLine=\"*/S*\" CommandLine=\"*/A*\" CommandLine=\"*REGSVR*\" CommandLine=\"*T1218-2.dll*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "331ce274-f9c9-440b-9f8c-a1006e1fce0b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"odbcconf.exe\" | where ProcessCommandLine has \"-f\" and ProcessCommandLine has \"T1218.008.rsp\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"odbcconf.exe\" | filter action_process_image_command_line contains \"-f\" and action_process_image_command_line contains \"T1218.008.rsp\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\odbcconf.exe\" CommandLine=\"*-f*\" CommandLine=\"*T1218.008.rsp*\" | table _time, host, User, CommandLine"
+  }
+]

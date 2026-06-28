@@ -1,0 +1,19 @@
+{
+  "ID": "T1571",
+  "Title": "Non-Standard Port",
+  "Description": "Adversaries communicate over a network using a port that does not match the protocol's standard or expected port, helping evade network-based detections that rely on common port-to-protocol mappings.",
+  "atomic_tests": [
+    {
+      "title": "Testing usage of uncommonly used port with PowerShell",
+      "auto_generated_guid": "21fe622f-8e53-4b31-ba83-6d333c2583f4",
+      "description": "Tests connectivity to a non-standard port against a target domain using PowerShell's Test-NetConnection.",
+      "command": "Test-NetConnection -ComputerName #{domain} -port #{port}\n"
+    },
+    {
+      "title": "Testing usage of uncommonly used port",
+      "auto_generated_guid": "5db21e1d-dd9c-4a50-b885-b1e748912767",
+      "description": "Uses telnet to connect to a non-standard port on a target domain.",
+      "command": "echo quit | telnet #{domain} #{port}\nexit 0\n"
+    }
+  ]
+}

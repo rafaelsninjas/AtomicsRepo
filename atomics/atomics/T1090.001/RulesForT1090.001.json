@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "0ac21132-4485-4212-a681-349e8a6637cd",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"curl\" | where InitiatingProcessCommandLine has_any (\"http_proxy=\", \"https_proxy=\") and InitiatingProcessCommandLine has \"3128\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"curl\" | filter causality_actor_process_command_line contains \"http_proxy\" or causality_actor_process_command_line contains \"https_proxy\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\") CommandLine=\"*_proxy=*:3128*\" CommandLine=\"*curl*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "648d68c1-8bcd-4486-9abe-71c6655b6a2c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"networksetup\" | where ProcessCommandLine has_any (\"-setwebproxy\", \"-setsecurewebproxy\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"networksetup\" | filter action_process_image_command_line contains \"-setwebproxy\" or action_process_image_command_line contains \"-setsecurewebproxy\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"macos:unifiedlog\" CommandLine=\"*networksetup*\" (CommandLine=\"*-setwebproxy*\" OR CommandLine=\"*-setsecurewebproxy*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "b8223ea9-4be2-44a6-b50a-9657a3d4e72a",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"SYSTEM\\\\CurrentControlSet\\\\Services\\\\PortProxy\\\\v4tov4\" | project Timestamp, DeviceName, InitiatingProcessFileName, RegistryKey, RegistryValueName, RegistryValueData\n| union (DeviceProcessEvents | where FileName =~ \"netsh.exe\" | where ProcessCommandLine has \"interface portproxy add v4tov4\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"netsh.exe\" | filter action_process_image_command_line contains \"interface portproxy add v4tov4\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\netsh.exe\" CommandLine=\"*interface portproxy add v4tov4*\" | table _time, host, User, CommandLine"
+  }
+]

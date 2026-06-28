@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "904a5a0e-fb02-490d-9f8d-0e256eb37549",
+    "Defender": "DeviceProcessEvents | where ActionType == \"ProcessCreated\" and FileName =~ \"yes\" and (ProcessCommandLine has \"yes\" and ProcessCommandLine has \"/dev/null\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"yes\" and action_process_image_command_line contains \"/dev/null\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"macos:unifiedlog\") (process_name=\"yes\" OR CommandLine=\"yes*\") CommandLine=\"*/dev/null*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "44315fb0-f78d-4cef-b10f-cf21c1fe2c75",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Start-Job\" and ProcessCommandLine has \"AddSeconds\" and ProcessCommandLine has \"200000\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Start-Job\" and action_process_image_command_line contains \"AddSeconds\" and action_process_image_command_line contains \"200000\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Start-Job*\" CommandLine=\"*AddSeconds*\" CommandLine=\"*200000*\" | table _time, host, User, CommandLine"
+  }
+]

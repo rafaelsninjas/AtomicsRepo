@@ -1,0 +1,62 @@
+[
+  {
+    "GUID": "3309f53e-b22b-4eb6-8fd2-a6cf58b355a9",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Image File Execution Options\" and RegistryKey has_any (\"osk.exe\", \"sethc.exe\", \"utilman.exe\", \"magnify.exe\", \"narrator.exe\", \"DisplaySwitch.exe\", \"atbroker.exe\") | where RegistryValueName =~ \"Debugger\" and RegistryValueData has \"cmd.exe\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY | filter action_registry_key_name contains \"Image File Execution Options\" and (action_registry_key_name contains \"osk.exe\" or action_registry_key_name contains \"sethc.exe\" or action_registry_key_name contains \"utilman.exe\" or action_registry_key_name contains \"magnify.exe\" or action_registry_key_name contains \"narrator.exe\" or action_registry_key_name contains \"DisplaySwitch.exe\" or action_registry_key_name contains \"atbroker.exe\") and action_registry_value_name = \"Debugger\" and action_registry_data contains \"cmd.exe\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Image File Execution Options*\" (TargetObject=\"*osk.exe*\" OR TargetObject=\"*sethc.exe*\" OR TargetObject=\"*utilman.exe*\" OR TargetObject=\"*magnify.exe*\" OR TargetObject=\"*narrator.exe*\" OR TargetObject=\"*DisplaySwitch.exe*\" OR TargetObject=\"*atbroker.exe*\") TargetObject=\"*Debugger*\" Details=\"*cmd.exe*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "934e90cf-29ca-48b3-863c-411737ad44e3",
+    "Defender": "DeviceFileEvents | where FolderPath =~ @\"C:\\Windows\\System32\\sethc.exe\" and ActionType in (\"FileModified\", \"FileCreated\") | where InitiatingProcessFileName has_any (\"cmd.exe\", \"takeown.exe\", \"icacls.exe\") | project Timestamp, DeviceName, InitiatingProcessAccountName, InitiatingProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path contains \"System32\\\\sethc.exe\" | filter causality_actor_process_image_name in (\"cmd.exe\", \"takeown.exe\", \"icacls.exe\") | fields agent_hostname, actor_effective_username, action_file_path, causality_actor_process_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*System32\\\\sethc.exe\" | table _time, host, Image, TargetFilename"
+  },
+  {
+    "GUID": "51ef369c-5e87-4f33-88cd-6d61be63edf2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" and ProcessCommandLine has \"mklink\" and ProcessCommandLine has \"osk.exe\" and ProcessCommandLine has \"cmd.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"mklink\" and action_process_image_command_line contains \"osk.exe\" and action_process_image_command_line contains \"cmd.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*mklink*\" CommandLine=\"*osk.exe*\" CommandLine=\"*cmd.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "444ff124-4c83-4e28-8df6-6efd3ece6bd4",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Windows NT\\CurrentVersion\\Accessibility\\ATs\\malware_test\" | where RegistryValueName in (\"TerminateOnDesktopSwitch\", \"StartEXE\") or RegistryValueData has \"cmd.exe\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Accessibility\\\\ATs\\\\malware_test\" | filter action_registry_value_name in (\"TerminateOnDesktopSwitch\", \"StartEXE\") or action_registry_data contains \"cmd.exe\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*Accessibility\\\\ATs\\\\malware_test*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "7125eba8-7b30-426b-9147-781d152be6fb",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Windows NT\\CurrentVersion\\Accessibility\\ATs\" | where (RegistryKey has \"malware_test\" and RegistryValueName in (\"TerminateOnDesktopSwitch\", \"StartEXE\")) or (RegistryValueName =~ \"Configuration\" and RegistryValueData =~ \"malware_test\") | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Accessibility\\\\ATs\" | filter (action_registry_key_name contains \"malware_test\" and action_registry_value_name in (\"TerminateOnDesktopSwitch\", \"StartEXE\")) or (action_registry_value_name = \"Configuration\" and action_registry_data = \"malware_test\") | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=12 OR EventCode=13) TargetObject=\"*Accessibility\\\\ATs*\" (TargetObject=\"*malware_test*\" OR (TargetObject=\"*Configuration*\" AND Details=\"*malware_test*\")) | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "1db380da-3422-481d-a3c8-6d5770dba580",
+    "Defender": "DeviceFileEvents | where FolderPath =~ @\"C:\\Windows\\System32\\utilman.exe\" and ActionType in (\"FileModified\", \"FileCreated\") | where InitiatingProcessFileName has_any (\"cmd.exe\", \"takeown.exe\", \"icacls.exe\") | project Timestamp, DeviceName, InitiatingProcessAccountName, InitiatingProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path contains \"System32\\\\utilman.exe\" | filter causality_actor_process_image_name in (\"cmd.exe\", \"takeown.exe\", \"icacls.exe\") | fields agent_hostname, actor_effective_username, action_file_path, causality_actor_process_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*System32\\\\utilman.exe\" | table _time, host, Image, TargetFilename"
+  },
+  {
+    "GUID": "5e4fa70d-c789-470e-85e1-6992b92bb321",
+    "Defender": "DeviceFileEvents | where FolderPath =~ @\"C:\\Windows\\System32\\Magnify.exe\" and ActionType in (\"FileModified\", \"FileCreated\") | where InitiatingProcessFileName has_any (\"cmd.exe\", \"takeown.exe\", \"icacls.exe\") | project Timestamp, DeviceName, InitiatingProcessAccountName, InitiatingProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path contains \"System32\\\\Magnify.exe\" | filter causality_actor_process_image_name in (\"cmd.exe\", \"takeown.exe\", \"icacls.exe\") | fields agent_hostname, actor_effective_username, action_file_path, causality_actor_process_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*System32\\\\Magnify.exe\" | table _time, host, Image, TargetFilename"
+  },
+  {
+    "GUID": "2002f5ea-cd13-4c82-bf73-e46722e5dc5e",
+    "Defender": "DeviceFileEvents | where FolderPath =~ @\"C:\\Windows\\System32\\Narrator.exe\" and ActionType in (\"FileModified\", \"FileCreated\") | where InitiatingProcessFileName has_any (\"cmd.exe\", \"takeown.exe\", \"icacls.exe\") | project Timestamp, DeviceName, InitiatingProcessAccountName, InitiatingProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path contains \"System32\\\\Narrator.exe\" | filter causality_actor_process_image_name in (\"cmd.exe\", \"takeown.exe\", \"icacls.exe\") | fields agent_hostname, actor_effective_username, action_file_path, causality_actor_process_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*System32\\\\Narrator.exe\" | table _time, host, Image, TargetFilename"
+  },
+  {
+    "GUID": "825ba8ca-71cc-436b-b1dd-ea0d5e109086",
+    "Defender": "DeviceFileEvents | where FolderPath =~ @\"C:\\Windows\\System32\\DisplaySwitch.exe\" and ActionType in (\"FileModified\", \"FileCreated\") | where InitiatingProcessFileName has_any (\"cmd.exe\", \"takeown.exe\", \"icacls.exe\") | project Timestamp, DeviceName, InitiatingProcessAccountName, InitiatingProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path contains \"System32\\\\DisplaySwitch.exe\" | filter causality_actor_process_image_name in (\"cmd.exe\", \"takeown.exe\", \"icacls.exe\") | fields agent_hostname, actor_effective_username, action_file_path, causality_actor_process_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*System32\\\\DisplaySwitch.exe\" | table _time, host, Image, TargetFilename"
+  },
+  {
+    "GUID": "210be7ea-d841-40ec-b3e1-ff610bb62744",
+    "Defender": "DeviceFileEvents | where FolderPath =~ @\"C:\\Windows\\System32\\AtBroker.exe\" and ActionType in (\"FileModified\", \"FileCreated\") | where InitiatingProcessFileName has_any (\"cmd.exe\", \"takeown.exe\", \"icacls.exe\") | project Timestamp, DeviceName, InitiatingProcessAccountName, InitiatingProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path contains \"System32\\\\AtBroker.exe\" | filter causality_actor_process_image_name in (\"cmd.exe\", \"takeown.exe\", \"icacls.exe\") | fields agent_hostname, actor_effective_username, action_file_path, causality_actor_process_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*System32\\\\AtBroker.exe\" | table _time, host, Image, TargetFilename"
+  }
+]

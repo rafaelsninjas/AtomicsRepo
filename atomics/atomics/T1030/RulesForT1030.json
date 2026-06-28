@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "ab936c51-10f4-46ce-9144-e02137b2016a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"split\", \"dd\") | where ProcessCommandLine has \"split\" and ProcessCommandLine has \"-b 5000000\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"split\", \"dd\") | filter action_process_image_command_line contains \"split -b 5000000\" or action_process_image_command_line contains \"T1030_urandom\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery:results\" OR sourcetype=\"bash_history\") (process=\"split\" OR command=\"split*\") (\"-b 5000000\" OR \"T1030_urandom\") | table _time, host, user, process, command"
+  },
+  {
+    "GUID": "f0287b58-f4bc-40f6-87eb-692e126e7f8f",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"OpenRead\", \"ToBase64String\", \"Invoke-WebRequest\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"OpenRead\" and action_process_image_command_line contains \"ToBase64String\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*OpenRead*\" CommandLine=\"*ToBase64String*\" CommandLine=\"*Invoke-WebRequest*\" | table _time, host, User, CommandLine"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "342cc723-127c-4d3a-8292-9c0c6b4ecadc",
+    "Defender": "DeviceFileEvents | where FolderPath has \".ssh\" and FileName == \"authorized_keys\" | where ActionType in (\"FileModified\", \"FileCreated\") | project Timestamp, DeviceName, AccountName, FolderPath, FileName, ActionType, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path contains \"/.ssh/authorized_keys\" | filter event_sub_type in (ENUM.FILE_CREATE_NEW, ENUM.FILE_OPEN_MODIFIED) | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"osquery:results\" OR sourcetype=\"sysmon:linux\") (file_path=\"*/.ssh/authorized_keys\" OR path=\"*/.ssh/authorized_keys\") (CommandLine=\"*authorized_keys*\" OR command=\"*authorized_keys*\") | table _time, host, user, file_path, command"
+  }
+]

@@ -1,0 +1,122 @@
+[
+  {
+    "GUID": "e55be3fd-3521-4610-9d1a-e210e42dcf05",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" | where ProcessCommandLine has \"ADD\" and ProcessCommandLine has @\"HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\" and ProcessCommandLine has \"Atomic Red Team\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"ADD\" and action_process_image_command_line contains \"CurrentVersion\\\\Run\" and action_process_image_command_line contains \"Atomic Red Team\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*ADD*\" CommandLine=\"*CurrentVersion\\\\Run*\" CommandLine=\"*Atomic Red Team*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "554cbd88-cde1-4b56-8168-0be552eed9eb",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" | where ProcessCommandLine has \"ADD\" and ProcessCommandLine has @\"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnceEx\" and ProcessCommandLine has \"Depend\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"ADD\" and action_process_image_command_line contains \"RunOnceEx\" and action_process_image_command_line contains \"Depend\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*ADD*\" CommandLine=\"*RunOnceEx*\" CommandLine=\"*Depend*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "eb44f842-0457-4ddc-9b92-c4caa144ac42",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"set-itemproperty\" and ProcessCommandLine has \"RunOnce\" and ProcessCommandLine has \"NextRun\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"set-itemproperty\" and action_process_image_command_line contains \"RunOnce\" and action_process_image_command_line contains \"NextRun\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*set-itemproperty*\" CommandLine=\"*RunOnce*\" CommandLine=\"*NextRun*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "2cb98256-625e-4da9-9d44-f2e5f90b8bd5",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"Start Menu\\Programs\\Startup\" and FileName =~ \"vbsstartup.vbs\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"cscript.exe\" and ProcessCommandLine has \"vbsstartup.vbs\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter (event_type = ENUM.FILE and action_file_name = \"vbsstartup.vbs\" and action_file_path contains \"Startup\") or (event_type = ENUM.PROCESS and action_process_image_name = \"cscript.exe\" and action_process_image_command_line contains \"vbsstartup.vbs\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 TargetFilename=\"*Startup\\\\vbsstartup.vbs\") OR (EventCode=1 Image=\"*\\\\cscript.exe\" CommandLine=\"*vbsstartup.vbs*\") | table _time, host, User, TargetFilename, CommandLine"
+  },
+  {
+    "GUID": "dade9447-791e-4c8f-b04b-3a35855dfa06",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"Start Menu\\Programs\\Startup\" and FileName =~ \"jsestartup.jse\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName | union (DeviceProcessEvents | where FileName =~ \"cscript.exe\" and ProcessCommandLine has \"jsestartup.jse\" and ProcessCommandLine has \"/E:Jscript\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter (event_type = ENUM.FILE and action_file_name = \"jsestartup.jse\" and action_file_path contains \"Startup\") or (event_type = ENUM.PROCESS and action_process_image_name = \"cscript.exe\" and action_process_image_command_line contains \"jsestartup.jse\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 TargetFilename=\"*Startup\\\\jsestartup.jse\") OR (EventCode=1 Image=\"*\\\\cscript.exe\" CommandLine=\"*jsestartup.jse*\" CommandLine=\"*\\/E:Jscript*\") | table _time, host, User, TargetFilename, CommandLine"
+  },
+  {
+    "GUID": "5b6768e4-44d2-44f0-89da-a01d1430fd5e",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"Start Menu\\Programs\\Startup\" and FileName =~ \"batstartup.bat\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName | union (DeviceProcessEvents | where ProcessCommandLine has \"batstartup.bat\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter (event_type = ENUM.FILE and action_file_name = \"batstartup.bat\" and action_file_path contains \"Startup\") or (event_type = ENUM.PROCESS and action_process_image_command_line contains \"batstartup.bat\") | fields agent_hostname, actor_effective_username, action_file_path, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 TargetFilename=\"*Startup\\\\batstartup.bat\") OR (EventCode=1 CommandLine=\"*batstartup.bat*\") | table _time, host, User, TargetFilename, CommandLine"
+  },
+  {
+    "GUID": "24e55612-85f6-4bd6-ae74-a73d02e3441d",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"Start Menu\\Programs\\Startup\" and FileName =~ \"calc_exe.lnk\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name = \"calc_exe.lnk\" and action_file_path contains \"Startup\" | fields agent_hostname, actor_effective_username, action_file_path",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*Startup\\\\calc_exe.lnk\" | table _time, host, User, TargetFilename"
+  },
+  {
+    "GUID": "bda6a3d6-7aa7-4e89-908b-306772e9662f",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"CLSID\\{645FF040-5081-101B-9F08-00AA002F954E}\\shell\\open\\command\" and RegistryValueData has \"calc.exe\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"645FF040-5081-101B-9F08-00AA002F954E\" and action_registry_data contains \"calc.exe\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*645FF040-5081-101B-9F08-00AA002F954E*shell\\\\open\\\\command*\" Details=\"*calc.exe*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "9dc7767b-30c1-4cc4-b999-50cab5e27891",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Set-ItemProperty\" and ProcessCommandLine has \"socks5_powershell\" and ProcessCommandLine has @\"CurrentVersion\\Run\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Set-ItemProperty\" and action_process_image_command_line contains \"socks5_powershell\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Set-ItemProperty*\" CommandLine=\"*socks5_powershell*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "acfef903-7662-447e-a391-9c91c2f00f7b",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders\" and RegistryValueName =~ \"Common Startup\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"User Shell Folders\" and action_registry_value_name = \"Common Startup\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*User Shell Folders*Common Startup*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "8834b65a-f808-4ece-ad7e-2acdf647aafa",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders\" and RegistryValueName =~ \"Startup\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"User Shell Folders\" and action_registry_value_name = \"Startup\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*User Shell Folders\\\\Startup\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "a70faea1-e206-4f6f-8d9a-67379be8f6f1",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\\Run\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Policies\\\\Explorer\\\\Run\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Policies\\\\Explorer\\\\Run*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "b5c9a9bc-dda3-4ea0-b16a-add8e81ab75f",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\\Run\" and InitiatingProcessFileName in~ (\"powershell.exe\",\"pwsh.exe\") | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"HKLM\" and action_registry_key_name contains \"Policies\\\\Explorer\\\\Run\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"HKLM*Policies\\\\Explorer\\\\Run*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "f7fab6cc-8ece-4ca7-a0f1-30a22fccd374",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Microsoft\\Windows NT\\CurrentVersion\\Winlogon\" and RegistryValueName =~ \"Userinit\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Winlogon\" and action_registry_value_name = \"Userinit\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Winlogon\\\\Userinit\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "1d958c61-09c6-4d9e-b26b-4130314e520e",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Microsoft\\Windows NT\\CurrentVersion\\Winlogon\" and RegistryValueName =~ \"Shell\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Winlogon\" and action_registry_value_name = \"Shell\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Winlogon\\\\Shell\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "14fdc3f1-6fc3-4556-8d36-aa89d9d42d02",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"secedit.exe\" | where ProcessCommandLine has \"/import\" and ProcessCommandLine has \"/db\" and ProcessCommandLine has \"/cfg\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"secedit.exe\" | filter action_process_image_command_line contains \"/import\" and action_process_image_command_line contains \"/cfg\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\secedit.exe\" CommandLine=\"*\\/import*\" CommandLine=\"*\\/cfg*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "befc2b40-d487-4a5a-8813-c11085fb5672",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SYSTEM\\CurrentControlSet\\Control\\Session Manager\" and RegistryValueName =~ \"BootExecute\" and RegistryValueData has \"autocheck autoche\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Session Manager\" and action_registry_value_name = \"BootExecute\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Session Manager\\\\BootExecute\" Details=\"*autocheck autoche*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "b051b3c0-66e7-4a81-916d-e6383bd3a669",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\Wds\\rdpwd\" and RegistryValueName =~ \"StartupPrograms\" and RegistryValueData has \"calc\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Terminal Server\\\\Wds\\\\rdpwd\" and action_registry_value_name = \"StartupPrograms\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Terminal Server\\\\Wds\\\\rdpwd\\\\StartupPrograms\" Details=\"*calc*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "6e1666d5-3f2b-4b9a-80aa-f011322380d4",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"System\\CurrentControlSet\\Control\\BootVerificationProgram\" and RegistryValueName =~ \"ImagePath\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"BootVerificationProgram\" and action_registry_value_name = \"ImagePath\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*BootVerificationProgram\\\\ImagePath\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "de47f4a0-2acb-416d-9a6b-cee584a4c4d1",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Directory\\Background\\shell\\Size Modify\\command\" and RegistryValueData has \"calc.exe\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Size Modify\\\\command\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Directory\\\\Background\\\\shell\\\\Size Modify\\\\command*\" Details=\"*calc.exe*\" | table _time, host, User, TargetObject, Details"
+  }
+]

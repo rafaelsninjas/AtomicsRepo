@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "58742c0f-cb01-44cd-a60b-fb26e8871c93",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"msbuild.exe\" | where FolderPath has \"Microsoft.NET\\\\Framework\" and ProcessCommandLine has \"T1127.001.csproj\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"msbuild.exe\" | filter action_process_image_command_line contains \"T1127.001.csproj\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\msbuild.exe\" CommandLine=\"*T1127.001.csproj*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ab042179-c0c5-402f-9bc8-42741f5ce359",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"msbuild.exe\" | where FolderPath has \"Microsoft.NET\\\\Framework\" and ProcessCommandLine has \"vb.xml\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"msbuild.exe\" | filter action_process_image_command_line contains \"vb.xml\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\msbuild.exe\" CommandLine=\"*vb.xml*\" | table _time, host, User, CommandLine"
+  }
+]

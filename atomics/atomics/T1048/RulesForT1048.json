@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "f6786cc8-beda-4915-a4d6-ac2f193bb988",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ssh\" | where ProcessCommandLine has \"tar\" and ProcessCommandLine has \"-zcvf\" and ProcessCommandLine has \"/etc\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"ssh\" | filter action_process_image_command_line contains \"tar\" and action_process_image_command_line contains \"-zcvf\" and action_process_image_command_line contains \"/etc\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery:results\" OR sourcetype=\"syslog\") process_name=ssh OR CommandLine=\"*ssh*\" CommandLine=\"*tar -zcvf*\" CommandLine=\"*/etc*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "7c3cb337-35ae-4d06-bf03-3032ed2ec268",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"tar\", \"openssl\", \"ssh\") | where ProcessCommandLine has \"czpf\" and ProcessCommandLine has \"openssl des3\" and ProcessCommandLine has \"Users.tar.gz.enc\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"tar\", \"openssl\", \"ssh\") | filter action_process_image_command_line contains \"des3\" and action_process_image_command_line contains \"Users.tar.gz.enc\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery:results\" OR sourcetype=\"syslog\") CommandLine=\"*tar czpf*\" CommandLine=\"*openssl des3*\" CommandLine=\"*Users.tar.gz.enc*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "c943d285-ada3-45ca-b3aa-7cd6500c6a48",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Invoke-DNSExfiltrator\" and ProcessCommandLine has \"-doh\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FileName has \"dnsexfil.ps1\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Invoke-DNSExfiltrator\" and action_process_image_command_line contains \"-doh\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-DNSExfiltrator*\" CommandLine=\"*-doh*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a27916da-05f2-4316-a3ee-feec67a437be",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"dig\" | where ProcessCommandLine has \"base64\" and ProcessCommandLine has \"google.com\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"dig\" | filter action_process_image_command_line contains \"base64\" and action_process_image_command_line contains \"google.com\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery:results\" OR sourcetype=\"syslog\") CommandLine=\"*dig @*\" CommandLine=\"*base64*\" CommandLine=\"*google.com*\" | table _time, host, user, CommandLine"
+  }
+]

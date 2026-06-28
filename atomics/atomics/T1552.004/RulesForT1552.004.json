@@ -1,0 +1,86 @@
+[
+  {
+    "GUID": "520ce462-7ca7-441e-b5a5-f8347f632696",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cmd.exe\", \"findstr.exe\") | where ProcessCommandLine has \"dir\" and ProcessCommandLine has \"/b\" and ProcessCommandLine has \"/s\" and ProcessCommandLine has \".key\" or (FileName =~ \"findstr.exe\" and ProcessCommandLine has \"/e\" and ProcessCommandLine has \".key\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"cmd.exe\", \"findstr.exe\") | filter action_process_image_command_line contains \".key\" and action_process_image_command_line contains \"/s\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\cmd.exe\" OR Image=\"*\\\\findstr.exe\") CommandLine=\"*dir c:\\\\*\" CommandLine=\"*.key*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "46959285-906d-40fa-9437-5a439accd878",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"find\" | where ProcessCommandLine has \"-name\" and ProcessCommandLine has \"id_rsa\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"find\" | filter action_process_image_command_line contains \"id_rsa\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"osquery_process\" process_name=find process=\"*id_rsa*\" | table _time, host, user, process"
+  },
+  {
+    "GUID": "7c247dc7-5128-4643-907b-73a76d9135c3",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"find\", \"cp\") | where ProcessCommandLine has \"id_rsa\" and ProcessCommandLine has \"--parents\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"find\", \"cp\") | filter action_process_image_command_line contains \"id_rsa\" and action_process_image_command_line contains \"art-staging\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" (process_name=find OR process_name=cp) process=\"*id_rsa*\" process=\"*art-staging*\" | table _time, host, user, process"
+  },
+  {
+    "GUID": "12e4a260-a7fd-4ed8-bf18-1a28c1395775",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"find\", \"gcp\") | where ProcessCommandLine has \"id_rsa\" and ProcessCommandLine has \"--parents\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"find\", \"gcp\") | filter action_process_image_command_line contains \"id_rsa\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"unix_secure\" (process_name=find OR process_name=gcp) process=\"*id_rsa*\" process=\"*art-staging*\" | table _time, host, user, process"
+  },
+  {
+    "GUID": "864bb0b2-6bb5-489a-b43b-a77b3a16d68a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"find\", \"rsync\") | where ProcessCommandLine has \"id_rsa\" and ProcessCommandLine has \"-R\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"find\", \"rsync\") | filter action_process_image_command_line contains \"id_rsa\" and action_process_image_command_line contains \"art-staging\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"osquery_process\" (process_name=find OR process_name=rsync) process=\"*id_rsa*\" process=\"*art-staging*\" | table _time, host, user, process"
+  },
+  {
+    "GUID": "922b1080-0b95-42b0-9585-b9a5ea0af044",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"find\", \"rsync\") | where ProcessCommandLine has \"id_rsa\" and ProcessCommandLine has \"-R\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"find\", \"rsync\") | filter action_process_image_command_line contains \"id_rsa\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"unix_secure\" (process_name=find OR process_name=rsync) process=\"*id_rsa*\" process=\"*art-staging*\" | table _time, host, user, process"
+  },
+  {
+    "GUID": "2a5a0601-f5fb-4e2e-aa09-73282ae6afca",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"find\", \"rsync\") | where ProcessCommandLine has \".gnupg\" and ProcessCommandLine has \"-Rr\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"find\", \"rsync\") | filter action_process_image_command_line contains \".gnupg\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"osquery_process\" (process_name=find OR process_name=rsync) process=\"*.gnupg*\" process=\"*GnuPG*\" | table _time, host, user, process"
+  },
+  {
+    "GUID": "b05ac39b-515f-48e9-88e9-2f141b5bcad0",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"find\", \"rsync\") | where ProcessCommandLine has \".gnupg\" and ProcessCommandLine has \"-Rr\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"find\", \"rsync\") | filter action_process_image_command_line contains \".gnupg\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"unix_secure\" (process_name=find OR process_name=rsync) process=\"*.gnupg*\" process=\"*GnuPG*\" | table _time, host, user, process"
+  },
+  {
+    "GUID": "78e95057-d429-4e66-8f82-0f060c1ac96f",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"AADInternals\" and ProcessCommandLine has \"Export-AADIntADFSCertificates\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Export-AADIntADFSCertificates\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*AADInternals*\" CommandLine=\"*Export-AADIntADFSCertificates*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "cab413d8-9e4a-4b8d-9b84-c985bd73a442",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Get-AADIntADUserNTHash\", \"Export-AADIntADFSConfiguration\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-AADIntADUserNTHash\" or action_process_image_command_line contains \"Export-AADIntADFSConfiguration\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Get-AADIntADUserNTHash*\" CommandLine=\"*Export-AADIntADFSConfiguration*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "336b25bf-4514-4684-8924-474974f28137",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"certutil.exe\" | where ProcessCommandLine has \"-exportPFX\" and ProcessCommandLine has \"Root\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"certutil.exe\" | filter action_process_image_command_line contains \"-exportPFX\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\certutil.exe\" CommandLine=\"*-exportPFX*\" CommandLine=\"*Root*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7617f689-bbd8-44bc-adcd-6f8968897848",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-SelfSignedCertificate\" and ProcessCommandLine has \"Export-PfxCertificate\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Export-PfxCertificate\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*New-SelfSignedCertificate*\" CommandLine=\"*Export-PfxCertificate*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "78b274f8-acb0-428b-b1f7-7b0d0e73330a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-SelfSignedCertificate\" and ProcessCommandLine has \"Export-Certificate\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Export-Certificate\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*New-SelfSignedCertificate*\" CommandLine=\"*Export-Certificate*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "290df60e-4b5d-4a5e-b0c7-dc5348ea0c86",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"mimikatz.exe\" or ProcessCommandLine has \"crypto::certificates\" | where ProcessCommandLine has \"/systemstore:local_machine\" and ProcessCommandLine has \"/export\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"crypto::certificates\" and action_process_image_command_line contains \"/export\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\mimikatz.exe\" OR CommandLine=\"*crypto::certificates*\") CommandLine=\"*/export*\" | table _time, host, User, CommandLine"
+  }
+]

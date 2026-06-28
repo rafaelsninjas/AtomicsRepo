@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "6d27df5d-69d4-4c91-bc33-5983ffe91692",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"hashcat.exe\" and ProcessCommandLine has_all (\"-a 0\", \"-m 1000\", \"Incisive-leetspeak.rule\") | where ProcessCommandLine has_any (\"sam.txt\", \"password.lst\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"hashcat.exe\" | filter action_process_image_command_line contains \"-m 1000\" and action_process_image_command_line contains \"Incisive-leetspeak.rule\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\hashcat.exe\" CommandLine=\"*-a 0*-m 1000*\" CommandLine=\"*Incisive-leetspeak.rule*\" CommandLine=\"*sam.txt*\" | table _time, host, User, CommandLine"
+  }
+]

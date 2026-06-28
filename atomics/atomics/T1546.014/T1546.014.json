@@ -1,0 +1,13 @@
+{
+  "ID": "T1546.014",
+  "Title": "Event Triggered Execution: Emond",
+  "Description": "This technique establishes persistence on macOS by installing a malicious rule for the emond (Event Monitor) daemon so attacker-defined actions execute when the daemon processes matching events at startup.",
+  "atomic_tests": [
+    {
+      "title": "Persistance with Event Monitor - emond",
+      "auto_generated_guid": "23c9c127-322b-4c75-95ca-eff464906114",
+      "description": "Copies an attacker-supplied plist rule into the emond rules directory and creates a client marker file to register persistence with the emond daemon.",
+      "command": "sudo cp \"#{plist}\" /etc/emond.d/rules/T1546.014_emond.plist\nsudo touch /private/var/db/emondClients/T1546.014\n"
+    }
+  ]
+}

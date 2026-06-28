@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "1ec1c269-d6bd-49e7-b71b-a461f7fa7bc8",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"jsc.exe\" | where FolderPath has \"Microsoft.NET\\\\Framework\" and ProcessCommandLine has \"hello.js\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"jsc.exe\" | filter action_process_image_command_line contains \"hello.js\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\jsc.exe\" CommandLine=\"*hello.js*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "3fc9fea2-871d-414d-8ef6-02e85e322b80",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"jsc.exe\" | where FolderPath has \"Microsoft.NET\\\\Framework\" and ProcessCommandLine has \"LibHello.js\" and ProcessCommandLine has \"/t:library\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"jsc.exe\" | filter action_process_image_command_line contains \"LibHello.js\" and action_process_image_command_line contains \"/t:library\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\jsc.exe\" CommandLine=\"*LibHello.js*\" CommandLine=\"*/t:library*\" | table _time, host, User, CommandLine"
+  }
+]

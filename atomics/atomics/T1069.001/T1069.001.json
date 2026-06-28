@@ -1,0 +1,49 @@
+{
+  "ID": "T1069.001",
+  "Title": "Permission Groups Discovery: Local Groups",
+  "Description": "Adversaries enumerate local permission groups and their members using built-in OS utilities, PowerShell cmdlets, or third-party tools to identify accounts with elevated local privileges for further exploitation.",
+  "atomic_tests": [
+    {
+      "title": "Permission Groups Discovery (Local)",
+      "auto_generated_guid": "952931a4-af0b-4335-bbbe-73c8c5b327ae",
+      "description": "Enumerates local groups and group membership on Linux/macOS using dscacheutil, dscl, groups, id, getent, and /etc/group.",
+      "command": "if [ -x \"$(command -v dscacheutil)\" ]; then dscacheutil -q group; else echo \"dscacheutil is missing from the machine. skipping...\"; fi;\nif [ -x \"$(command -v dscl)\" ]; then dscl . -list /Groups; else echo \"dscl is missing from the machine. skipping...\"; fi;\nif [ -x \"$(command -v groups)\" ]; then groups; else echo \"groups is missing from the machine. skipping...\"; fi;\nif [ -x \"$(command -v id)\" ]; then id; else echo \"id is missing from the machine. skipping...\"; fi;\nif [ -x \"$(command -v getent)\" ]; then getent group; else echo \"getent is missing from the machine. skipping...\"; fi;\ncat /etc/group\n"
+    },
+    {
+      "title": "Basic Permission Groups Discovery Windows (Local)",
+      "auto_generated_guid": "1f454dd6-e134-44df-bebb-67de70fb6cd8",
+      "description": "Lists local groups and members of the local Administrators group using net localgroup.",
+      "command": "net localgroup\nnet localgroup \"Administrators\"\n"
+    },
+    {
+      "title": "Permission Groups Discovery PowerShell (Local)",
+      "auto_generated_guid": "a580462d-2c19-4bc7-8b9a-57a41b7d3ba4",
+      "description": "Enumerates local groups and members of the Administrators group using PowerShell's Get-LocalGroup and Get-LocalGroupMember cmdlets.",
+      "command": "get-localgroup\nGet-LocalGroupMember -Name \"Administrators\"\n"
+    },
+    {
+      "title": "SharpHound3 - LocalAdmin",
+      "auto_generated_guid": "e03ada14-0980-4107-aff1-7783b2b59bb1",
+      "description": "Runs SharpHound.exe with the LocalAdmin collection method to remotely enumerate local Administrators group membership via SAMR.",
+      "command": "New-Item -Path \"#{output_path}\" -ItemType Directory > $null\n& \"#{sharphound_path}\" -d \"#{domain}\" --CollectionMethod LocalAdmin --NoSaveCache --OutputDirectory \"#{output_path}\"\n"
+    },
+    {
+      "title": "Wmic Group Discovery",
+      "auto_generated_guid": "7413be50-be8e-430f-ad4d-07bf197884b2",
+      "description": "Enumerates local groups on the system using wmic group get name.",
+      "command": "wmic group get name\n"
+    },
+    {
+      "title": "WMIObject Group Discovery",
+      "auto_generated_guid": "69119e58-96db-4110-ad27-954e48f3bb13",
+      "description": "Enumerates local groups on the system using the PowerShell Get-WMIObject Win32_Group cmdlet.",
+      "command": "Get-WMIObject Win32_Group\n"
+    },
+    {
+      "title": "Permission Groups Discovery for Containers- Local Groups",
+      "auto_generated_guid": "007d7aa4-8c4d-4f55-ba6a-7c965d51219c",
+      "description": "Builds and runs a Docker container that executes a test script to enumerate local groups inside the container.",
+      "command": "docker build -t t1069 $PathtoAtomicsFolder/T1069.001/src/\ndocker run --name t1069_container --rm -d -t t1069\ndocker exec t1069_container ./test.sh"
+    }
+  ]
+}

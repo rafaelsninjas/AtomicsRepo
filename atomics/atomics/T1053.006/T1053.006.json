@@ -1,0 +1,25 @@
+{
+  "ID": "T1053.006",
+  "Title": "Scheduled Task/Job: Systemd Timers",
+  "Description": "This technique abuses systemd timer units, including transient timers created via systemd-run, to schedule recurring execution of malicious commands on Linux.",
+  "atomic_tests": [
+    {
+      "title": "Create Systemd Service and Timer",
+      "auto_generated_guid": "f4983098-bb13-44fb-9b2c-46149961807b",
+      "description": "Writes a systemd service unit and a corresponding timer unit to disk, then starts and enables the timer.",
+      "command": "echo \"[Unit]\" > #{path_to_systemd_service}\necho \"Description=Atomic Red Team Systemd Timer Service\" >> #{path_to_systemd_service}\necho \"[Service]\" >> #{path_to_systemd_service}\necho \"Type=simple\" >> #{path_to_systemd_service}\necho \"ExecStart=/bin/touch /tmp/art-systemd-timer-marker\" >> #{path_to_systemd_service}\necho \"[Install]\" >> #{path_to_systemd_service}\necho \"WantedBy=multi-user.target\" >> #{path_to_systemd_service}\necho \"[Unit]\" > #{path_to_systemd_timer}\necho \"Description=Executes Atomic Red Team Systemd Timer Service\" >> #{path_to_systemd_timer}\necho \"Requires=#{systemd_service_name}\" >> #{path_to_systemd_timer}\necho \"[Timer]\" >> #{path_to_systemd_timer}\necho \"Unit=#{systemd_service_name}\" >> #{path_to_systemd_timer}\necho \"OnCalendar=*-*-* *:*:00\" >> #{path_to_systemd_timer}\necho \"[Install]\" >> #{path_to_systemd_timer}\necho \"WantedBy=timers.target\" >> #{path_to_systemd_timer}\nsystemctl start #{systemd_timer_name}\nsystemctl enable #{systemd_timer_name}\nsystemctl daemon-reload"
+    },
+    {
+      "title": "Create a user level transient systemd service and timer",
+      "auto_generated_guid": "3de33f5b-62e5-4e63-a2a0-6fd8808c80ec",
+      "description": "Uses systemd-run to schedule a transient user-level recurring task without writing .service or .timer unit files to disk.",
+      "command": "systemd-run --user --unit=Atomic-Red-Team --on-calendar '*:0/1' /bin/sh -c 'echo \"$(date) $(whoami)\" >>/tmp/log'"
+    },
+    {
+      "title": "Create a system level transient systemd service and timer",
+      "auto_generated_guid": "d3eda496-1fc0-49e9-aff5-3bec5da9fa22",
+      "description": "Uses systemd-run to schedule a transient system-level recurring task without writing .service or .timer unit files to disk.",
+      "command": "systemd-run --unit=Atomic-Red-Team --on-calendar '*:0/1' /bin/sh -c 'echo \"$(date) $(whoami)\" >>/tmp/log'"
+    }
+  ]
+}

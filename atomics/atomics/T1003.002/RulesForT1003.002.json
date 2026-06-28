@@ -1,0 +1,50 @@
+[
+  {
+    "GUID": "5c2571d0-1572-416d-9676-812e64ca9f44",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has \"save\" and ProcessCommandLine has_any (\"HKLM\\\\sam\", \"HKLM\\\\system\", \"HKLM\\\\security\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" and action_process_image_command_line contains \"save\" and (action_process_image_command_line contains \"HKLM\\sam\" or action_process_image_command_line contains \"HKLM\\system\" or action_process_image_command_line contains \"HKLM\\security\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*save*\" (CommandLine=\"*HKLM\\\\sam*\" OR CommandLine=\"*HKLM\\\\system*\" OR CommandLine=\"*HKLM\\\\security*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a96872b2-cbf3-46cf-8eb4-27e8c0e85263",
+    "Defender": "DeviceProcessEvents | where FileName has \"pypykatz\" and ProcessCommandLine has_all (\"live\", \"lsa\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"pypykatz\" and action_process_image_command_line contains \"live lsa\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*pypykatz*\" OR CommandLine=\"*pypykatz*\") CommandLine=\"*live lsa*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a90c2f4d-6726-444e-99d2-a00cd7c20480",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"esentutl.exe\" and ProcessCommandLine has_all (\"/y\", \"/vss\") and ProcessCommandLine has \"SAM\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"esentutl.exe\" and action_process_image_command_line contains \"/vss\" and action_process_image_command_line contains \"SAM\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\esentutl.exe\" CommandLine=\"*/vss*\" CommandLine=\"*SAM*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "804f28fc-68fc-40da-b5a2-e9d0bce5c193",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"PowerDump\", \"Invoke-PowerDump\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") and action_process_image_command_line contains \"PowerDump\" and action_process_image_command_line contains \"Invoke-PowerDump\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*PowerDump*\" CommandLine=\"*Invoke-PowerDump*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "eeb9751a-d598-42d3-b11c-c122d9c3f6c7",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"certutil.exe\" and ProcessCommandLine has_all (\"-encodehex\", \"HarddiskVolumeShadowCopy\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"certutil.exe\" and action_process_image_command_line contains \"-encodehex\" and action_process_image_command_line contains \"HarddiskVolumeShadowCopy\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\certutil.exe\" CommandLine=\"*-encodehex*\" CommandLine=\"*HarddiskVolumeShadowCopy*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9d77fed7-05f8-476e-a81b-8ff0472c64d0",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"System.IO.File\", \"HarddiskVolumeShadowCopy\") and ProcessCommandLine has \"config\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") and action_process_image_command_line contains \"System.IO.File\" and action_process_image_command_line contains \"HarddiskVolumeShadowCopy\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*System.IO.File*\" CommandLine=\"*HarddiskVolumeShadowCopy*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0c0f5f06-166a-4f4d-bb4a-719df9a01dbb",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"WinPwn\", \"samfile\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") and action_process_image_command_line contains \"WinPwn\" and action_process_image_command_line contains \"samfile\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*WinPwn*\" CommandLine=\"*samfile*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "21df41be-cdd8-4695-a650-c3981113aa3c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has \"export\" and ProcessCommandLine has_any (\"HKLM\\\\sam\", \"HKLM\\\\system\", \"HKLM\\\\security\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" and action_process_image_command_line contains \"export\" and (action_process_image_command_line contains \"HKLM\\sam\" or action_process_image_command_line contains \"HKLM\\system\" or action_process_image_command_line contains \"HKLM\\security\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*export*\" (CommandLine=\"*HKLM\\\\sam*\" OR CommandLine=\"*HKLM\\\\system*\" OR CommandLine=\"*HKLM\\\\security*\") | table _time, host, User, CommandLine"
+  }
+]

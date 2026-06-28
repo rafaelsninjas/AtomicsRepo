@@ -1,0 +1,152 @@
+[
+  {
+    "GUID": "88d05800-a5e4-407e-9b53-ece4174f197f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"netsh.exe\" | where ProcessCommandLine has \"advfirewall\" and ProcessCommandLine has \"set\" and ProcessCommandLine has \"currentprofile\" and ProcessCommandLine has \"state off\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"netsh.exe\" | filter action_process_image_command_line contains \"advfirewall\" and action_process_image_command_line contains \"set currentprofile state off\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\netsh.exe\" CommandLine=\"*advfirewall*\" CommandLine=\"*set currentprofile state off*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "afedc8c4-038c-4d82-b3e5-623a95f8a612",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\PublicProfile\" and RegistryValueName == \"EnableFirewall\" and RegistryValueData == \"0\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"FirewallPolicy\\PublicProfile\" and action_registry_value_name = \"EnableFirewall\" and action_registry_data = \"0\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*FirewallPolicy\\\\PublicProfile\\\\EnableFirewall*\" Details=\"DWORD (0x00000000)\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "d9841bf8-f161-4c73-81e9-fd773a5ff8c1",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"netsh.exe\" | where ProcessCommandLine has \"advfirewall firewall set rule group\" and ProcessCommandLine has_any (\"remote desktop\", \"file and printer sharing\") and ProcessCommandLine has \"new enable=Yes\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"netsh.exe\" | filter action_process_image_command_line contains \"advfirewall firewall set rule group\" and (action_process_image_command_line contains \"remote desktop\" or action_process_image_command_line contains \"file and printer sharing\") and action_process_image_command_line contains \"new enable=Yes\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\netsh.exe\" CommandLine=\"*advfirewall firewall set rule group*\" (CommandLine=\"*remote desktop*\" OR CommandLine=\"*file and printer sharing*\") CommandLine=\"*new enable=Yes*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "15e57006-79dd-46df-9bf9-31bc24fb5a80",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"netsh.exe\" | where ProcessCommandLine has \"advfirewall firewall add rule\" and ProcessCommandLine has \"name=\\\"atomic testing\\\"\" and ProcessCommandLine has \"localport=450\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"netsh.exe\" | filter action_process_image_command_line contains \"advfirewall firewall add rule\" and action_process_image_command_line contains \"atomic testing\" and action_process_image_command_line contains \"localport=450\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\netsh.exe\" CommandLine=\"*advfirewall firewall add rule*\" CommandLine=\"*atomic testing*\" CommandLine=\"*localport=450*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9636dd6e-7599-40d2-8eee-ac16434f35ed",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"netsh.exe\", \"powershell.exe\") | where ProcessCommandLine has \"advfirewall firewall add rule\" and ProcessCommandLine has \"name=\\\"Open Port to Any\\\"\" and ProcessCommandLine has \"profile=any\" and ProcessCommandLine has \"action=allow\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"netsh.exe\", \"powershell.exe\") | filter action_process_image_command_line contains \"advfirewall firewall add rule\" and action_process_image_command_line contains \"Open Port to Any\" and action_process_image_command_line contains \"profile=any\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\netsh.exe\" OR Image=\"*\\\\powershell.exe\") CommandLine=\"*advfirewall firewall add rule*\" CommandLine=\"*Open Port to Any*\" CommandLine=\"*profile=any*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "6f5822d2-d38d-4f48-9bfc-916607ff6b8c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"netsh.exe\" | where ProcessCommandLine has \"advfirewall firewall add rule\" and ProcessCommandLine has \"name=\\\"Atomic Test\\\"\" and ProcessCommandLine has \"program=\" and ProcessCommandLine has @\"C:\\Users\\\" and ProcessCommandLine has \"AtomicTest.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"netsh.exe\" | filter action_process_image_command_line contains \"advfirewall firewall add rule\" and action_process_image_command_line contains \"Atomic Test\" and action_process_image_command_line contains \"AtomicTest.exe\" and action_process_image_command_line contains \"\\Users\\\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\netsh.exe\" CommandLine=\"*advfirewall firewall add rule*\" CommandLine=\"*Atomic Test*\" CommandLine=\"*\\\\Users\\\\*AtomicTest.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "fe135572-edcd-49a2-afe6-1d39521c5a9a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ufw\" or ProcessCommandLine has \"ufw disable\" | where ProcessCommandLine has \"disable\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"ufw\" and action_process_image_command_line contains \"disable\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"ufw disable\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "0ca82ed1-0a94-4774-9a9a-a2c83a8022b7",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"service\" | where ProcessCommandLine has \"pf\" and (ProcessCommandLine has \"stop\" or ProcessCommandLine has \"disable\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"service\" and action_process_image_command_line contains \"pf\" and (action_process_image_command_line contains \"stop\" or action_process_image_command_line contains \"disable\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"service pf stop\" OR CommandLine=\"service pf disable\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "9fd99609-1854-4f3c-b47b-97d9a5972bd1",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"systemctl\" | where ProcessCommandLine has \"stop\" and ProcessCommandLine has \"ufw\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"systemctl\" and action_process_image_command_line contains \"stop ufw\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"systemctl stop ufw\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "8a95b832-2c2a-494d-9cb0-dc9dd97c8bad",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ufw\" | where ProcessCommandLine has \"logging off\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"ufw\" and action_process_image_command_line contains \"logging off\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"ufw logging off\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "b2563a4e-c4b8-429c-8d47-d5bcb227ba7a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ufw\" | where ProcessCommandLine has_all (\"prepend\", \"deny from\") or ProcessCommandLine has \"delete\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"ufw\" and (action_process_image_command_line contains \"prepend deny from\" or action_process_image_command_line contains \"delete\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") (CommandLine=\"*ufw prepend deny from*\" OR CommandLine=\"*ufw delete*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "8b23cae1-66c1-41c5-b79d-e095b6098b5b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"pfctl\" | where ProcessCommandLine has \"-a pf-rules\" and (ProcessCommandLine has \"-f -\" or ProcessCommandLine has \"-F rules\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"pfctl\" and action_process_image_command_line contains \"pf-rules\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"*pfctl -a pf-rules*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "beaf815a-c883-4194-97e9-fdbbb2bbdd7c",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"/etc/ufw/user.rules\" and ActionType in (\"FileModified\", \"FileCreated\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_file_path contains \"/etc/ufw/user.rules\" | fields agent_hostname, actor_effective_username, action_file_path, actor_process_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"*/etc/ufw/user.rules*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "c1d8c4eb-88da-4927-ae97-c7c25893803b",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"/etc/ufw/ufw.conf\" and ActionType in (\"FileModified\", \"FileCreated\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_file_path contains \"/etc/ufw/ufw.conf\" | fields agent_hostname, actor_effective_username, action_file_path, actor_process_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"*/etc/ufw/ufw.conf*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "c4ae0701-88d3-4cd8-8bce-4801ed9f97e4",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"/etc/ufw/sysctl.conf\" and ActionType in (\"FileModified\", \"FileCreated\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_file_path contains \"/etc/ufw/sysctl.conf\" | fields agent_hostname, actor_effective_username, action_file_path, actor_process_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"*/etc/ufw/sysctl.conf*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "7b697ece-8270-46b5-bbc7-6b9e27081831",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"/etc/default/ufw\" and ActionType in (\"FileModified\", \"FileCreated\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_file_path contains \"/etc/default/ufw\" | fields agent_hostname, actor_effective_username, action_file_path, actor_process_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"*/etc/default/ufw*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "419cca0c-fa52-4572-b0d7-bc7c6f388a27",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"tail\" | where ProcessCommandLine has @\"/var/log/ufw.log\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"tail\" and action_process_image_command_line contains \"/var/log/ufw.log\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"*tail*/var/log/ufw.log*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "7784c64e-ed0b-4b65-bf63-c86db229fd56",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"iptables\" | where ProcessCommandLine has \"-F\" or ProcessCommandLine has \"iptables-save\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name in (\"iptables\", \"iptables-save\") and action_process_image_command_line contains \"-F\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") (CommandLine=\"iptables-save*\" OR CommandLine=\"iptables -F\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "899a7fb5-d197-4951-8614-f19ac4a73ad4",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"iptables\" | where ProcessCommandLine has \"-D OUTPUT\" and ProcessCommandLine has \"--dport 21\" and ProcessCommandLine has \"-j DROP\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"iptables\" and action_process_image_command_line contains \"-D OUTPUT\" and action_process_image_command_line contains \"--dport 21\" and action_process_image_command_line contains \"-j DROP\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"linux_secure\") CommandLine=\"iptables -D OUTPUT -p tcp --dport 21 -j DROP\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "a4651931-ebbb-4cde-9363-ddf3d66214cb",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\" and RegistryKey has_any (\"DomainProfile\", \"StandardProfile\") and RegistryValueName == \"EnableFirewall\" and RegistryValueData == \"0\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"WindowsFirewall\" and (action_registry_key_name contains \"DomainProfile\" or action_registry_key_name contains \"StandardProfile\") and action_registry_value_name = \"EnableFirewall\" and action_registry_data = \"0\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*WindowsFirewall\\\\DomainProfile\\\\EnableFirewall*\" OR TargetObject=\"*WindowsFirewall\\\\StandardProfile\\\\EnableFirewall*\" Details=\"DWORD (0x00000000)\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "80b453d1-eec5-4144-bf08-613a6c3ffe12",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-ItemProperty\" and ProcessCommandLine has \"WindowsFirewall\" and ProcessCommandLine has_any (\"DomainProfile\", \"StandardProfile\") and ProcessCommandLine has \"EnableFirewall\" and ProcessCommandLine has \"-Value 0\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-ItemProperty\" and action_process_image_command_line contains \"WindowsFirewall\" and action_process_image_command_line contains \"EnableFirewall\" and action_process_image_command_line contains \"-Value 0\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*New-ItemProperty*\" CommandLine=\"*WindowsFirewall*\" CommandLine=\"*EnableFirewall*\" CommandLine=\"*-Value 0*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "91f348e6-3760-4997-a93b-2ceee7f254ee",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"netsh.exe\" | where ProcessCommandLine has \"firewall set opmode\" and ProcessCommandLine has \"mode=disable\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"netsh.exe\" | filter action_process_image_command_line contains \"firewall set opmode\" and action_process_image_command_line contains \"mode=disable\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\netsh.exe\" CommandLine=\"*firewall set opmode*\" CommandLine=\"*mode=disable*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "bac8a340-be64-4491-a0cc-0985cb227f5a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"plink.exe\" | where ProcessCommandLine has \"-ssh\" and ProcessCommandLine has \"esxi_disable_firewall.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"plink.exe\" | filter action_process_image_command_line contains \"-ssh\" and action_process_image_command_line contains \"esxi_disable_firewall.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\plink.exe\" CommandLine=\"*-ssh*\" CommandLine=\"*esxi_disable_firewall.txt*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "94be7646-25f6-467e-af23-585fb13000c8",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"New-NetFirewallRule\" and ProcessCommandLine has \"-DisplayName\" and ProcessCommandLine has \"New rule\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"New-NetFirewallRule\" and action_process_image_command_line contains \"New rule\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*New-NetFirewallRule*\" CommandLine=\"*New rule*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a67e8aea-ea7c-4c3b-9b1b-8c2957c3091d",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"plink.exe\" | where ProcessCommandLine has \"esxcli network firewall set\" and ProcessCommandLine has \"--default-action true\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"plink.exe\" | filter action_process_image_command_line contains \"esxcli network firewall set\" and action_process_image_command_line contains \"--default-action true\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\plink.exe\" CommandLine=\"*esxcli network firewall set*\" CommandLine=\"*--default-action true*\" | table _time, host, User, CommandLine"
+  }
+]

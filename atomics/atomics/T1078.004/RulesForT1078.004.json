@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "9fdd83fd-bd53-46e5-a716-9dec89c8ae8e",
+    "Defender": "CloudAuditEvents | where ActionType in (\"google.iam.admin.v1.CreateServiceAccount\", \"google.iam.admin.v1.CreateServiceAccountKey\") | where AdditionalFields has \"art-project-1\" or AdditionalFields has \"gcp-art-service-account-1\" | project Timestamp, ActionType, InitiatingUserOrApp, AdditionalFields",
+    "Cortex": "dataset = gcp_raw_logs | filter event_type = \"google.iam.admin.v1.CreateServiceAccount\" or event_type = \"google.iam.admin.v1.CreateServiceAccountKey\" | filter raw_log contains \"art-project-1\" or raw_log contains \"gcp-art-service-account-1\" | fields _time, event_type, actor_user, raw_log",
+    "Splunk": "index=gcp sourcetype=\"google:gcp:pubsub:audit\" (protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\" OR protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\") protoPayload.resourceName=\"*gcp-art-service-account-1*\" | table _time, protoPayload.authenticationInfo.principalEmail, protoPayload.methodName, protoPayload.resourceName"
+  },
+  {
+    "GUID": "348f4d14-4bd3-4f6b-bd8a-61237f78b3ac",
+    "Defender": "CloudAuditEvents | where ActionType in (\"MICROSOFT.AUTOMATION/AUTOMATIONACCOUNTS/RUNBOOKS/WRITE\", \"New-AzAutomationRunbook\") | where AdditionalFields has \"ART-RunbookName-T1078-004\" or AdditionalFields has \"ART-AutomationAccountName-T1078-004\" | project Timestamp, ActionType, InitiatingUserOrApp, AdditionalFields",
+    "Cortex": "dataset = azure_raw_logs | filter operation_name contains \"AUTOMATIONACCOUNTS/RUNBOOKS/WRITE\" | filter raw_log contains \"ART-RunbookName-T1078-004\" or raw_log contains \"ART-AutomationAccountName-T1078-004\" | fields _time, operation_name, caller, raw_log",
+    "Splunk": "index=azure sourcetype=\"azure:monitor:activity\" operationName=\"MICROSOFT.AUTOMATION/AUTOMATIONACCOUNTS/RUNBOOKS/WRITE\" (properties.resource=\"*ART-RunbookName-T1078-004*\" OR properties.resource=\"*ART-AutomationAccountName-T1078-004*\") | table _time, caller, operationName, resourceId"
+  },
+  {
+    "GUID": "3a159042-69e6-4398-9a69-3308a4841c85",
+    "Defender": "CloudAuditEvents | where ActionType == \"google.iam.admin.v1.CreateRole\" | where AdditionalFields has \"AtomicRedTeamRole\" or AdditionalFields has \"iam.serviceAccounts.get\" | project Timestamp, ActionType, InitiatingUserOrApp, AdditionalFields",
+    "Cortex": "dataset = gcp_raw_logs | filter event_type = \"google.iam.admin.v1.CreateRole\" | filter raw_log contains \"AtomicRedTeamRole\" and raw_log contains \"iam.serviceAccounts.get\" | fields _time, event_type, actor_user, raw_log",
+    "Splunk": "index=gcp sourcetype=\"google:gcp:pubsub:audit\" protoPayload.methodName=\"google.iam.admin.v1.CreateRole\" protoPayload.request.roleId=\"AtomicRedTeamRole\" | table _time, protoPayload.authenticationInfo.principalEmail, protoPayload.request.role.includedPermissions"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "bc177ef9-6a12-4ebc-a2ec-d41e19c2791d",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cmd.exe\",\"powershell.exe\") | where ProcessCommandLine has \"cmd /c powershell\" and ProcessCommandLine has \"-ec\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"cmd.exe\",\"powershell.exe\") | filter action_process_image_command_line contains \"cmd /c powershell\" and action_process_image_command_line contains \"-ec\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\cmd.exe\" OR Image=\"*\\\\powershell.exe\") CommandLine=\"*cmd /c powershell*-ec*\" | table _time, host, User, Image, CommandLine, ParentImage"
+  }
+]

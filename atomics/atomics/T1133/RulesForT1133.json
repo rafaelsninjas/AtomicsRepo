@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "4c8db261-a58b-42a6-a866-0a294deedde4",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has \"Software\\\\Wow6432Node\\\\Google\\\\Chrome\\\\Extensions\" and RegistryValueName == \"update_url\" and RegistryValueData has \"clients2.google.com/service/update2/crx\" | project Timestamp, DeviceName, AccountName, RegistryKey, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Wow6432Node\\\\Google\\\\Chrome\\\\Extensions\" and action_registry_value_name = \"update_url\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data, actor_process_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*Wow6432Node\\\\Google\\\\Chrome\\\\Extensions*\" Details=\"*clients2.google.com/service/update2/crx*\" | table _time, host, User, TargetObject, Details"
+  }
+]

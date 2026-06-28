@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "476419b5-aebf-4366-a131-ae3e8dae5fc2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sdelete.exe\" or ProcessCommandLine has \"sdelete\" | where ProcessCommandLine has \"-accepteula\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"sdelete.exe\" or action_process_image_command_line contains \"sdelete\") | filter action_process_image_command_line contains \"-accepteula\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\sdelete*.exe\" OR CommandLine=\"*sdelete*\") CommandLine=\"*-accepteula*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "38deee99-fd65-4031-bec8-bfa4f9f26146",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"dd\" | where ProcessCommandLine has \"of=\" and ProcessCommandLine has \"if=/dev/zero\" and ProcessCommandLine has \"iflag=count_bytes\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"dd\" | filter action_process_image_command_line contains \"of=\" and action_process_image_command_line contains \"if=/dev/zero\" and action_process_image_command_line contains \"iflag=count_bytes\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"osquery:results\") CommandLine=\"*dd of=*\" CommandLine=\"*if=/dev/zero*\" CommandLine=\"*iflag=count_bytes*\" | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "321fd25e-0007-417f-adec-33232252be19",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cipher.exe\" | where ProcessCommandLine has \"/w:\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cipher.exe\" | filter action_process_image_command_line contains \"/w:\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cipher.exe\" CommandLine=\"*/w:*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "4ac71389-40f4-448a-b73f-754346b3f928",
+    "Defender": "// Cloud control-plane action; not visible in DeviceProcessEvents. Use Microsoft Defender for Cloud Apps / GCP audit log connector instead.\nCloudAuditEvents | where ActionType =~ \"storage.buckets.delete\" or AdditionalFields has \"storage.buckets.delete\" | project Timestamp, AccountDisplayName, ActionType, AdditionalFields",
+    "Cortex": "dataset = gcp_raw_logs | filter event_type = \"storage.buckets.delete\" or action_process_image_command_line contains \"gcloud storage buckets delete\" | fields _time, actor_effective_username, event_type",
+    "Splunk": "index=gcp sourcetype=\"google:gcp:pubsub:message\" \"storage.buckets.delete\" OR (CommandLine=\"*gcloud storage buckets delete*\") | table _time, user, eventName, resourceName"
+  },
+  {
+    "GUID": "1207ddff-f25b-41b3-aa0e-7c26d2b546d1",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"plink.exe\" | where ProcessCommandLine has \"-ssh\" and ProcessCommandLine has_any (\"vim-cmd vmsvc/getallvms\", \"vim-cmd vmsvc/snapshot.removeall\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"plink.exe\" | filter action_process_image_command_line contains \"-ssh\" and (action_process_image_command_line contains \"vim-cmd vmsvc/getallvms\" or action_process_image_command_line contains \"snapshot.removeall\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\plink.exe\" CommandLine=\"*-ssh*\" (CommandLine=\"*vim-cmd vmsvc/getallvms*\" OR CommandLine=\"*snapshot.removeall*\") | table _time, host, User, CommandLine"
+  }
+]

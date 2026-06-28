@@ -1,0 +1,62 @@
+[
+  {
+    "GUID": "c107778c-dcf5-47c5-af2e-1d058a3df3ea",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" | where ProcessCommandLine has \"useraccount\" and ProcessCommandLine has \"get\" and ProcessCommandLine has \"/ALL\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" | filter action_process_image_command_line contains \"useraccount\" and action_process_image_command_line contains \"/format:csv\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*useraccount*\" CommandLine=\"*/ALL*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "5750aa16-0e59-4410-8b9a-8a47ca2788e2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" | where ProcessCommandLine has \"process\" and ProcessCommandLine has \"caption,executablepath,commandline\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" | filter action_process_image_command_line contains \"process get\" and action_process_image_command_line contains \"commandline\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*process get*\" CommandLine=\"*executablepath*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "718aebaa-d0e0-471a-8241-c5afa69c7414",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" | where ProcessCommandLine has \"qfe\" and ProcessCommandLine has \"description,installedOn\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" | filter action_process_image_command_line contains \"qfe get\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*qfe get*\" CommandLine=\"*installedOn*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0fd48ef7-d890-4e93-a533-f7dedd5191d3",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" | where ProcessCommandLine has \"/node:\" and ProcessCommandLine has \"service where\" and ProcessCommandLine has \"caption like\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" | filter action_process_image_command_line contains \"/node:\" and action_process_image_command_line contains \"service where\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*/node:*\" CommandLine=\"*service where*\" CommandLine=\"*caption like*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b3bdfc91-b33e-4c6d-a5c8-d64bee0276b3",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" | where ProcessCommandLine has \"process call create\" and ProcessCommandLine has \"notepad.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" | filter action_process_image_command_line contains \"process call create\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*process call create*\" CommandLine=\"*notepad.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9c8ef159-c666-472f-9874-90c8d60d136b",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" | where ProcessCommandLine has \"/user:\" and ProcessCommandLine has \"/node:\" and ProcessCommandLine has \"process call create\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" | filter action_process_image_command_line contains \"/user:\" and action_process_image_command_line contains \"process call create\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*/user:*\" CommandLine=\"*/node:*\" CommandLine=\"*process call create*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7db7a7f9-9531-4840-9b30-46220135441c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"-exec\" and ProcessCommandLine has \"bypass\" and ProcessCommandLine has \"-e \" and ProcessCommandLine has \"SQBuAHYAbwBrAGUALQBXAG0AaQBNAGUAdABoAG8AZAA\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"-exec bypass\" and action_process_image_command_line contains \"SQBuAHYAbwBrAGUALQBXAG0AaQBNAGUAdABoAG8AZAA\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*-exec bypass*\" CommandLine=\"*SQBuAHYAbwBrAGUALQBXAG0AaQBNAGUAdABoAG8AZAA*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "10447c83-fc38-462a-a936-5102363b1c43",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Management.ManagementClass\" and ProcessCommandLine has \"Win32_Process\" and ProcessCommandLine has \"Derive\" and ProcessCommandLine has \"Invoke-WmiMethod\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Win32_Process\" and action_process_image_command_line contains \"Derive\" and action_process_image_command_line contains \"Invoke-WmiMethod\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Management.ManagementClass*\" CommandLine=\"*Win32_Process*\" CommandLine=\"*Invoke-WmiMethod*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "00738d2a-4651-4d76-adf2-c43a41dfb243",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" | where ProcessCommandLine has \"/node:\" and ProcessCommandLine has \"process call create\" and ProcessCommandLine has \"rundll32.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" | filter action_process_image_command_line contains \"process call create\" and action_process_image_command_line contains \"rundll32.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*/node:*\" CommandLine=\"*process call create*\" CommandLine=\"*rundll32.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c510d25b-1667-467d-8331-a56d3e9bc4ff",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" | where ProcessCommandLine has \"/node:\" and ProcessCommandLine has \"product where\" and ProcessCommandLine has \"call uninstall\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" | filter action_process_image_command_line contains \"product where\" and action_process_image_command_line contains \"call uninstall\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*product where*\" CommandLine=\"*call uninstall*\" | table _time, host, User, CommandLine"
+  }
+]

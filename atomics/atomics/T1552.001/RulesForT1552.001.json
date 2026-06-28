@@ -1,0 +1,104 @@
+[
+  {
+    "GUID": "37807632-d3da-442e-8c2e-00f44928ff8f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"find\" | where ProcessCommandLine has_all (\".aws\", \"credentials\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"find\" | filter action_process_image_command_line contains \".aws\" and action_process_image_command_line contains \"credentials\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"osquery_result\" process_name=\"find\" command=\"*.aws*\" command=\"*credentials*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "9e507bb8-1d30-4e3b-a49b-cb5727d7ea79",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"python2\", \"python2.7\", \"python\") | where ProcessCommandLine has_all (\"laZagne.py\", \"all\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"python\" | filter action_process_image_command_line contains \"laZagne.py\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure*\" process_name=\"python2\" command=\"*laZagne.py*all*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "bd4cf0d1-7646-474e-8610-78ccf5a097c4",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"grep\" | where ProcessCommandLine has_all (\"-ri\", \"password\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"grep\" | filter action_process_image_command_line contains \"-ri\" and action_process_image_command_line contains \"password\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"osquery_result\" process_name=\"grep\" command=\"*-ri*password*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "0e56bf29-ff49-4ea5-9af4-3b81283fd513",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"findstr.exe\", \"powershell.exe\") | where ProcessCommandLine has_all (\"/si\", \"pass\") or (ProcessCommandLine has \"Select-String\" and ProcessCommandLine has \"password\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"findstr.exe\", \"powershell.exe\") | filter action_process_image_command_line contains \"/si\" and action_process_image_command_line contains \"pass\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\findstr.exe\" CommandLine=\"*/si*pass*\") OR (Image=\"*\\\\powershell.exe\" CommandLine=\"*Select-String*password*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "367d4004-5fc0-446d-823f-960c74ae52c3",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" | where ProcessCommandLine has \"unattend.xml\" and ProcessCommandLine has @\"Windows\\Panther\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"unattend.xml\" and action_process_image_command_line contains \"Panther\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*unattend.xml*\" CommandLine=\"*Panther*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "da4f751a-020b-40d7-b9ff-d433b7799803",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"find\", \"cat\") | where ProcessCommandLine has \".netrc\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"find\", \"cat\") | filter action_process_image_command_line contains \".netrc\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"osquery_result\" (process_name=\"find\" OR process_name=\"cat\") command=\"*.netrc*\" | table _time, host, user, command"
+  },
+  {
+    "GUID": "114dd4e3-8d1c-4ea7-bb8d-8d8f6aca21f0",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"sensitivefiles\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"sensitivefiles\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*sensitivefiles*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "fdd0c913-714b-4c13-b40f-1824d6c015f2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"Snaffler\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"Snaffler\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*Snaffler*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "75f66e03-37d3-4704-9520-3210efbe33ce",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"powershellsensitive\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"powershellsensitive\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*powershellsensitive*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "00e3e3c7-6c3c-455e-bd4b-461c7f0e7797",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"passhunt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"passhunt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*passhunt*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c9dc9de3-f961-4284-bd2d-f959c9f9fda5",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"sessionGopher\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"sessionGopher\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*sessionGopher*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "aaa87b0e-5232-4649-ae5c-f1724a4b2798",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"SharpCloud\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"SharpCloud\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*SharpCloud*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0d4f2281-f720-4572-adc8-d5bb1618affe",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_any (@\"AppData\\Roaming\\Microsoft\\Credentials\", @\"AppData\\Local\\Microsoft\\Credentials\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Microsoft\\\\Credentials\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Microsoft\\\\Credentials*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b0cdacf6-8949-4ffe-9274-a9643a788e55",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"cmd.exe\" | where ProcessCommandLine has \"/a:h\" and ProcessCommandLine has @\"AppData\\Local\\Microsoft\\Credentials\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"/a:h\" and action_process_image_command_line contains \"Credentials\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*/a:h*Credentials*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a8f6148d-478a-4f43-bc62-5efee9f931a4",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"find\" | where ProcessCommandLine has \".azure\" and (ProcessCommandLine has \"msal_token_cache.json\" or ProcessCommandLine has \"accessTokens.json\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"find\" | filter action_process_image_command_line contains \".azure\" and (action_process_image_command_line contains \"msal_token_cache.json\" or action_process_image_command_line contains \"accessTokens.json\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"osquery_result\" process_name=\"find\" command=\"*.azure*\" (command=\"*msal_token_cache.json*\" OR command=\"*accessTokens.json*\") | table _time, host, user, command"
+  },
+  {
+    "GUID": "aa12eb29-2dbb-414e-8b20-33d34af93543",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"find\" | where ProcessCommandLine has \".config/gcloud\" and (ProcessCommandLine has \"credentials.db\" or ProcessCommandLine has \"access_tokens.db\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"find\" | filter action_process_image_command_line contains \".config/gcloud\" and (action_process_image_command_line contains \"credentials.db\" or action_process_image_command_line contains \"access_tokens.db\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"osquery_result\" process_name=\"find\" command=\"*.config/gcloud*\" (command=\"*credentials.db*\" OR command=\"*access_tokens.db*\") | table _time, host, user, command"
+  },
+  {
+    "GUID": "9d9c22c9-fa97-4008-a204-478cf68c40af",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"find\" | where ProcessCommandLine has \".oci/sessions\" and ProcessCommandLine has \"token\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"find\" | filter action_process_image_command_line contains \".oci/sessions\" and action_process_image_command_line contains \"token\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux_secure\" OR sourcetype=\"osquery_result\" process_name=\"find\" command=\"*.oci/sessions*token*\" | table _time, host, user, command"
+  }
+]

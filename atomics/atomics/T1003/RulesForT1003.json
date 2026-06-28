@@ -1,0 +1,44 @@
+[
+  {
+    "GUID": "96345bfc-8ae7-4b6a-80b7-223200f24ef9",
+    "Defender": "DeviceProcessEvents | where FileName has \"gsecdump\" or ProcessCommandLine has \"gsecdump\" | where ProcessCommandLine has \"-a\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name contains \"gsecdump\" or action_process_image_command_line contains \"gsecdump\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*gsecdump*\" OR CommandLine=\"*gsecdump*\") CommandLine=\"*-a*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "9e2173c0-ba26-4cdf-b0ed-8c54b27e3ad6",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SYSTEM\\CurrentControlSet\\Control\\NetworkProvider\\Order\" and RegistryValueName =~ \"PROVIDERORDER\" and RegistryValueData has \"NPPSpy\" | project Timestamp, DeviceName, AccountName, RegistryKey, RegistryValueData | union (DeviceFileEvents | where FolderPath has_any (\"System32\\\\NPPSPY.dll\", \"NPPSpy.txt\") | project Timestamp, DeviceName, AccountName, FolderPath, FileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"NetworkProvider\\Order\" and action_registry_data contains \"NPPSpy\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=13 OR EventCode=11) (TargetObject=\"*NetworkProvider\\\\Order*\" OR TargetObject=\"*NPPSpy*\" OR TargetFilename=\"*NPPSPY.dll*\" OR TargetFilename=\"*NPPSpy.txt*\") | table _time, host, User, TargetObject, TargetFilename, Details"
+  },
+  {
+    "GUID": "d400090a-d8ca-4be0-982e-c70598a23de9",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" and ProcessCommandLine has_all (\"comsvcs.dll\", \"MiniDump\") and ProcessCommandLine has \"svchost-exe.dmp\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" and action_process_image_command_line contains \"comsvcs.dll\" and action_process_image_command_line contains \"MiniDump\" and action_process_image_command_line contains \"svchost\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*comsvcs.dll*\" CommandLine=\"*MiniDump*\" CommandLine=\"*svchost-exe.dmp*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "6c7a4fd3-5b0b-4b30-a93e-39411b25d889",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"appcmd.exe\" and ProcessCommandLine has \"list apppool\" and ProcessCommandLine has_any (\"/@t:\", \"/@text:\", \"/text:\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"appcmd.exe\" and action_process_image_command_line contains \"list apppool\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\appcmd.exe\" CommandLine=\"*list apppool*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "42510244-5019-48fa-a0e5-66c3b76e6049",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"appcmd.exe\" and ProcessCommandLine has_all (\"list apppool\", \"/config\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"appcmd.exe\" and action_process_image_command_line contains \"list apppool\" and action_process_image_command_line contains \"/config\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\appcmd.exe\" CommandLine=\"*list apppool*\" CommandLine=\"*/config*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "84113186-ed3c-4d0d-8a3c-8980c86c1f4a",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" and ProcessCommandLine has_all (\"keymgr\", \"KRShowKeyMgr\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" and action_process_image_command_line contains \"keymgr\" and action_process_image_command_line contains \"KRShowKeyMgr\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*keymgr*\" CommandLine=\"*KRShowKeyMgr*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0b207037-813c-4444-ac3f-b597cf280a67",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rpcping.exe\" and ProcessCommandLine has_all (\"-a privacy\", \"-u NTLM\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceNetworkEvents | where InitiatingProcessFileName =~ \"rpcping.exe\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rpcping.exe\" and action_process_image_command_line contains \"-u NTLM\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rpcping.exe\" CommandLine=\"*-a privacy*\" CommandLine=\"*-u NTLM*\" | table _time, host, User, CommandLine"
+  }
+]

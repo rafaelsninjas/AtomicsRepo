@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "b4115c7a-0e92-47f0-a61e-17e7218b2435",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"fsutil.exe\" | where ProcessCommandLine has_all (\"usn\", \"deletejournal\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"fsutil.exe\" | filter action_process_image_command_line contains \"usn\" and action_process_image_command_line contains \"deletejournal\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\fsutil.exe\" CommandLine=\"*usn*deletejournal*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "96e86706-6afd-45b6-95d6-108d23eaf2e9",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"fsutil.exe\" | where ProcessCommandLine has_all (\"file\", \"setZeroData\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"fsutil.exe\" | filter action_process_image_command_line contains \"setZeroData\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\fsutil.exe\" CommandLine=\"*setZeroData*\" | table _time, host, User, CommandLine"
+  }
+]

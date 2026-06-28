@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "bfe6ac15-c50b-4c4f-a186-0fc6b8ba936c",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Software\\Microsoft\\Office\\16.0\\Outlook\\Security\" and RegistryValueName == \"Level\" and RegistryValueData == \"1\" | project Timestamp, DeviceName, AccountName, RegistryKey, RegistryValueData | union (DeviceFileEvents | where FolderPath has @\"Microsoft\\Outlook\" and FileName =~ \"VbaProject.OTM\" | project Timestamp, DeviceName, AccountName, FolderPath, FileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Outlook\\\\Security\" and action_registry_value_name = \"Level\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data | filter action_registry_data = \"1\"",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=13 TargetObject=\"*Outlook\\\\Security*\" Details=\"1\") OR (EventCode=11 TargetFilename=\"*Outlook*VbaProject.OTM\") | table _time, host, User, TargetObject, TargetFilename"
+  }
+]

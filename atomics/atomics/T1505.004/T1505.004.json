@@ -1,0 +1,19 @@
+{
+  "ID": "T1505.004",
+  "Title": "IIS Components",
+  "Description": "Adversaries install malicious IIS modules or components on a web server to gain persistence and intercept or manipulate web traffic.",
+  "atomic_tests": [
+    {
+      "title": "Install IIS Module using AppCmd.exe",
+      "auto_generated_guid": "53adbdfa-8200-490c-871c-d3b1ab3324b2",
+      "description": "Uses AppCmd.exe to install a new native IIS module backed by a DLL on disk.",
+      "command": "%windir%\\system32\\inetsrv\\appcmd.exe install module /name:#{module_name} /image:#{dll_path}\n"
+    },
+    {
+      "title": "Install IIS Module using PowerShell Cmdlet New-WebGlobalModule",
+      "auto_generated_guid": "cc3381fb-4bd0-405c-a8e4-6cacfac3b06c",
+      "description": "Uses the New-WebGlobalModule PowerShell cmdlet to install a new native IIS module backed by a DLL on disk.",
+      "command": "New-WebGlobalModule -Name #{module_name} -Image #{dll_path}\n"
+    }
+  ]
+}

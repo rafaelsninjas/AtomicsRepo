@@ -1,0 +1,68 @@
+[
+  {
+    "GUID": "dcebead7-6c28-4b4b-bf3c-79deb1b1fc7f",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"vssadmin.exe\" and ProcessCommandLine has_all (\"create\", \"shadow\", \"/for=\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"vssadmin.exe\" and action_process_image_command_line contains \"create shadow\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\vssadmin.exe\" CommandLine=\"*create*\" CommandLine=\"*shadow*\" CommandLine=\"*/for=*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c6237146-9ea6-4711-85c9-c56d263a6b03",
+    "Defender": "DeviceProcessEvents | where (FileName =~ \"cmd.exe\" and ProcessCommandLine has_all (\"copy\", \"NTDS.dit\", \"HarddiskVolumeShadowCopy\")) or (FileName =~ \"reg.exe\" and ProcessCommandLine has_all (\"save\", \"HKLM\\\\SYSTEM\")) | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_command_line contains \"NTDS.dit\" or (action_process_image_name = \"reg.exe\" and action_process_image_command_line contains \"HKLM\\SYSTEM\")) | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (CommandLine=\"*NTDS.dit*\" OR (Image=\"*\\\\reg.exe\" CommandLine=\"*HKLM\\\\SYSTEM*\")) | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "2364e33d-ceab-4641-8468-bfb1d7cc2723",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"ntdsutil.exe\" and ProcessCommandLine has_all (\"ac i ntds\", \"ifm\", \"create full\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"ntdsutil.exe\" and action_process_image_command_line contains \"ifm\" and action_process_image_command_line contains \"create full\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\ntdsutil.exe\" CommandLine=\"*ifm*\" CommandLine=\"*create full*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "224f7de0-8f0a-4a94-b5d8-989b036c86da",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" and ProcessCommandLine has_all (\"shadowcopy\", \"call create\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" and action_process_image_command_line contains \"shadowcopy\" and action_process_image_command_line contains \"call create\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*shadowcopy*\" CommandLine=\"*call create*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "d893459f-71f0-484d-9808-ec83b2b64226",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" and ProcessCommandLine has_all (\"/node:\", \"shadowcopy\", \"call create\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" and action_process_image_command_line contains \"/node:\" and action_process_image_command_line contains \"shadowcopy\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*/node:*\" CommandLine=\"*shadowcopy*\" CommandLine=\"*call create*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "21c7bf80-3e8b-40fa-8f9d-f5b194ff2865",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wmic.exe\" and ProcessCommandLine has_all (\"/node:\", \"process call create\") and ProcessCommandLine has \"esentutl.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wmic.exe\" and action_process_image_command_line contains \"process call create\" and action_process_image_command_line contains \"esentutl.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wmic.exe\" CommandLine=\"*process call create*\" CommandLine=\"*esentutl.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "542bb97e-da53-436b-8e43-e0a7d31a6c24",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"win32_shadowcopy\", \"Create\", \"ClientAccessible\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") and action_process_image_command_line contains \"win32_shadowcopy\" and action_process_image_command_line contains \"ClientAccessible\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*win32_shadowcopy*\" CommandLine=\"*ClientAccessible*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "21748c28-2793-4284-9e07-d6d028b66702",
+    "Defender": "DeviceProcessEvents | where (FileName =~ \"vssadmin.exe\" and ProcessCommandLine has \"create shadow\") or (FileName =~ \"cmd.exe\" and ProcessCommandLine has_all (\"mklink\", \"/D\", \"HarddiskVolumeShadowCopy\")) | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_command_line contains \"create shadow\" or (action_process_image_command_line contains \"mklink\" and action_process_image_command_line contains \"HarddiskVolumeShadowCopy\")) | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (CommandLine=\"*create shadow*\" OR (CommandLine=\"*mklink*\" CommandLine=\"*HarddiskVolumeShadowCopy*\")) | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b385996c-0e7d-4e27-95a4-aca046b119a7",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"diskshadow.exe\" and ProcessCommandLine has \"/s\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"diskshadow.exe\" and action_process_image_command_line contains \"/s\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\diskshadow.exe\" CommandLine=\"*/s*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f57cb283-c131-4e2f-8a6c-363d575748b2",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Underlay-Copy\", \"-Mode MFT\") and ProcessCommandLine has \"ntds.dit\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") and action_process_image_command_line contains \"Underlay-Copy\" and action_process_image_command_line contains \"-Mode MFT\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Underlay-Copy*\" CommandLine=\"*-Mode MFT*\" CommandLine=\"*ntds.dit*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c7be89f7-5d06-4321-9f90-8676a77e0502",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Underlay-Copy\", \"-Mode Metadata\") and ProcessCommandLine has \"ntds.dit\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") and action_process_image_command_line contains \"Underlay-Copy\" and action_process_image_command_line contains \"-Mode Metadata\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Underlay-Copy*\" CommandLine=\"*-Mode Metadata*\" CommandLine=\"*ntds.dit*\" | table _time, host, User, CommandLine"
+  }
+]

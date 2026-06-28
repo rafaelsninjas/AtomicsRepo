@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "14d55ca0-920e-4b44-8425-37eedd72b173",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"psiphon3.exe\" or ProcessCommandLine has \"Psiphon.bat\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"psiphon3.exe\" or action_process_image_command_line contains \"Psiphon.bat\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\psiphon3.exe\" OR CommandLine=\"*Psiphon.bat*\") | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "7b9d85e5-c4ce-4434-8060-d3de83595e69",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"tor.exe\" or ProcessCommandLine has \"tor.exe\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"tor.exe\" or action_process_image_command_line contains \"tor.exe\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\tor.exe\" OR CommandLine=\"*tor.exe*\") | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "5ff9d047-6e9c-4357-b39b-5cf89d9b59c7",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"tor\", \"systemctl\", \"sysrc\") | where ProcessCommandLine has_any (\"systemctl start tor\", \"tor_enable\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS | filter action_process_image_command_line contains \"systemctl start tor\" or action_process_image_command_line contains \"tor_enable\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"linux:auditd\" (CommandLine=\"*systemctl start tor*\" OR CommandLine=\"*tor_enable*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "12631354-fdbc-4164-92be-402527e748da",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"osascript\" | where ProcessCommandLine has \"tell application \\\"Terminal\\\" to do script \\\"tor\\\"\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"osascript\" | filter action_process_image_command_line contains \"Terminal\" and action_process_image_command_line contains \"tor\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"macos:unifiedlog\" CommandLine=\"*osascript*\" CommandLine=\"*Terminal*\" CommandLine=\"*tor*\" | table _time, host, user, CommandLine"
+  }
+]

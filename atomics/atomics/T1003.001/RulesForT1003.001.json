@@ -1,0 +1,86 @@
+[
+  {
+    "GUID": "0be2230c-9ab3-4ac2-8826-3199b9a0ebf8",
+    "Defender": "DeviceProcessEvents | where FileName has \"procdump\" and ProcessCommandLine has_all (\"-ma\", \"lsass.exe\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"procdump\" and action_process_image_command_line contains \"-ma\" and action_process_image_command_line contains \"lsass.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*procdump*\" CommandLine=\"*-ma*\" CommandLine=\"*lsass.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "2536dee2-12fb-459a-8c37-971844fa73be",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rundll32.exe\" and ProcessCommandLine has_all (\"comsvcs.dll\", \"MiniDump\") and ProcessCommandLine has \"lsass\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rundll32.exe\" and action_process_image_command_line contains \"comsvcs.dll\" and action_process_image_command_line contains \"MiniDump\" and action_process_image_command_line contains \"lsass\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rundll32.exe\" CommandLine=\"*comsvcs.dll*\" CommandLine=\"*MiniDump*\" CommandLine=\"*lsass*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7ae7102c-a099-45c8-b985-4c7a2d05790d",
+    "Defender": "DeviceProcessEvents | where FileName has_any (\"Outflank-Dumpert\", \"dumpert\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FileName has \"dumpert.dmp\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"dumpert\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*dumpert*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "dddd4aca-bbed-46f0-984d-e4c5971c51ea",
+    "Defender": "DeviceProcessEvents | where FileName has \"nanodump\" and ProcessCommandLine has \"-w\" and ProcessCommandLine has \"nanodump.dmp\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"nanodump\" and action_process_image_command_line contains \"-w\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*nanodump*\" CommandLine=\"*-w*\" CommandLine=\"*nanodump.dmp*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "dea6c349-f1c6-44f3-87a1-1ed33a59a607",
+    "Defender": "DeviceProcessEvents | where InitiatingProcessFileName =~ \"Taskmgr.exe\" and FileName in~ (\"lsass.exe\", \"werfault.exe\") | project Timestamp, DeviceName, AccountName, FileName, InitiatingProcessFileName | union (DeviceFileEvents | where FolderPath has \"lsass\" and FileName endswith \".dmp\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.FILE and action_file_name contains \"lsass\" and action_file_name contains \".dmp\" | fields agent_hostname, actor_effective_username, action_file_path, causality_actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=11 TargetFilename=\"*lsass*.dmp\" | table _time, host, User, Image, TargetFilename"
+  },
+  {
+    "GUID": "453acf13-1dbd-47d7-b28a-172ce9228023",
+    "Defender": "DeviceProcessEvents | where FileName has \"mimikatz\" and ProcessCommandLine has_all (\"sekurlsa::minidump\", \"sekurlsa::logonpasswords\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"mimikatz\" and action_process_image_command_line contains \"sekurlsa::minidump\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*mimikatz*\" CommandLine=\"*sekurlsa::minidump*\" CommandLine=\"*sekurlsa::logonpasswords*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c37bc535-5c62-4195-9cc3-0517673171d8",
+    "Defender": "DeviceProcessEvents | where FileName has \"pypykatz\" and ProcessCommandLine has_all (\"live\", \"lsa\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"pypykatz\" and action_process_image_command_line contains \"live lsa\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*pypykatz*\" OR CommandLine=\"*pypykatz*\") CommandLine=\"*live lsa*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "6502c8f0-b775-4dbd-9193-1298f56b6781",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Out-Minidump\", \"lsass\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") and action_process_image_command_line contains \"Out-Minidump\" and action_process_image_command_line contains \"lsass\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Out-Minidump*\" CommandLine=\"*lsass*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "7cede33f-0acd-44ef-9774-15511300b24b",
+    "Defender": "DeviceProcessEvents | where FileName has \"procdump\" and ProcessCommandLine has_all (\"-mm\", \"lsass.exe\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"procdump\" and action_process_image_command_line contains \"-mm\" and action_process_image_command_line contains \"lsass.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*procdump*\" CommandLine=\"*-mm*\" CommandLine=\"*lsass.exe*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "66fb0bc1-3c3f-47e9-a298-550ecfefacbc",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"Invoke-Mimikatz\", \"-DumpCreds\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") and action_process_image_command_line contains \"Invoke-Mimikatz\" and action_process_image_command_line contains \"-DumpCreds\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Invoke-Mimikatz*\" CommandLine=\"*-DumpCreds*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "9d0072c8-7cca-45c4-bd14-f852cfa35cf0",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"createdump.exe\" and ProcessCommandLine has \"-u\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"createdump.exe\" and action_process_image_command_line contains \"-u\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\createdump.exe\" CommandLine=\"*-u*\" CommandLine=\"*dotnet-lsass.dmp*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "86fc3f40-237f-4701-b155-81c01c48d697",
+    "Defender": "DeviceProcessEvents | where FileName has \"xordump\" and ProcessCommandLine has_all (\"-out\", \"-x\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"xordump\" and action_process_image_command_line contains \"-out\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*xordump*\" CommandLine=\"*-out*\" CommandLine=\"*-x*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "47a539d1-61b9-4364-bf49-a68bc2a95ef0",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rdrleakdiag.exe\" and ProcessCommandLine has_all (\"/p\", \"/fullmemdmp\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"rdrleakdiag.exe\" and action_process_image_command_line contains \"/fullmemdmp\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\rdrleakdiag.exe\" CommandLine=\"*/fullmemdmp*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "eb5adf16-b601-4926-bca7-dad22adffb37",
+    "Defender": "DeviceProcessEvents | where FileName has \"nanodump\" and ProcessCommandLine has \"--silent-process-exit\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FolderPath has \"SilentProcessExit\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name contains \"nanodump\" and action_process_image_command_line contains \"--silent-process-exit\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*nanodump*\" CommandLine=\"*--silent-process-exit*\" | table _time, host, User, CommandLine"
+  }
+]

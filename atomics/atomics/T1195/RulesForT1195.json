@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "82a9f001-94c5-495e-9ed5-f530dbded5e2",
+    "Defender": "DeviceProcessEvents | where (FileName =~ \"cmd.exe\" and ProcessCommandLine has \"ExplorerSync.db\") or (FileName =~ \"schtasks.exe\" and ProcessCommandLine has \"ExplorerSync\" and ProcessCommandLine has \"javaw\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine | union (DeviceFileEvents | where FileName =~ \"ExplorerSync.db\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"schtasks.exe\" and action_process_image_command_line contains \"ExplorerSync\") or (action_process_image_command_line contains \"ExplorerSync.db\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 (CommandLine=\"*ExplorerSync.db*\" OR (Image=\"*\\\\schtasks.exe\" CommandLine=\"*ExplorerSync*\" CommandLine=\"*javaw*\"))) OR (EventCode=11 TargetFilename=\"*ExplorerSync.db*\") | table _time, host, User, CommandLine, TargetFilename"
+  }
+]

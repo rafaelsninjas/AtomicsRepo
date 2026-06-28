@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "090e5aa5-32b6-473b-a49b-21e843a56896",
+    "Defender": "DeviceFileEvents | where FolderPath has_any (\"WindowsPowerShell\\\\profile.ps1\", \"Microsoft.PowerShell_profile.ps1\") | where ActionType in (\"FileCreated\", \"FileModified\") | project Timestamp, DeviceName, AccountName, FolderPath, FileName, InitiatingProcessFileName, InitiatingProcessCommandLine | union (DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has \"Add-Content\" and ProcessCommandLine has \"Start-Process\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Add-Content\" and action_process_image_command_line contains \"Start-Process\" and action_process_image_command_line contains \"profile\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Add-Content*\" CommandLine=\"*Start-Process*\" CommandLine=\"*profile*\") OR (EventCode=11 TargetFilename=\"*profile.ps1\") | table _time, host, User, CommandLine, TargetFilename"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "f7d38f47-c61b-47cc-a59d-fc0368f47ed0",
+    "Defender": "DeviceFileEvents | where FolderPath has @\"System32\\spool\\prtprocs\\x64\" and FileName =~ \"AtomicTest.dll\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName | union (DeviceRegistryEvents | where RegistryKey has @\"Print\\Environments\\Windows x64\\Print Processors\\AtomicRedTeam\" and RegistryValueName =~ \"Driver\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueData)",
+    "Cortex": "dataset = xdr_data | filter (event_type = ENUM.FILE and action_file_name = \"AtomicTest.dll\" and action_file_path contains \"prtprocs\\\\x64\") or (event_type = ENUM.REGISTRY and action_registry_key_name contains \"Print Processors\\\\AtomicRedTeam\" and action_registry_value_name = \"Driver\") | fields agent_hostname, actor_effective_username, action_file_path, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=11 TargetFilename=\"*prtprocs\\\\x64\\\\AtomicTest.dll\") OR (EventCode=13 TargetObject=\"*Print Processors\\\\AtomicRedTeam\\\\Driver\") | table _time, host, User, TargetFilename, TargetObject, Details"
+  }
+]

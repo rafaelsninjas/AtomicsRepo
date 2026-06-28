@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "0b2eadeb-4a64-4449-9d43-3d999f4a317b",
+    "Defender": "DeviceFileEvents | where FolderPath has \"System32\" and FileName =~ \"termsrv.dll\" and ActionType in (\"FileModified\", \"FileCreated\", \"FileRenamed\") | project Timestamp, DeviceName, ActionType, FolderPath, FileName, InitiatingProcessFileName, InitiatingProcessCommandLine | union (DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"termsrv.dll\" and ProcessCommandLine has_any (\"Set-Acl\", \"Copy-Item\", \"Move-Item\", \"Add-Content\") | project Timestamp, DeviceName, ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"termsrv.dll\" and (action_process_image_command_line contains \"Set-Acl\" or action_process_image_command_line contains \"Copy-Item\" or action_process_image_command_line contains \"Move-Item\" or action_process_image_command_line contains \"Add-Content\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*termsrv.dll*\" (CommandLine=\"*Set-Acl*\" OR CommandLine=\"*Copy-Item*\" OR CommandLine=\"*Move-Item*\" OR CommandLine=\"*Add-Content*\")) OR (EventCode IN (2,11) TargetFilename=\"*\\\\System32\\\\termsrv.dll\" OR TargetFilename=\"*\\\\System32\\\\termsrv_backup.dll\") | table _time, host, User, CommandLine, TargetFilename"
+  },
+  {
+    "GUID": "18136e38-0530-49b2-b309-eed173787471",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"System\\CurrentControlSet\\services\\TermService\\Parameters\" and RegistryValueName =~ \"ServiceDll\" | where RegistryValueData != \"C:\\\\Windows\\\\System32\\\\termsrv.dll\" | project Timestamp, DeviceName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessFileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"CurrentControlSet\\\\services\\\\TermService\\\\Parameters\" and action_registry_value_name = \"ServiceDll\" | filter not action_registry_data contains \"System32\\\\termsrv.dll\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*TermService\\\\Parameters\\\\ServiceDll*\" NOT Details=\"*System32\\\\termsrv.dll*\" | table _time, host, TargetObject, Details, Image"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "dbf4f5a9-b8e0-46a3-9841-9ad71247239e",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"cmd.exe\") | where ProcessCommandLine has_any (\"GetToken.ps1\", \"CreateProcessFromParent\", \"getowner\") and InitiatingProcessParentFileName =~ \"lsass.exe\" or ProcessCommandLine has \"GetToken.ps1\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessParentFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"cmd.exe\") | filter action_process_image_command_line contains \"GetToken.ps1\" or action_process_image_command_line contains \"CreateProcessFromParent\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, actor_process_image_parent_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*GetToken.ps1*\" OR CommandLine=\"*CreateProcessFromParent*\" | table _time, host, User, CommandLine, ParentImage"
+  },
+  {
+    "GUID": "ccf4ac39-ec93-42be-9035-90e2f26bcd92",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"powershell.exe\" | where ProcessCommandLine has_all (\"downloadstring\", \"Get-WinlogonTokenSystem.ps1\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"powershell.exe\" | filter action_process_image_command_line contains \"Get-WinlogonTokenSystem\" or action_process_image_command_line contains \"downloadstring\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*downloadstring*\" CommandLine=\"*Get-WinlogonTokenSystem*\" | table _time, host, User, CommandLine"
+  }
+]

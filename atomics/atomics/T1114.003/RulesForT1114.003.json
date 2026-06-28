@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "3234117e-151d-4254-9150-3d0bac41e38c",
+    "Defender": "CloudAppEvents | where Application == \"Microsoft Exchange Online\" and ActionType == \"New-InboxRule\" | where RawEventData has \"ForwardTo\" and (RawEventData has \"Atomic Red Team Email Rule\" or RawEventData has \"Atomic_Operator@fakeemail.aq\") | project Timestamp, AccountDisplayName, ActionType, RawEventData",
+    "Cortex": "dataset = msft_o365_activity_logs | filter operation_name = \"New-InboxRule\" and operation_parameters contains \"ForwardTo\" | fields _time, user_principal_name, operation_name, operation_parameters",
+    "Splunk": "index=o365 sourcetype=\"o365:management:activity\" Operation=\"New-InboxRule\" Parameters{}=\"*ForwardTo*\" (Parameters{}=\"*Atomic Red Team Email Rule*\" OR Parameters{}=\"*Atomic_Operator@fakeemail.aq*\") | table _time, UserId, Operation, Parameters"
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "GUID": "3f987809-3681-43c8-bcd8-b3ff3a28533a",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-Kerberoast\" or ProcessCommandLine has \"EmpireProject/Empire\" and ProcessCommandLine has \"Invoke-Kerberoast.ps1\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-Kerberoast\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-Kerberoast*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "14625569-6def-4497-99ac-8e7817105b55",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"rubeus.exe\" or ProcessCommandLine has_all (\"klist\", \"purge\") or ProcessCommandLine has_all (\"rubeus\", \"kerberoast\", \"/outfile:\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"rubeus.exe\" or action_process_image_command_line contains \"kerberoast\") | filter action_process_image_command_line contains \"/outfile:\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\rubeus.exe\" OR CommandLine=\"*kerberoast*\") CommandLine=\"*/outfile:*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "e6f4affd-d826-4871-9a62-6c9004b8fe06",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"setspn.exe\" | where ProcessCommandLine has \"-T\" and ProcessCommandLine has \"-Q\" and ProcessCommandLine has \"*/*\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"setspn.exe\" | filter action_process_image_command_line contains \"-Q\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\setspn.exe\" CommandLine=\"*-T*\" CommandLine=\"*-Q*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "988539bc-2ed7-4e62-aec6-7c5cf6680863",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"System.IdentityModel\" and ProcessCommandLine has \"KerberosRequestorSecurityToken\" and ProcessCommandLine has \"HTTP/\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"KerberosRequestorSecurityToken\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*KerberosRequestorSecurityToken*\" CommandLine=\"*HTTP/*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "902f4ed2-1aba-4133-90f2-cff6d299d6da",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"setspn.exe\" and ProcessCommandLine has \"KerberosRequestorSecurityToken\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"setspn.exe\" and action_process_image_command_line contains \"KerberosRequestorSecurityToken\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*setspn.exe*\" CommandLine=\"*KerberosRequestorSecurityToken*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "78d10e20-c874-45f2-a9df-6fea0120ec27",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"Kerberoasting\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"WinPwn\" and action_process_image_command_line contains \"Kerberoasting\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WinPwn*\" CommandLine=\"*Kerberoasting*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "29094950-2c96-4cbd-b5e4-f7c65079678f",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-Rubeus\" and ProcessCommandLine has \"kerberoast\" and ProcessCommandLine has \"format:hashcat\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-Rubeus\" and action_process_image_command_line contains \"kerberoast\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Invoke-Rubeus*\" CommandLine=\"*kerberoast*\" | table _time, host, User, CommandLine"
+  }
+]

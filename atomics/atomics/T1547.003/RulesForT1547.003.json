@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "df1efab7-bc6d-4b88-8be9-91f55ae017aa",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\AtomicTest\" | where RegistryValueName in (\"DllName\",\"Enabled\",\"InputProvider\") | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"W32Time\\\\TimeProviders\\\\AtomicTest\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*W32Time\\\\TimeProviders\\\\AtomicTest*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "29e0afca-8d1d-471a-8d34-25512fc48315",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders\\NtpServer\" | where RegistryValueName in (\"DllName\",\"Enabled\",\"InputProvider\") and RegistryValueData has \"AtomicTest.dll\" | project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"W32Time\\\\TimeProviders\\\\NtpServer\" and action_registry_data contains \"AtomicTest.dll\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_value_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=13 TargetObject=\"*W32Time\\\\TimeProviders\\\\NtpServer*\" Details=\"*AtomicTest.dll*\" | table _time, host, User, TargetObject, Details"
+  }
+]

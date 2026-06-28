@@ -1,0 +1,31 @@
+{
+  "ID": "T1555.001",
+  "Title": "Credentials from Password Stores: Keychain",
+  "Description": "This technique covers methods adversaries use to access, export, import, or copy credentials and certificates stored in the macOS Keychain.",
+  "atomic_tests": [
+    {
+      "title": "Keychain Dump",
+      "auto_generated_guid": "88e1fa00-bf63-4e5b-a3e1-e2ea51c8cca6",
+      "description": "Dumps keychain credential information from the login.keychain file using the security utility.",
+      "command": "sudo security dump-keychain -d login.keychain"
+    },
+    {
+      "title": "Export Certificate Item(s)",
+      "auto_generated_guid": "1864fdec-ff86-4452-8c30-f12507582a93",
+      "description": "Finds all certificate items in the keychain and exports them to a local file in PEM format.",
+      "command": "security find-certificate -a -p > #{cert_export}\n"
+    },
+    {
+      "title": "Import Certificate Item(s) into Keychain",
+      "auto_generated_guid": "e544bbcb-c4e0-4bd0-b614-b92131635f59",
+      "description": "Imports a PEM certificate file into a keychain using the security utility.",
+      "command": "security import #{cert_export} -k\n"
+    },
+    {
+      "title": "Copy Keychain using cat utility",
+      "auto_generated_guid": "5c32102a-c508-49d3-978f-288f8a9f6617",
+      "description": "Copies the login keychain database file using the cat utility, similar to Atomic Stealer malware behavior.",
+      "command": "cat ~/Library/Keychains/login.keychain-db > #{keychain_export}\n"
+    }
+  ]
+}

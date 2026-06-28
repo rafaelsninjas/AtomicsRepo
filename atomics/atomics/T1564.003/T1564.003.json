@@ -1,0 +1,25 @@
+{
+  "ID": "T1564.003",
+  "Title": "Hide Artifacts: Hidden Window",
+  "Description": "This technique covers launching processes or browsers in a hidden or headless window state so that the execution is not visible to the user on the system.",
+  "atomic_tests": [
+    {
+      "title": "Hidden Window",
+      "auto_generated_guid": "f151ee37-9e2b-47e6-80e4-550b9f999b7a",
+      "description": "Launches PowerShell with a hidden window style to run calc.exe without a visible window.",
+      "command": "Start-Process #{powershell_command}\n"
+    },
+    {
+      "title": "Headless Browser Accessing Mockbin",
+      "auto_generated_guid": "0ad9ab92-c48c-4f08-9b20-9633277c4646",
+      "description": "Launches a headless browser to access a remote Mockbin URL without displaying a window.",
+      "command": "start \"\" #{browser} --headless --disable-gpu https://mockbin.org/bin/#{bin_id}\n"
+    },
+    {
+      "title": "Hidden Window-Conhost Execution",
+      "auto_generated_guid": "5510d22f-2595-4911-8456-4d630c978616",
+      "description": "Runs conhost.exe in headless mode to execute calc.exe without showing a visible console window.",
+      "command": "conhost.exe --headless calc.exe\n"
+    }
+  ]
+}

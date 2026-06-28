@@ -1,0 +1,44 @@
+[
+  {
+    "GUID": "4c4959bf-addf-4b4a-be86-8d09cc1857aa",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cmd.exe\",\"whoami.exe\",\"wmic.exe\",\"quser.exe\",\"qwinsta.exe\") | where ProcessCommandLine has_any (\"whoami\", \"wmic useraccount get /ALL\", \"quser /SERVER\", \"qwinsta\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"cmd.exe\",\"whoami.exe\",\"wmic.exe\",\"quser.exe\",\"qwinsta.exe\") | filter action_process_image_command_line contains \"whoami\" or action_process_image_command_line contains \"useraccount get\" or action_process_image_command_line contains \"qwinsta\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\cmd.exe\" OR Image=\"*\\\\wmic.exe\" OR Image=\"*\\\\quser.exe\" OR Image=\"*\\\\qwinsta.exe\") (CommandLine=\"*whoami*\" OR CommandLine=\"*useraccount get*\" OR CommandLine=\"*qwinsta*\" OR CommandLine=\"*computers.txt*\" OR CommandLine=\"*usernames.txt*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "2a9b677d-a230-44f4-ad86-782df1ef108c",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"users\",\"w\",\"who\") | where InitiatingProcessFileName in~ (\"sh\",\"bash\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"users\",\"w\",\"who\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux_secure\" OR sourcetype=\"osquery:results\" OR sourcetype=\"syslog\") (process=\"users\" OR process=\"w\" OR process=\"who\" OR command=\"users\" OR command=\"w\" OR command=\"who\") | table _time, host, user, process, command"
+  },
+  {
+    "GUID": "29857f27-a36f-4f7e-8084-4557cd6207ca",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") | where ProcessCommandLine has_all (\"Invoke-UserHunter\", \"Stealth\") or ProcessCommandLine has \"PowerView.ps1\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") | filter action_process_image_command_line contains \"Invoke-UserHunter\" or action_process_image_command_line contains \"PowerSploit\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" (CommandLine=\"*Invoke-UserHunter*\" OR CommandLine=\"*PowerView.ps1*\" OR CommandLine=\"*PowerSploit*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "dcb6cdee-1fb0-4087-8bf8-88cfd136ba51",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") | where ProcessCommandLine has_all (\"System.Environment\", \"UserName\") and ProcessCommandLine has \"CurrentactiveUser.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") | filter action_process_image_command_line contains \"System.Environment\" and action_process_image_command_line contains \"CurrentactiveUser.txt\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*System.Environment*\" CommandLine=\"*CurrentactiveUser.txt*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "1392bd0f-5d5a-429e-81d9-eb9d4d4d5b3b",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\") | where ProcessCommandLine has_all (\"WindowsIdentity\", \"GetCurrent\") and ProcessCommandLine has \"CurrentUserObject.txt\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\") | filter action_process_image_command_line contains \"WindowsIdentity\" and action_process_image_command_line contains \"GetCurrent\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*WindowsIdentity*\" CommandLine=\"*GetCurrent*\" CommandLine=\"*CurrentUserObject.txt*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "3d257a03-eb80-41c5-b744-bb37ac7f65c7",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\",\"pwsh.exe\",\"whoami.exe\") | where ProcessCommandLine has \"whoami.exe /all\" and ProcessCommandLine matches regex @\"rad[A-Z0-9]{5}\\.tmp\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\",\"pwsh.exe\",\"whoami.exe\") | filter action_process_image_command_line contains \"whoami.exe /all\" and action_process_image_command_line contains \".tmp\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\whoami.exe\") CommandLine=\"*whoami.exe /all*\" CommandLine=\"*rad*.tmp*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "ba38e193-37a6-4c41-b214-61b33277fe36",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cmd.exe\",\"net.exe\",\"query.exe\") | where ProcessCommandLine has_any (\"echo Username:\", \"net users\", \"query user\") and ProcessCommandLine has \"user_info_\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"cmd.exe\",\"net.exe\",\"query.exe\") | filter action_process_image_command_line contains \"net users\" or action_process_image_command_line contains \"query user\" or action_process_image_command_line contains \"user_info_\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\cmd.exe\" OR Image=\"*\\\\net.exe\" OR Image=\"*\\\\query.exe\") (CommandLine=\"*net users*\" OR CommandLine=\"*query user*\" OR CommandLine=\"*user_info_*\") | table _time, host, User, CommandLine"
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "GUID": "68981660-6670-47ee-a5fa-7e74806420a4",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has \"query\" and ProcessCommandLine has @\"HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Internet Explorer\" and ProcessCommandLine has \"svcVersion\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"query\" and action_process_image_command_line contains \"Internet Explorer\" and action_process_image_command_line contains \"svcVersion\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*query*\" CommandLine=\"*Internet Explorer*\" CommandLine=\"*svcVersion*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "c49978f6-bd6e-4221-ad2c-9e3e30cc1e3b",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-ItemProperty\" and ProcessCommandLine has @\"CurrentVersion\\Uninstall\" and ProcessCommandLine has_any (\"DisplayName\", \"DisplayVersion\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-ItemProperty\" and action_process_image_command_line contains \"CurrentVersion\\\\Uninstall\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-ItemProperty*\" CommandLine=\"*CurrentVersion\\\\Uninstall*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "103d6533-fd2a-4d08-976a-4a598565280f",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"/usr/libexec/PlistBuddy\" and ProcessCommandLine has \"Safari.app/Contents/Info.plist\" and ProcessCommandLine has_any (\"CFBundleShortVersionString\", \"CFBundleVersion\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"PlistBuddy\" | filter action_process_image_command_line contains \"Safari.app/Contents/Info.plist\" and (action_process_image_command_line contains \"CFBundleShortVersionString\" or action_process_image_command_line contains \"CFBundleVersion\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery:results\" OR sourcetype=\"macos_secure\" CommandLine=\"*PlistBuddy*\" CommandLine=\"*Safari.app/Contents/Info.plist*\" (CommandLine=\"*CFBundleShortVersionString*\" OR CommandLine=\"*CFBundleVersion*\") | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "7e79a1b6-519e-433c-ad55-3ff293667101",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"Dotnetsearch\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceNetworkEvents | where RemoteUrl has \"raw.githubusercontent.com/S3cur3Th1sSh1t/WinPwn\" | project Timestamp, DeviceName, RemoteUrl, InitiatingProcessFileName, InitiatingProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"Dotnetsearch\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*Dotnetsearch*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "10ba02d0-ab76-4f80-940d-451633f24c5b",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"dotnet -consoleoutput\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"dotnet -consoleoutput\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*dotnet -consoleoutput*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "0bb64470-582a-4155-bde2-d6003a95ed34",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"WinPwn.ps1\" and ProcessCommandLine has \"powerSQL\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"WinPwn.ps1\" and action_process_image_command_line contains \"powerSQL\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*WinPwn.ps1*\" CommandLine=\"*powerSQL*\" | table _time, host, User, CommandLine"
+  }
+]

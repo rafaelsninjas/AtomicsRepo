@@ -1,0 +1,80 @@
+[
+  {
+    "GUID": "1c91e740-1729-4329-b779-feba6e71d048",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"winword.exe\", \"powershell.exe\") | where ProcessCommandLine has_all (\"Invoke-MalDoc\", \"T1055-macrocode.txt\") or ProcessCommandLine has_any (\"officeProduct\", \"-sub \\\"Execute\\\"\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"winword.exe\", \"powershell.exe\") | filter action_process_image_command_line contains \"Invoke-MalDoc\" or action_process_image_command_line contains \"T1055-macrocode.txt\" or action_process_image_command_line contains \"officeProduct\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\winword.exe\" OR Image=\"*\\\\powershell.exe\") (CommandLine=\"*Invoke-MalDoc*\" OR CommandLine=\"*T1055-macrocode.txt*\" OR CommandLine=\"*officeProduct*\") | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "3203ad24-168e-4bec-be36-f79b13ef8a83",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"psexec.exe\", \"mimikatz.exe\") | where ProcessCommandLine has_all (\"lsadump::lsa\", \"/inject\", \"/id:500\") or ProcessCommandLine has \"accepteula\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"psexec.exe\" or action_process_image_name = \"mimikatz.exe\") | filter action_process_image_command_line contains \"lsadump::lsa\" and action_process_image_command_line contains \"/inject\" and action_process_image_command_line contains \"/id:500\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\PsExec.exe\" OR Image=\"*\\\\mimikatz.exe\") CommandLine=\"*lsadump::lsa*\" CommandLine=\"*/inject*\" CommandLine=\"*/id:500*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "c6952f41-6cf0-450a-b352-2ca8dae7c178",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"InjectView.exe\" or ProcessCommandLine has \"InjectView.exe\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessParentFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"InjectView.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\InjectView.exe\" | table _time, host, User, Image, ParentImage, CommandLine"
+  },
+  {
+    "GUID": "49543237-25db-497b-90df-d0a0a6e8fe2c",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"redVanity.exe\" or ProcessCommandLine has \"redVanity.exe\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName in~ (\"calc.exe\", \"CalculatorApp.exe\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"redVanity.exe\" or action_process_image_name in (\"calc.exe\", \"CalculatorApp.exe\")) | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\redVanity.exe\" OR Image=\"*\\\\calc.exe\" OR Image=\"*\\\\CalculatorApp.exe\") | table _time, host, User, Image, ParentImage, CommandLine"
+  },
+  {
+    "GUID": "0128e48e-8c1a-433a-a11a-a5387384f1e1",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"searchVuln.exe\", \"RWXinjectionLocal.exe\") or ProcessCommandLine has_any (\"msys-2.0.dll\", \"VirtualAddress\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"searchVuln.exe\", \"RWXinjectionLocal.exe\") | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\searchVuln.exe\" OR Image=\"*\\\\RWXinjectionLocal.exe\" OR CommandLine=\"*msys-2.0.dll*\") | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "2315ce15-38b6-46ac-a3eb-5e21abef2545",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"UuidFromStringA.exe\" and ProcessCommandLine has \"-debug\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"UuidFromStringA.exe\" and action_process_image_command_line contains \"-debug\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\UuidFromStringA.exe\" CommandLine=\"*-debug*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "7362ecef-6461-402e-8716-7410e1566400",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"EtwpCreateEtwThread.exe\" and ProcessCommandLine has \"-debug\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"EtwpCreateEtwThread.exe\" and action_process_image_command_line contains \"-debug\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\EtwpCreateEtwThread.exe\" CommandLine=\"*-debug*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "a0c1725f-abcd-40d6-baac-020f3cf94ecd",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"RtlCreateUserThread.exe\" and ProcessCommandLine has_all (\"-pid\", \"-debug\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"werfault.exe\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"RtlCreateUserThread.exe\" or action_process_image_name = \"werfault.exe\") | filter action_process_image_command_line contains \"-pid\" or action_process_image_name = \"werfault.exe\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\RtlCreateUserThread.exe\" CommandLine=\"*-pid*\" CommandLine=\"*-debug*\") OR Image=\"*\\\\werfault.exe\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "69534efc-d5f5-4550-89e6-12c6457b9edd",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"CreateRemoteThread.exe\" and ProcessCommandLine has_all (\"-pid\", \"-debug\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"werfault.exe\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"CreateRemoteThread.exe\" or action_process_image_name = \"werfault.exe\") | filter action_process_image_command_line contains \"-pid\" or action_process_image_name = \"werfault.exe\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\CreateRemoteThread.exe\" CommandLine=\"*-pid*\" CommandLine=\"*-debug*\") OR Image=\"*\\\\werfault.exe\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "2a4ab5c1-97ad-4d6d-b5d3-13f3a6c94e39",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"CreateRemoteThreadNative.exe\" and ProcessCommandLine has_all (\"-pid\", \"-debug\") | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"werfault.exe\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and (action_process_image_name = \"CreateRemoteThreadNative.exe\" or action_process_image_name = \"werfault.exe\") | filter action_process_image_command_line contains \"-pid\" or action_process_image_name = \"werfault.exe\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\CreateRemoteThreadNative.exe\" CommandLine=\"*-pid*\" CommandLine=\"*-debug*\") OR Image=\"*\\\\werfault.exe\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "2871ed59-3837-4a52-9107-99500ebc87cb",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"CreateThread.exe\" and ProcessCommandLine has \"-debug\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"CreateThread.exe\" and action_process_image_command_line contains \"-debug\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\CreateThread.exe\" CommandLine=\"*-debug*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "2a3c7035-d14f-467a-af94-933e49fe6786",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"CreateThreadNative.exe\" and ProcessCommandLine has \"-debug\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"CreateThreadNative.exe\" and action_process_image_command_line contains \"-debug\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\CreateThreadNative.exe\" CommandLine=\"*-debug*\" | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "0128e48e-8c1a-433a-a11a-a5304734f1e1",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"uuid_injection.exe\" or ProcessCommandLine has \"uuid_injection.exe\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"uuid_injection.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\uuid_injection.exe\" | table _time, host, User, Image, CommandLine"
+  }
+]

@@ -1,0 +1,67 @@
+{
+  "ID": "T1070.006",
+  "Title": "Indicator Removal on Host: Timestomp",
+  "Description": "This technique covers methods adversaries use to modify file access, modification, and creation timestamps, or otherwise manipulate system time, in order to obscure when files were created or altered and to disrupt forensic timeline analysis.",
+  "atomic_tests": [
+    {
+      "title": "Set a file's access timestamp",
+      "auto_generated_guid": "5f9113d5-ed75-47ed-ba23-ea3573d05810",
+      "description": "Uses touch to set a file's last access timestamp to an arbitrary date in 1970.",
+      "command": "touch -a -t 197001010000.00 #{target_filename}\n"
+    },
+    {
+      "title": "Set a file's modification timestamp",
+      "auto_generated_guid": "20ef1523-8758-4898-b5a2-d026cc3d2c52",
+      "description": "Uses touch to set a file's last modification timestamp to an arbitrary date in 1970.",
+      "command": "touch -m -t 197001010000.00 #{target_filename}\n"
+    },
+    {
+      "title": "Set a file's creation timestamp",
+      "auto_generated_guid": "8164a4a6-f99c-4661-ac4f-80f5e4e78d2b",
+      "description": "Temporarily changes the system clock to 1971, creates a file so its creation time reflects that date, then restores the original system time.",
+      "command": "NOW=$(date +%m%d%H%M%Y)\ndate 010100001971\ntouch #{target_filename}\ndate \"$NOW\"\nstat #{target_filename}\n"
+    },
+    {
+      "title": "Modify file timestamps using reference file",
+      "auto_generated_guid": "631ea661-d661-44b0-abdb-7a7f3fc08e50",
+      "description": "Creates a target file and copies the access and modification timestamps from a reference file onto it using touch -r.",
+      "command": "touch #{target_file_path}\ntouch -acmr #{reference_file_path} #{target_file_path}\n"
+    },
+    {
+      "title": "Windows - Modify file creation timestamp with PowerShell",
+      "auto_generated_guid": "b3b2c408-2ff0-4a33-b89b-1cb46a9e6a9c",
+      "description": "Uses PowerShell to overwrite a file's CreationTime property with an arbitrary date.",
+      "command": "Get-ChildItem \"#{file_path}\" | % { $_.CreationTime = \"#{target_date_time}\" }\n"
+    },
+    {
+      "title": "Windows - Modify file last modified timestamp with PowerShell",
+      "auto_generated_guid": "f8f6634d-93e1-4238-8510-f8a90a20dcf2",
+      "description": "Uses PowerShell to overwrite a file's LastWriteTime property with an arbitrary date.",
+      "command": "Get-ChildItem \"#{file_path}\" | % { $_.LastWriteTime = \"#{target_date_time}\" }\n"
+    },
+    {
+      "title": "Windows - Modify file last access timestamp with PowerShell",
+      "auto_generated_guid": "da627f63-b9bd-4431-b6f8-c5b44d061a62",
+      "description": "Uses PowerShell to overwrite a file's LastAccessTime property with an arbitrary date.",
+      "command": "Get-ChildItem \"#{file_path}\" | % { $_.LastAccessTime = \"#{target_date_time}\" }\n"
+    },
+    {
+      "title": "Windows - Timestomp a File",
+      "auto_generated_guid": "d7512c33-3a75-4806-9893-69abc3ccdd43",
+      "description": "Imports a downloaded timestomp.ps1 module and uses it to modify the timestamp of a placed lock file.",
+      "command": "import-module \"#{file_path}\\timestomp.ps1\"\ntimestomp -dest \"#{file_path}\\kxwn.lock\"\n"
+    },
+    {
+      "title": "MacOS - Timestomp Date Modified",
+      "auto_generated_guid": "87fffff4-d371-4057-a539-e3b24c37e564",
+      "description": "Uses macOS's SetFile utility to stomp a file's modification date to an arbitrary value.",
+      "command": "SetFile -m #{target_date} #{target_filename}\n"
+    },
+    {
+      "title": "Event Log Manipulations- Time slipping via Powershell",
+      "auto_generated_guid": "7bcf83bf-f5ef-425c-9d9a-71618ad9ed12",
+      "description": "Changes the system clock forward by a specified number of days using Set-Date, recording the offset for later restoration, to disrupt event log timestamp integrity.",
+      "command": "try{ \n  Set-Date -Date (Get-Date).AddDays(#{days_to_modify})\n  Add-Content \"$env:APPDATA\\slipDays.bak\" #{days_to_modify}\n}\ncatch {exit 1}\n"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "0a2ce662-1efa-496f-a472-2fe7b080db16",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"xcopy.exe\" and ProcessCommandLine has \"/I\" and ProcessCommandLine has \"/Y\" and ProcessCommandLine has \"inetpub\\\\wwwroot\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName | union (DeviceFileEvents | where FolderPath has \"inetpub\\\\wwwroot\" and FileName has_any (\"b.jsp\", \"tests.jsp\", \"cmd.aspx\") | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"xcopy.exe\" and action_process_image_command_line contains \"inetpub\\\\wwwroot\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*\\\\xcopy.exe\" CommandLine=\"*inetpub\\\\wwwroot*\") OR (EventCode=11 TargetFilename=\"*inetpub\\\\wwwroot*\" (TargetFilename=\"*b.jsp\" OR TargetFilename=\"*tests.jsp\" OR TargetFilename=\"*cmd.aspx\")) | table _time, host, User, Image, CommandLine, TargetFilename"
+  }
+]

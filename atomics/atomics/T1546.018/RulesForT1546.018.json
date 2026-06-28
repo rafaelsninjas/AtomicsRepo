@@ -1,0 +1,32 @@
+[
+  {
+    "GUID": "57289962-21dc-4501-b756-80cd30608d9f",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has_all (\"-m venv\", \"site-packages\") or ProcessCommandLine has \"atomic_pth_win\" | where ProcessCommandLine has_any (\"atomic_hook.pth\", \"getsitepackages\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"-m venv\" and action_process_image_command_line contains \"site-packages\" or action_process_image_command_line contains \"atomic_pth_win\" or action_process_image_command_line contains \"atomic_hook.pth\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") (CommandLine=\"*-m venv*\" CommandLine=\"*site-packages*\" OR CommandLine=\"*atomic_pth_win*\" OR CommandLine=\"*atomic_hook.pth*\") | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "05cc7a2c-ce32-46f2-a358-f27f76718c39",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"getusersitepackages\" or ProcessCommandLine has_all (\"usercustomize.py\", \"Out-File\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"getusersitepackages\" or (action_process_image_command_line contains \"usercustomize.py\" and action_process_image_command_line contains \"Out-File\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") (CommandLine=\"*getusersitepackages*\" OR (CommandLine=\"*usercustomize.py*\" CommandLine=\"*Out-File*\")) | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "a58c066d-f2f0-42a2-ab70-30af73f89e66",
+    "Defender": "DeviceFileEvents | where FolderPath has \"atomic_sitecust_posix\" or FileName == \"atomic_hook.pth\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_command_line contains \"atomic_sitecust_posix\" or action_process_image_command_line contains \"atomic_hook.pth\" or (action_process_image_command_line contains \"os.system\" and action_process_image_command_line contains \"/etc/passwd\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"linux_secure\") (CommandLine=\"*atomic_sitecust_posix*\" OR CommandLine=\"*atomic_hook.pth*\" OR (CommandLine=\"*os.system*\" CommandLine=\"*/etc/passwd*\")) | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "28ca4f81-fa96-47ff-8555-dde98017e89b",
+    "Defender": "DeviceFileEvents | where FolderPath has \"atomic_python_hook\" or FileName == \"atomic_hook.pth\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_MAC | filter action_process_image_command_line contains \"atomic_python_hook\" or action_process_image_command_line contains \"atomic_hook.pth\" or (action_process_image_command_line contains \"subprocess.Popen\" and action_process_image_command_line contains \"open\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\" (CommandLine=\"*atomic_python_hook*\" OR CommandLine=\"*atomic_hook.pth*\" OR (CommandLine=\"*subprocess.Popen*\" CommandLine=\"*-a*\")) | table _time, host, user, CommandLine"
+  },
+  {
+    "GUID": "6e78084a-a433-4702-a838-cc7b765d87e8",
+    "Defender": "DeviceFileEvents | where FileName == \"usercustomize.py\" | project Timestamp, DeviceName, InitiatingProcessAccountName, FolderPath, FileName, InitiatingProcessCommandLine",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type in (ENUM.AGENT_OS_LINUX, ENUM.AGENT_OS_MAC) | filter action_process_image_command_line contains \"usercustomize.py\" and action_process_image_command_line contains \"getusersitepackages\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\" OR sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\") CommandLine=\"*usercustomize.py*\" CommandLine=\"*getusersitepackages*\" | table _time, host, user, CommandLine"
+  }
+]

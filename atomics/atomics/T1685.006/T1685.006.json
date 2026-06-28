@@ -1,0 +1,127 @@
+{
+  "ID": "T1685.006",
+  "Title": "Disable or Modify Tools: Clear Linux or Mac System Logs",
+  "Description": "This technique covers methods adversaries use on Linux and macOS systems to delete, truncate, or overwrite system, audit, journal, and mail spool logs using utilities such as rm, truncate, shred, srm, unlink, cat, find, journalctl, and osascript in order to erase forensic evidence of their activity.",
+  "atomic_tests": [
+    {
+      "title": "rm -rf",
+      "auto_generated_guid": "989cc1b1-3642-4260-a809-54f9dd559683",
+      "description": "Deletes the system/syslog file and macOS audit log file using rm -rf.",
+      "command": "sudo rm -rf #{syslog_path}\nif [ -d /var/audit ] ; then sudo rm -rf #{macos_audit_path} ; fi\n"
+    },
+    {
+      "title": "rm -rf",
+      "auto_generated_guid": "bd8ccc45-d632-481e-b7cf-c467627d68f9",
+      "description": "Deletes the Linux messages and security log files using rm -rf.",
+      "command": "rm -rf /var/log/messages\nrm -rf /var/log/security\n"
+    },
+    {
+      "title": "Delete log files using built-in log utility ",
+      "auto_generated_guid": "653d39cd-bae7-499a-898c-9fb96b8b5cd1",
+      "description": "Erases the macOS unified log datastore and time-to-live log content using the log erase utility.",
+      "command": "sudo log erase --all\nsudo log erase --ttl #Deletes only time-to-live log content\n"
+    },
+    {
+      "title": "Truncate system log files via truncate utility",
+      "auto_generated_guid": "6290f8a8-8ee9-4661-b9cf-390031bf6973",
+      "description": "Empties the system log file by setting its size to zero using the truncate utility.",
+      "command": "sudo truncate -s 0 #{system_log_path} #size parameter shorthand\n"
+    },
+    {
+      "title": "Truncate system log files via truncate utility (freebsd)",
+      "auto_generated_guid": "14033063-ee04-4eaf-8f5d-ba07ca7a097c",
+      "description": "Empties the Linux messages and security log files by setting their size to zero using the truncate utility.",
+      "command": "truncate -s 0 /var/log/messages #size parameter shorthand\ntruncate --size=0 /var/log/security #size parameter \n"
+    },
+    {
+      "title": "Delete log files via cat utility by appending /dev/null or /dev/zero",
+      "auto_generated_guid": "c23bdb88-928d-493e-b46d-df2906a50941",
+      "description": "Truncates a log file to zero bytes via /dev/null, then fills it with null bytes via /dev/zero using cat and dd.",
+      "command": "sudo cat /dev/null > #{system_log_path} #truncating the file to zero bytes\nsudo dd if=/dev/zero bs=1000 count=5 of=#{system_log_path} #log file filled with null bytes(zeros)\n"
+    },
+    {
+      "title": "Delete log files via cat utility by appending /dev/null or /dev/zero (freebsd)",
+      "auto_generated_guid": "369878c6-fb04-48d6-8fc2-da9d97b3e054",
+      "description": "Truncates the Linux messages log file via /dev/null, then overwrites it with null bytes via /dev/zero using cat.",
+      "command": "cat /dev/null > /var/log/messages #truncating the file to zero bytes\ncat /dev/zero > /var/log/messages #log file filled with null bytes(zeros)\n"
+    },
+    {
+      "title": "System log file deletion via find utility",
+      "auto_generated_guid": "bc8eeb4a-cc3e-45ec-aa6e-41e973da2558",
+      "description": "Finds and deletes system log files in /var/log using rm, shred, and unlink via the find utility.",
+      "command": "sudo find /var/log -name '#{system_log_name1}*' -exec rm {} \\; #using \"rm\" execution\nsudo find /var/log -name \"#{system_log_name2}*\" -exec shred -u -z -n 3 {} \\; #using \"shred\" execution\nsudo find /var/log -name \"#{system_log_name3}*\" -exec unlink {} \\; #using \"unlink\" execution\n"
+    },
+    {
+      "title": "Overwrite macOS system log via echo utility",
+      "auto_generated_guid": "0208ea60-98f1-4e8c-8052-930dce8f742c",
+      "description": "Overwrites the macOS system log file with an empty string using echo.",
+      "command": "sudo echo '' > #{system_log_path}\n"
+    },
+    {
+      "title": "Overwrite FreeBSD system log via echo utility",
+      "auto_generated_guid": "11cb8ee1-97fb-4960-8587-69b8388ee9d9",
+      "description": "Overwrites the Linux messages log file with an empty string using echo.",
+      "command": "echo '' > /var/log/messages\n"
+    },
+    {
+      "title": "Real-time system log clearance/deletion",
+      "auto_generated_guid": "848e43b3-4c0a-4e4c-b4c9-d1e8cea9651c",
+      "description": "Reads the live system log stream and redirects an empty value back into the log file to clear it without stopping the logging process.",
+      "command": "sudo log -f /var/log/system.log | : > /var/log/system.log\n"
+    },
+    {
+      "title": "Delete system log files via unlink utility",
+      "auto_generated_guid": "03013b4b-01db-437d-909b-1fdaa5010ee8",
+      "description": "Deletes the macOS system log file using the unlink utility.",
+      "command": "sudo unlink #{system_log_path}\n"
+    },
+    {
+      "title": "Delete system log files via unlink utility (freebsd)",
+      "auto_generated_guid": "45ad4abd-19bd-4c5f-a687-41f3eee8d8c2",
+      "description": "Deletes the Linux messages log file using the unlink utility.",
+      "command": "unlink /var/log/messages\n"
+    },
+    {
+      "title": "Delete system log files using shred utility",
+      "auto_generated_guid": "86f0e4d5-3ca7-45fb-829d-4eda32b232bb",
+      "description": "Securely overwrites and deletes the system log file using shred with multiple zero-byte passes.",
+      "command": "sudo shred -u -z -n 3 #{system_log_path}\n"
+    },
+    {
+      "title": "Delete system log files using srm utility",
+      "auto_generated_guid": "b0768a5e-0f32-4e75-ae5b-d036edcf96b6",
+      "description": "Securely deletes the system log file and recursively deletes the log folder using the srm utility.",
+      "command": "sudo srm #{system_log_path} #system log file deletion\nsudo srm -r #{system_log_folder} #recursive deletion of log files\n"
+    },
+    {
+      "title": "Delete system log files using OSAScript",
+      "auto_generated_guid": "810a465f-cd4f-47bc-b43e-d2de3b033ecc",
+      "description": "Deletes the system log file by spawning rm via osascript's \"do shell script\" with administrator privileges.",
+      "command": "osascript -e 'do shell script \"rm #{system_log_path}\" with administrator privileges'\n"
+    },
+    {
+      "title": "Delete system log files using Applescript",
+      "auto_generated_guid": "e62f8694-cbc7-468f-862c-b10cd07e1757",
+      "description": "Deletes the system log file via an AppleScript command sent to the Finder application using osascript.",
+      "command": "osascript -e 'tell application \"Finder\" to delete POSIX file \"#{system_log_path}\"'\n"
+    },
+    {
+      "title": "Delete system journal logs via rm and journalctl utilities",
+      "auto_generated_guid": "ca50dd85-81ff-48ca-92e1-61f119cb1dcf",
+      "description": "Deletes journal log files directly with rm and vacuums the journal to zero retention time using journalctl.",
+      "command": "sudo rm #{journal_folder}/* #physically deletes the journal files, and not just their content\nsudo journalctl --vacuum-time=0 #clears the journal while still keeping the journal files in place\n"
+    },
+    {
+      "title": "Overwrite Linux Mail Spool",
+      "auto_generated_guid": "1602ff76-ed7f-4c94-b550-2f727b4782d4",
+      "description": "Overwrites a specified user's Linux mail spool file with a zero value.",
+      "command": "echo 0> /var/spool/mail/#{username}\n"
+    },
+    {
+      "title": "Overwrite Linux Log",
+      "auto_generated_guid": "d304b2dc-90b4-4465-a650-16ddd503f7b5",
+      "description": "Overwrites a specified log file with a zero value.",
+      "command": "echo 0> #{log_path}\n"
+    }
+  ]
+}

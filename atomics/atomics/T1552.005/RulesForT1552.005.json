@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "ae9b2e3e-efa1-4483-86e2-fae529ab9fb6",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Connect-MsolService\" and ProcessCommandLine has \"Get-MsolUser\" and ProcessCommandLine has \"password\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Connect-MsolService\" and action_process_image_command_line contains \"Get-MsolUser\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\powershell.exe\" CommandLine=\"*Connect-MsolService*\" CommandLine=\"*Get-MsolUser*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "cc99e772-4e18-4f1f-b422-c5cdd1bfd7b7",
+    "Defender": "DeviceNetworkEvents | where RemoteIP == \"169.254.169.254\" and RemoteUrl has \"/metadata/instance\" | project Timestamp, DeviceName, InitiatingProcessFileName, InitiatingProcessCommandLine, RemoteUrl, RemoteIP",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.NETWORK and action_remote_ip = \"169.254.169.254\" | filter action_remote_port = 80 | fields agent_hostname, actor_effective_username, action_remote_ip, event_type",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=3 DestinationIp=\"169.254.169.254\" OR (EventCode=1 CommandLine=\"*169.254.169.254*metadata/instance*\") | table _time, host, User, CommandLine, DestinationIp"
+  }
+]

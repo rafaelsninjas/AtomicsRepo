@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "578025d5-faa9-4f6d-8390-aae739d507e1",
+    "Defender": "DeviceProcessEvents | where FileName has \"ninja_syscall1.exe\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, FolderPath, InitiatingProcessFileName | union (DeviceFileEvents | where FileName has \"hello.log\" and FolderPath has \"AppData\\\\Local\\\\Temp\")",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"ninja_syscall1.exe\" | fields agent_hostname, actor_effective_username, action_process_image_command_line | union (dataset = xdr_data | filter event_type = ENUM.FILE and action_file_path contains \"hello.log\" and action_file_path contains \"AppData\\\\Local\\\\Temp\")",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=1 Image=\"*ninja_syscall1.exe*\") OR (EventCode=11 TargetFilename=\"*\\\\AppData\\\\Local\\\\Temp\\\\hello.log\") | table _time, host, User, Image, TargetFilename"
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "ID": "T1071.001",
+  "Title": "Application Layer Protocol: Web Protocols",
+  "Description": "This technique covers simulating malicious command-and-control beaconing over standard web protocols by sending outbound HTTP requests with suspicious or anomalous user-agent strings across different shells and operating systems.",
+  "atomic_tests": [
+    {
+      "title": "Malicious User Agents - Powershell",
+      "auto_generated_guid": "81c13829-f6c9-45b8-85a6-053366d55297",
+      "description": "Uses PowerShell's Invoke-WebRequest to send multiple HTTP requests to a target domain with various suspicious user-agent strings to simulate C2 beaconing.",
+      "command": "Invoke-WebRequest #{domain} -UserAgent \"HttpBrowser/1.0\" | out-null\nInvoke-WebRequest #{domain} -UserAgent \"Wget/1.9+cvs-stable (Red Hat modified)\" | out-null\nInvoke-WebRequest #{domain} -UserAgent \"Opera/8.81 (Windows NT 6.0; U; en)\" | out-null\nInvoke-WebRequest #{domain} -UserAgent \"*<|>*\" | out-null\n"
+    },
+    {
+      "title": "Malicious User Agents - CMD",
+      "auto_generated_guid": "dc3488b0-08c7-4fea-b585-905c83b48180",
+      "description": "Uses curl.exe from the Windows command prompt to send multiple HTTP requests to a target domain with various suspicious user-agent strings to simulate C2 beaconing.",
+      "command": "#{curl_path} -s -A \"HttpBrowser/1.0\" -m3 #{domain} >nul 2>&1\n#{curl_path} -s -A \"Wget/1.9+cvs-stable (Red Hat modified)\" -m3 #{domain} >nul 2>&1\n#{curl_path} -s -A \"Opera/8.81 (Windows NT 6.0; U; en)\" -m3 #{domain} >nul 2>&1\n#{curl_path} -s -A \"*<|>*\" -m3 #{domain} >nul 2>&1\n"
+    },
+    {
+      "title": "Malicious User Agents - Nix",
+      "auto_generated_guid": "2d7c471a-e887-4b78-b0dc-b0df1f2e0658",
+      "description": "Uses curl on Linux or macOS to send multiple HTTP requests to a target domain with various suspicious user-agent strings to simulate C2 beaconing.",
+      "command": "curl -s -A \"HttpBrowser/1.0\" -m3 #{domain}\ncurl -s -A \"Wget/1.9+cvs-stable (Red Hat modified)\" -m3 #{domain}\ncurl -s -A \"Opera/8.81 (Windows NT 6.0; U; en)\" -m3 #{domain}\ncurl -s -A \"*<|>*\" -m3 #{domain}\n"
+    }
+  ]
+}

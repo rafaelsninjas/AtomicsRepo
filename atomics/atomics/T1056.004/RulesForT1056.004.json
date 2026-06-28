@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "de1934ea-1fbf-425b-8795-65fb27dd7e33",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"mavinject.exe\" | where ProcessCommandLine has \"/INJECTRUNNING\" and ProcessCommandLine has \".dll\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine | join kind=inner (DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Invoke-WebRequest\" | project Timestamp, DeviceName, ProcessCommandLine) on DeviceName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"mavinject.exe\" | filter action_process_image_command_line contains \"/INJECTRUNNING\" and action_process_image_command_line contains \".dll\" | fields agent_hostname, actor_effective_username, action_process_image_command_line, actor_process_image_name",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\mavinject.exe\" CommandLine=\"*INJECTRUNNING*\" CommandLine=\"*.dll*\" | table _time, host, User, CommandLine, ParentImage"
+  }
+]

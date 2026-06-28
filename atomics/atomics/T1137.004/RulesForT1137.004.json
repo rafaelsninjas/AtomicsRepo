@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "7a91ad51-e6d2-4d43-9471-f26362f5738e",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"reg.exe\" | where ProcessCommandLine has \"add\" and ProcessCommandLine has \"HKCU\\\\Software\\\\Microsoft\\\\Office\" and ProcessCommandLine has \"Outlook\\\\WebView\" and ProcessCommandLine has_any (\"/v URL\", \"REG_SZ\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"reg.exe\" | filter action_process_image_command_line contains \"Outlook\\WebView\" and action_process_image_command_line contains \"/v URL\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\reg.exe\" CommandLine=\"*Outlook\\\\WebView*\" CommandLine=\"*URL*\" | table _time, host, User, CommandLine"
+  }
+]

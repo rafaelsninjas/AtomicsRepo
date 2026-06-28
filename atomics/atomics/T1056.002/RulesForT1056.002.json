@@ -1,0 +1,20 @@
+[
+  {
+    "GUID": "76628574-0bc1-4646-8fe2-8f4427b47d15",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"osascript\" | where ProcessCommandLine has \"System Preferences\" and ProcessCommandLine has_all (\"display dialog\", \"default answer\", \"with hidden answer\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"osascript\" | filter action_process_image_command_line contains \"System Preferences\" and action_process_image_command_line contains \"display dialog\" and action_process_image_command_line contains \"with hidden answer\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\" OR sourcetype=\"unix_secure\") process_name=\"osascript\" command_line=\"*System Preferences*\" command_line=\"*display dialog*\" command_line=\"*with hidden answer*\" | table _time, host, user, command_line"
+  },
+  {
+    "GUID": "2b162bfd-0928-4d4c-9ec3-4d9f88374b52",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"PromptForCredential\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"PromptForCredential\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*PromptForCredential*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b7037b89-947a-427a-ba29-e7e9f09bc045",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"osascript\" | where ProcessCommandLine has_all (\"display dialog\", \"with hidden answer\") and ProcessCommandLine has_any (\"Security Update\", \"passphrase\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"osascript\" | filter action_process_image_command_line contains \"display dialog\" and action_process_image_command_line contains \"with hidden answer\" and (action_process_image_command_line contains \"Security Update\" or action_process_image_command_line contains \"passphrase\") | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"osquery_result\" OR sourcetype=\"macos_secure\" OR sourcetype=\"unix_secure\") process_name=\"osascript\" command_line=\"*display dialog*\" command_line=\"*with hidden answer*\" (command_line=\"*Security Update*\" OR command_line=\"*passphrase*\") | table _time, host, user, command_line"
+  }
+]

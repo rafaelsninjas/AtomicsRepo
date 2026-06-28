@@ -1,0 +1,13 @@
+{
+  "ID": "T1129",
+  "Title": "Server Software Component",
+  "Description": "Adversaries install or manipulate server software components, such as malicious vSphere Installation Bundles on ESXi hosts, to establish persistence within server infrastructure.",
+  "atomic_tests": [
+    {
+      "title": "ESXi - Install a custom VIB on an ESXi host ",
+      "auto_generated_guid": "7f843046-abf2-443f-b880-07a83cf968ec",
+      "description": "Uses pscp and plink to copy a custom VIB file to an ESXi host and run an installation script via SSH to install it.",
+      "command": " #{pscp_file} -pw #{vm_pass} #{vib_file} #{vm_user}@#{vm_host}:/tmp\n echo \"\" | \"#{plink_file}\" \"#{vm_host}\" -ssh  -l \"#{vm_user}\" -pw \"#{vm_pass}\" -m \"#{vib_install}\"\n"
+    }
+  ]
+}

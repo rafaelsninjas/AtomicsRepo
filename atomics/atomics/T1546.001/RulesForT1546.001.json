@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "10a08978-2045-4d62-8c42-1957bbbea102",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"cmd.exe\") and ProcessCommandLine has \"assoc\" | where ProcessCommandLine has_all (\".hta=\", \"txtfile\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"cmd.exe\" | filter action_process_image_command_line contains \"assoc\" and action_process_image_command_line contains \".hta=\" and action_process_image_command_line contains \"txtfile\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\cmd.exe\" CommandLine=\"*assoc*\" CommandLine=\"*.hta=*\" CommandLine=\"*txtfile*\" | table _time, host, User, CommandLine"
+  }
+]

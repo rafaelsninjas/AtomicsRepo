@@ -1,0 +1,8 @@
+[
+  {
+    "GUID": "e12f5d8d-574a-4e9d-8a84-c0e8b4a8a675",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"regsvr32.exe\" | where ProcessCommandLine has \"GTSIPProvider.dll\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"regsvr32.exe\" | filter action_process_image_command_line contains \"GTSIPProvider.dll\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\regsvr32.exe\" CommandLine=\"*GTSIPProvider.dll*\" | table _time, host, User, CommandLine"
+  }
+]

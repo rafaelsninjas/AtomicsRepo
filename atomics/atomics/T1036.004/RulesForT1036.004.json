@@ -1,0 +1,26 @@
+[
+  {
+    "GUID": "f9f2fe59-96f7-4a7d-ba9f-a9783200d4c9",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"schtasks.exe\" | where ProcessCommandLine has \"win32times\" and ProcessCommandLine has_any (\"/create\", \"/query\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"schtasks.exe\" | filter action_process_image_command_line contains \"win32times\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\schtasks.exe\" CommandLine=\"*win32times*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "b721c6ef-472c-4263-a0d9-37f1f4ecff66",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"sc.exe\" | where ProcessCommandLine has \"win32times\" and ProcessCommandLine has_any (\"create\", \"qc\") | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"sc.exe\" | filter action_process_image_command_line contains \"win32times\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\sc.exe\" CommandLine=\"*win32times*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "f0e3aaea-5cd9-4db6-a077-631dd19b27a8",
+    "Defender": "DeviceProcessEvents | where FolderPath has \"prctl_rename\" or ProcessCommandLine has \"totally_legit\" | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name contains \"prctl_rename\" or action_process_image_command_line contains \"totally_legit\" | fields agent_hostname, actor_effective_username, action_process_image_name, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") (process=\"*prctl_rename*\" OR comm=\"totally_legit\") | table _time, host, user, process, comm"
+  },
+  {
+    "GUID": "ad4b73c2-d6e2-4d8b-9868-4c6f55906e01",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"mount\" and ProcessCommandLine has \"-B /proc/\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and agent_os_type = ENUM.AGENT_OS_LINUX | filter action_process_image_name = \"mount\" and action_process_image_command_line contains \"-B /proc/\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* (sourcetype=\"linux:auditd\" OR sourcetype=\"sysmon:linux\") process=\"*mount*\" CommandLine=\"*-B /proc/*\" | table _time, host, user, CommandLine"
+  }
+]

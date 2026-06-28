@@ -1,0 +1,14 @@
+[
+  {
+    "GUID": "a9030b20-dd4b-4405-875e-3462c6078fdc",
+    "Defender": "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\") | where ProcessCommandLine has \"Get-EventLog\" and ProcessCommandLine has \"Security\" and ProcessCommandLine has \"SYSTEM\" and ProcessCommandLine has \"export-csv\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName\n| union (DeviceFileEvents | where FileName == \"T1654_events.txt\" and ActionType == \"FileCreated\" | project Timestamp, DeviceName, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine)",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name in (\"powershell.exe\", \"pwsh.exe\") | filter action_process_image_command_line contains \"Get-EventLog\" and action_process_image_command_line contains \"Security\" and action_process_image_command_line contains \"SYSTEM\" and action_process_image_command_line contains \"export-csv\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\pwsh.exe\") CommandLine=\"*Get-EventLog*\" CommandLine=\"*Security*\" CommandLine=\"*SYSTEM*\" CommandLine=\"*export-csv*\" | table _time, host, User, CommandLine"
+  },
+  {
+    "GUID": "fef0ace1-3550-4bf1-a075-9fea55a778dd",
+    "Defender": "DeviceProcessEvents | where FileName =~ \"wevtutil.exe\" | where ProcessCommandLine has \"enum-logs\" | project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName",
+    "Cortex": "dataset = xdr_data | filter event_type = ENUM.PROCESS and action_process_image_name = \"wevtutil.exe\" | filter action_process_image_command_line contains \"enum-logs\" | fields agent_hostname, actor_effective_username, action_process_image_command_line",
+    "Splunk": "index=* sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*\\\\wevtutil.exe\" CommandLine=\"*enum-logs*\" | table _time, host, User, CommandLine"
+  }
+]
